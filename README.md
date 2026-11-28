@@ -34,7 +34,7 @@ Plataforma: Windows. Sem monetização.
 - **Partida:** 3 ondas de 120 s, com cronômetro regressivo no topo da tela; a cada nova onda entram itens novos em posições sorteadas. Os chefes e os inimigos ainda não existem: na vez de um chefe, qualquer tecla conta como vitória sobre ele.
 - **Tamanho como vida:** só se perde caindo no vão do Mercadinho ou ficando pequeno demais. A batida de um carrinho joga o Carniça para trás e o encolhe 1/6, e abaixo de 1/16 é derrota. Cada batida que não derrota tem 33% de chance de derrubar uma carne estragada, que cai em arco no chão (nunca num vão) e devolve +1/12 de tamanho.
 - **Mercadinho (arena 0):** 3 corredores com carrinhos que empurram o Carniça, um vão de 3 m que só se atravessa com o Bote e, do outro lado, uma área bônus com a rosquinha e 10 cristais de experiência. Um Bote contra uma prateleira derruba um produto, que cai em arco até o chão (ainda sem efeito). Coletar todos os itens do chão fora da área bônus encerra a onda na hora. Na vez do chefe, ele (o Meat Monstrosity, só o visual, parado) aparece perto da ponta norte do salão, antes do vão. A planta do Mercadinho é provisória.
-- **Visual:** piso, paredes, prateleiras, carrinhos e comida com modelos da Kenney, em tons pastel claros; a carne (o Carniça e o chefe) em tons escuros (ver "Tema e paleta"). O Carniça e os itens coletáveis (menos os cristais de experiência) têm um contorno bordô fino, que aparece através das prateleiras. Um anel ciano no chão, em volta do Carniça, mostra quando o Bote está pronto.
+- **Visual:** piso, paredes, prateleiras, carrinhos e comida com modelos da Kenney, nas cores originais; a carne (o Carniça e o chefe) em tons escuros (ver "Tema e paleta"). O Carniça e os itens coletáveis (menos os cristais de experiência) têm um contorno bordô fino, que aparece através das prateleiras. Um anel ciano no chão, em volta do Carniça, mostra quando o Bote está pronto.
 - **HUD:** a onda e o tempo no topo, a comida que falta (só no Mercadinho) no canto superior esquerdo e os ícones do Bote (com a recarga) e do Faro no canto inferior esquerdo.
 - **Ainda não implementados:** outros efeitos na tela e os sons.
 
@@ -54,7 +54,7 @@ Na raiz do projeto:
 unity open .
 unity status --until-ready --project-path .
 ```
-Na Editor, abra `Assets/Scenes/Mercadinho.unity` (a arena 0, primeira cena do build) ou `Assets/Scenes/Arena.unity` e aperte Play. Clique na janela Game para ela receber o teclado.
+Na Editor, abra `Assets/Scenes/Mercadinho.unity` (a arena 0, primeira cena do build) ou `Assets/Scenes/Arena.unity` e aperte Play. Clique na janela Game para ela receber o teclado. O mapa de teste do Mercadinho, fora do build, fica em `Assets/Scenes/MercadinhoTeste.unity` (ver "Mercadinho de teste").
 
 **Controles:**
 | Ação | Teclado | Gamepad |
@@ -101,13 +101,14 @@ python -m unittest discover -s ferramentas
 | `Assets/Testes/EditMode/` | Testes EditMode. Assembly `ColetorDeCristais.Testes.EditMode`, namespace `ColetorDeCristais.Testes`; referencia `ColetorDeCristais` e só compila na Editor. Subpastas espelham as de `Assets/Scripts/` (ex.: `Atributos/`, `Movimento/`) |
 | `Assets/Scenes/Mercadinho.unity` | Arena 0, o tutorial (primeira cena do Build Profile): o Mercadinho, jogador, câmera, luz. Ver "Mercadinho (arena 0)" |
 | `Assets/Scenes/Arena.unity` | A arena de 20×20 m (segunda cena do Build Profile): arena, jogador, câmera, luz |
+| `Assets/Scenes/MercadinhoTeste.unity` | Mapa de teste do Mercadinho em escala real, fora do build, montado pelo `MontadorDoMercadinhoTeste`. Ver "Mercadinho de teste" |
 | `Assets/Scenes/SampleScene.unity` | Cena de exemplo do template, fora do build; serviu de base para a Arena |
 | `Assets/Scripts/Cristais/` | Cristais coletáveis (namespace `ColetorDeCristais.Cristais`): lógica pura (`EstadoDeColeta`, `ContadorDeColeta`, `CalculadoraDeFlutuacao`, `TrajetoriaDeQueda`), dados (`DefinicaoCristal`, `EfeitoDeCristal`) e componentes (`CristalColetavel`, `ColetorDoJogador`, `GiroEFlutuacao`, `QuedaDoItem`). Ver "Cristais coletáveis" abaixo |
 | `Assets/Scripts/Animacao/` | Animação procedural (namespace `ColetorDeCristais.Animacao`): `CalculadoraDeDeformacao`, `ParametrosDeDeformacao` e `PoseDeDeformacao` (C# puro) e `DeformacaoProcedural` (`MonoBehaviour`). Ver "Visual do jogador (Carniça)" abaixo |
 | `Assets/Scripts/Contorno/` | Contorno do Carniça e dos itens (namespace `ColetorDeCristais.Contorno`): `MedidaDoContorno` e `ListaSemRepeticao` (C# puro), `ContornoDoObjeto` (`MonoBehaviour`), `ContornoRendererFeature` e `PassoDoContorno` (URP). Ver "Contorno" abaixo |
 | `Assets/Shaders/` | Shaders do projeto: `Contorno` (`Hidden/ColetorDeCristais/Contorno`, máscara e composição do contorno) |
-| `Assets/Scripts/Ferramentas/` | Ferramentas de desenvolvimento (namespace `ColetorDeCristais.Ferramentas`): `GravadorDeQuadros`, só da Editor (`#if UNITY_EDITOR`, fica fora do build), grava quadros da câmera do jogo seguindo um `RoteiroDeEntrada` (C# puro, testado). Uso no `ATUALIZACOES.md`. `GeradorDeTexturasPastel`, também só da Editor, cria as texturas e os materiais pastel dos kits da Kenney (ver "Tema e paleta") |
-| `Assets/Scripts/Tema/` | Tema visual (namespace `ColetorDeCristais.Tema`): `PaletaDoTema` (as cores e valores decididos) e `PaletaPastel` (C# puro, a conversão de uma cor para o pastel do mundo). Ver "Tema e paleta" abaixo |
+| `Assets/Scripts/Ferramentas/` | Ferramentas de desenvolvimento (namespace `ColetorDeCristais.Ferramentas`): `GravadorDeQuadros`, só da Editor (`#if UNITY_EDITOR`, fica fora do build), grava quadros da câmera do jogo seguindo um `RoteiroDeEntrada` (C# puro, testado). Uso no `ATUALIZACOES.md`. `PlantaDoMercadinhoTeste` (C# puro, testado) e `MontadorDoMercadinhoTeste` (só da Editor) calculam e montam a cena de teste do Mercadinho (ver "Mercadinho de teste") |
+| `Assets/Scripts/Tema/` | Tema visual (namespace `ColetorDeCristais.Tema`): `PaletaDoTema` (as cores decididas do lado sanguinolento). Ver "Tema e paleta" abaixo |
 | `Assets/Prefabs/Cristal.prefab` | Prefab base do item coletável: trigger, coleta e visual animado (losango ciano) |
 | `Assets/Prefabs/Comida_Carne.prefab`, `Comida_CarneEstragada.prefab` (variante da carne, com o material `CarneEstragada`), `Comida_Peixe.prefab`, `Comida_Coxa.prefab`, `Comida_Cafe.prefab`, `Comida_Rosquinha.prefab` | Prefab Variants de `Cristal` com modelos de comida do Food Kit (ver "Cristais coletáveis") |
 | `Assets/Prefabs/Cristal_Experiencia.prefab` | Prefab Variant de `Cristal` para os cristais de experiência: definição `Experiencia` e visual com 1/4 do tamanho (ver "Cristais coletáveis") |
@@ -116,7 +117,7 @@ python -m unittest discover -s ferramentas
 | `Assets/Prefabs/ArenaVisualKenney.prefab` | Visual da Arena: piso e paredes do Mini Shop, sem colisão (ver "Movimento do personagem") |
 | `Assets/Prefabs/MercadoVisualKenney.prefab` | Visual do Mercadinho: o mesmo da Arena, sem as placas de piso do vão |
 | `Assets/Prefabs/Produto_Lata.prefab`, `Produto_Refrigerante.prefab`, `Produto_Garrafa.prefab`, `Produto_Biscoito.prefab` | Prefab Variants de `Cristal` com modelos do Food Kit: os produtos que caem das prateleiras do Mercadinho |
-| `Assets/Terceiros/Kenney/` | Assets de terceiros da Kenney (CC0): `FoodKit/` e `MiniShop/`, em FBX com textura `Textures/colormap.png` e o `License.txt` de cada pacote. No jogo, o material `colormap` dos modelos é remapeado para a versão pastel (ver "Tema e paleta"). Créditos em [`CREDITOS.md`](CREDITOS.md) |
+| `Assets/Terceiros/Kenney/` | Assets de terceiros da Kenney (CC0): `FoodKit/` e `MiniShop/`, em FBX com textura `Textures/colormap.png` e o `License.txt` de cada pacote. No jogo, os modelos usam o material `colormap` do próprio FBX, com essa textura (ver "Tema e paleta"). Créditos em [`CREDITOS.md`](CREDITOS.md) |
 | `Assets/Terceiros/JoppeMonnens/CronenbergMonster/` | Modelo do Carniça (CC BY 4.0, crédito obrigatório): `CronenBergFinal.fbx`, `Texturas/` (cor e normal originais e o mapa metálico+suavidade combinado, importados em 1K), `Materiais/` (`Montrengo_Corpo`, `Montrengo_Osso`, URP Lit) e `LICENSE.txt` com a atribuição e as modificações |
 | `Assets/Terceiros/Lu1X-F34/MeatMonstrosity/` | Modelo do chefe do Mercadinho (CC BY 4.0, crédito obrigatório): `Meat.fbx` (com esqueleto e as animações `idle_2` e `walk`), `Texturas/` (`Meat1_Color`, `Meat2_Color`, 1K), `Materiais/` (`Chefe_Carne1`, `Chefe_Carne2`, URP Lit) e `LICENSE.txt` com a atribuição e as modificações |
 | `Assets/Animacoes/` | Animator Controllers: `ChefeTutorial` (estados `Parado`, o padrão, e `Andando`, sem transições) |
@@ -124,8 +125,8 @@ python -m unittest discover -s ferramentas
 | `Assets/Dados/Corpo/` | Asset `Corpo` (`DefinicaoCorpo`): o tamanho inicial e mínimo do personagem e o dano das batidas (tranco e invulnerabilidade) |
 | `Assets/Dados/Habilidades/` | Assets de valores das habilidades: `Investida` (`DefinicaoInvestida`) e `Ima` (`DefinicaoIma`) |
 | `Assets/Dados/Partida/` | Assets `DefinicaoPartida`: `Partida` (a Arena, 3 ondas) e `PartidaTutorial` (o Mercadinho, 1 onda): cronômetro, ondas e itens novos de cada onda |
-| `Assets/Dados/Nivel/` | Asset `Mercadinho` (`DefinicaoNivel`): o vão, as áreas sem itens novos, a velocidade dos carrinhos e os produtos das prateleiras |
-| `Assets/Materiais/` | Materiais URP Lit: `Chao`, `Mureta`, `Jogador`, `NarizJogador`, `Cristal`, `Vao` (quase preto, o fosso do vão) e `CarneEstragada` (verde-acinzentado, cor chapada); URP Unlit: `AnelInvestida` (ciano, o anel da investida). Em `Pastel/`, gerados pelo `GeradorDeTexturasPastel`: `MiniShop_colormap_pastel.png` e `FoodKit_colormap_pastel.png` (as texturas da Kenney em pastel) e os materiais `MiniShop_Pastel` e `FoodKit_Pastel` |
+| `Assets/Dados/Nivel/` | Assets `DefinicaoNivel`: `Mercadinho` (o vão, as áreas sem itens novos, a velocidade dos carrinhos e os produtos das prateleiras) e `MercadinhoTeste` (cópia do `Mercadinho` com o vão e as áreas do mapa de teste, gravados pelo `MontadorDoMercadinhoTeste`) |
+| `Assets/Materiais/` | Materiais URP Lit: `Chao`, `Mureta`, `Jogador`, `NarizJogador`, `Cristal`, `Vao` (quase preto, o fosso do vão) e `CarneEstragada` (verde-acinzentado, cor chapada); URP Unlit: `AnelInvestida` (ciano, o anel da investida). Os modelos da Kenney usam os materiais dos próprios FBX |
 | `Assets/Settings/` | Assets do URP (pipelines PC e Mobile, renderers com a feature `Contorno`, volume profiles) |
 | `Assets/InputSystem_Actions.inputactions` | Ações do Input System (vindas do template). O personagem usa `Player/Move` e `Player/Investida`. É o asset de ações do projeto (*Project Settings > Input System Package*) |
 | `Assets/TutorialInfo/`, `Assets/Readme.asset` | Readme do template da Unity (pode ser removido quando atrapalhar) |
@@ -243,9 +244,9 @@ Os valores concretos de cada atributo e item (base, bônus, limites, durações 
 **Input System:** o pacote `com.unity.inputsystem` e o asset de ações já vêm no template. Em *Edit > Project Settings > Player > Active Input Handling*, o projeto usa só o Input System novo. Para ver ou mudar os botões, dê dois cliques em `InputSystem_Actions` e abra o mapa **Player > Move**: ele tem os bindings *WASD*, setas e *Left Stick* do gamepad. A ação **Player > Investida** (tipo *Button*) tem *Space* (esquema Keyboard&Mouse) e *Right Trigger* do gamepad (esquema Gamepad).
 
 ## Tema e paleta
-**Como funciona no jogo:** o mundo é "fofinho" e o personagem é sanguinolento. Os modelos da Kenney (piso, paredes, prateleiras, carrinhos, comidas e produtos) aparecem em **tons pastel claros**; a carne (o Carniça e o chefe do Mercadinho) fica em **tons escuros e realistas**, com menos brilho, e o contorno é **bordô**. A carne estragada, os cristais de experiência e o anel da investida mantêm as cores de antes.
+**Como funciona no jogo:** o mundo é "fofinho" e o personagem é sanguinolento. Os modelos da Kenney (piso, paredes, prateleiras, carrinhos, comidas e produtos) aparecem nas **cores originais**; a carne (o Carniça e o chefe do Mercadinho) fica em **tons escuros e realistas**, com menos brilho, e o contorno é **bordô**. A carne estragada, os cristais de experiência e o anel da investida mantêm as cores de antes.
 
-![O Mercadinho em tons pastel claros, com o Carniça bordô no açougue, contorno bordô nas comidas e, na HUD, "Comida: 9" e os ícones do Bote e do Faro](docs/atualizacoes/tema-carne-viva.png)
+![O Mercadinho com as cores originais da Kenney: piso cinza-claro, paredes com faixa verde, prateleiras com produtos amarelos e brancos, o Carniça em vermelho-carne escuro, contorno bordô nas comidas e, na HUD, "Comida: 9" e os ícones do Bote e do Faro em cinza](docs/atualizacoes/cores-originais.png)
 
 | Cor | Valor | Uso |
 |---|---|---|
@@ -255,19 +256,17 @@ Os valores concretos de cada atributo e item (base, bônus, limites, durações 
 | Contorno | #4A0D14 | Contorno do Carniça e dos itens |
 | Tinta da carne | #B06A6A | *Base Color* de `Montrengo_Corpo`, `Chefe_Carne1` e `Chefe_Carne2`, multiplicada pela textura |
 
-- **Mundo pastel:** cada cor das texturas da Kenney anda **30%** do caminho até o branco e fica com **70%** da saturação, com o mesmo matiz.
+- **Mundo:** as cores originais da Kenney, da textura `Textures/colormap.png` de cada kit, sem ajuste.
 - **Brilho da carne:** *Smoothness* 0,4 em `Montrengo_Corpo` e `Montrengo_Osso` (multiplica o canal de suavidade do mapa metálico) e 0,2 em `Chefe_Carne1` e `Chefe_Carne2`. O osso não recebe tinta.
 
 **Implementação:**
-- `PaletaDoTema` (classe estática): as cores da tabela e os valores do pastel (`ClareamentoDoMundo` 0,3 e `SaturacaoDoMundo` 0,7). O `HudDaPartida` usa `Carne` e `Gosma` como cores padrão dos ícones.
-- `PaletaPastel.Converter(cor, clareamento, fatorDeSaturacao)` (C# puro, testado): converte para HSV, multiplica a saturação, puxa o brilho para 1 e mantém matiz e transparência. Valores fora de 0 a 1 usam o limite (NaN vale 0).
-- `GeradorDeTexturasPastel.Gerar()` (só da Editor): para `MiniShop` e `FoodKit`, grava a versão pastel de `Textures/colormap.png` em `Assets/Materiais/Pastel/`, com as mesmas opções de importação, cria ou atualiza o material `<Kit>_Pastel` (cópia do material `colormap` dos modelos) e, em cada FBX do kit, remapeia o material `colormap` para ele (*Model Importer*, aba *Materials*, *Remapped Materials*). Os arquivos originais da Kenney não mudam; os vidros (`glass`, `material-glass`) continuam os da Kenney.
+- `PaletaDoTema` (classe estática): as cores da tabela. O `HudDaPartida` usa `Carne` e `Gosma` como cores padrão dos ícones.
+- **Modelos da Kenney:** nenhum dos 230 FBX do `MiniShop` e do `FoodKit` tem material remapeado (*Model Importer*, aba *Materials*, *Remapped Materials*). Todos usam os materiais embutidos no próprio FBX: `colormap`, com a textura do kit, e os vidros (`glass` e `material-glass`). Os testes de `CoresDaKenneyTestes` conferem isso e falham se algum modelo for remapeado.
 
 **Como mudar o tema:**
-1. **Pastel:** mude `ClareamentoDoMundo` e `SaturacaoDoMundo` em `PaletaDoTema` e rode, com a Editor aberta e fora do Play Mode: `unity command script eval --project-path . --code "ColetorDeCristais.Ferramentas.GeradorDeTexturasPastel.Gerar()" --timeout 300`. Só reimporta os modelos cujo remapeamento muda (na primeira vez, os 230; leva alguns minutos). Se a textura original da Kenney não abrir (ex.: clone sem `git lfs pull`, em que o PNG é só o ponteiro do LFS), o kit é pulado com um erro no Console e nada é alterado. Se o material pastel não existir, ele é recriado a partir do material `colormap` embutido no FBX.
-2. **Carne:** *Base Color* e *Smoothness* nos materiais da tabela.
-3. **Contorno:** campo *Cor* da feature `Contorno` em `Assets/Settings/PC_Renderer` e `Mobile_Renderer`.
-4. **Ícones:** *Cor Da Investida* e *Cor Do Ima* do `Hud Da Partida` no objeto `Partida` de cada cena.
+1. **Carne:** *Base Color* e *Smoothness* nos materiais da tabela.
+2. **Contorno:** campo *Cor* da feature `Contorno` em `Assets/Settings/PC_Renderer` e `Mobile_Renderer`.
+3. **Ícones:** *Cor Da Investida* e *Cor Do Ima* do `Hud Da Partida` no objeto `Partida` de cada cena.
 
 ## Visual do jogador (Carniça)
 **Como funciona no jogo:** o jogador é desenhado como um monstro de carne de cerca de 2 m de largura e 1,6 m de altura, com olhos em antenas e a boca virada para a frente. Parado, ele pulsa devagar (±4%, um pulso por segundo). Andando, estica e achata no ritmo do passo (até 10%, um ciclo a cada 0,4 s na velocidade base) e se inclina até 12° na direção do movimento. O efeito de andar cresce com a velocidade e o pulso parado some na mesma proporção. Durante a investida, ele estica 30% para a frente e afina na largura e na altura, mantendo o volume; o esticamento entra e sai suavizado, então chega perto de 30% no fim do avanço e volta ao normal logo depois. A deformação só muda o desenho: colisão, movimento e coleta continuam os da cápsula (`Character Controller` de 2 m de altura e 0,5 m de raio no tamanho 1). As medidas desta seção são as do tamanho 1: no jogo, o objeto `Jogador` inteiro (desenho e cápsula) é escalado pelo tamanho do personagem (ver "Corpo e tamanho").
@@ -618,6 +617,50 @@ Os valores ficam no asset `Assets/Dados/Nivel/Mercadinho` e podem ser ajustados 
    - `Carrinhos`: 3 `shopping-cart` (×3) em x = -6,7, 0 e 6,7, z = -4, cada um com `Box Collider` do tamanho do modelo, `Rigidbody` cinemático e `Carrinho Vai E Vem`.
 4. **Jogador** em (0, 1, -7), com `Impacto Da Investida`. Na `Partida`, *Definicao* `PartidaTutorial` e *Nivel* `Mercadinho`.
 5. **Build Profile:** `Mercadinho` primeiro, `Arena` depois.
+
+## Mercadinho de teste
+**Como funciona no jogo:** a cena `Assets/Scenes/MercadinhoTeste.unity` é um mapa de teste do Mercadinho em escala de supermercado real (gôndolas de cerca de 1 m e corredores de 2,1 m). Ela fica fora do Build Profile: abra a cena na Editor e aperte Play. As regras são as do Mercadinho (1 onda de 120 s com a `PartidaTutorial`, fim antecipado, vão, carrinhos, segredo das prateleiras e o chefe parado); só a planta muda. A cena `Mercadinho` e o asset `Mercadinho` não mudam.
+
+![O mapa de teste do Mercadinho visto pela câmera do jogo](docs/atualizacoes/cores-originais-mapa-de-teste.png)
+
+- **Planta** (salão com 22 m de largura, x de -11 a 11), de sul a norte:
+  - **frente** com os cantos chanfrados: as paredes leste e oeste vão até z = -11, e a frente desce em diagonal até a **entrada** (7 m, de x = -3,5 a 3,5, em z = -13), fechada por uma parede com porta;
+  - **hortifrúti** no canto sudoeste, uma bancada de 2,4 × 4,8 m (x de -10,6 a -8,2, z de -10,1 a -5,3);
+  - **duas gôndolas à esquerda** (z de -9,32 a -4,2), olhando para leste, e **três à direita** (z de -5,62 a -0,5), olhando para oeste, cada uma com 4 peças de prateleira (1,12 × 5,12 m);
+  - **três caixas** (1,44 × 1,36 m, z de -9,83 a -8,47), um ao sul de cada gôndola da direita; em frente (ao sul) de cada caixa, a 0,1 m dele e dentro da largura dele, uma **máquina de chiclete** (a oeste) e um **display pequeno** (a leste);
+  - **bebidas** numa ponta de gôndola (1,12 × 0,56 m) na ponta sul de cada uma das 5 gôndolas;
+  - na frente: duas **bancadas de pães** (1,12 × 0,96 m, centros em x = -6 e -4,6, z = -11,4) à esquerda da entrada e um **display de flores** (1,28 × 1,28 m, centro em (2,2; -11,8)) à direita, em frente ao primeiro caixa;
+  - **geladeiras de parede** (1,6 × 0,77 m cada): 4 na parede oeste do salão, entre o hortifrúti e a parede da porta fechada (z de -5 a 1,4);
+  - **ilha de Ofertas:** dois balcões de 6 × 1 m (x de -8 a -2), em z de 1 a 2 (encostado no vão) e de -2,1 a -1,1, com o **início** entre eles, em (-5; -0,05);
+  - **vão** de 3 m (z de 2 a 5), de x = -8 até a parede leste; de x = -11 a -8, uma parede com uma **porta fechada** separa o salão do fundo;
+  - **fundo** (açougue e frios, a área bônus), mais estreito que o salão: de x = -11 até a parede leste do fundo, em x = 4, e de z = 5 até a parede norte, em z = 9. A leste do fundo, depois do vão, há só parede;
+  - fechando o fundo, 5 **geladeiras de parede** na parede norte (x de -4,6 a 3,4) e **balcões de freezers** (0,8 × 0,6 m cada): 4 na parede leste do fundo (z de 5,6 a 9) e, encostados no vão, 8 a oeste (x de -8 a -1,6) e 4 a leste (x de 0,8 a 4). Entre os dois do vão fica a **única entrada** do fundo, de 2,4 m (x de -1,6 a 0,8), em frente ao corredor central.
+- **Corredores:** 2,1 m entre as peças, entre o hortifrúti e a primeira gôndola e entre a última gôndola e a parede leste. O corredor central, entre as gôndolas da esquerda e as da direita, fica com o que sobra (3,1 m com corredores de 2,1 m).
+- **Carrinhos:** um por corredor (6), em vai e vem a 2 m/s, em momentos diferentes do ciclo: nos dois corredores da esquerda, de z = -9,6 a -2,93; no central, de -10,5 a -0,53; nos três da direita, de -9,6 a -1,63.
+- **Itens:** a carne no início; uma coxa no corredor do hortifrúti e outra na entrada; um peixe no corredor entre as gôndolas da esquerda e outro no primeiro corredor da direita; o **café** no fim do corredor do meio dos três da direita, antes do vão; 4 cristais de experiência pelo salão; no fundo, a rosquinha e 10 cristais de experiência numa linha de x = -9 a 2, em z = 7 (a 2 m da borda do vão). O Bote só chega ao fundo pelo corredor central; saindo dos corredores da direita (onde está o café), ele cai no vão.
+- **Chefe:** o visual do chefe aparece no fim do corredor central, antes do vão.
+- **Escala das peças:** prateleiras ×1,6 (como no Mercadinho), caixas, geladeiras, chiclete, displays dos caixas, pães e flores ×1,6, bebidas ×1,4 (a largura da gôndola), carrinhos ×2 (0,7 × 1,07 m) e freezers ×1. Com corredores de 2,1 m, sobram 0,7 m de cada lado de um carrinho. O diâmetro da colisão do Carniça é igual ao tamanho dele (1/3 m no começo, 0,5 m depois da carne do início, 1 m com 4 carnes), então ele passa ao lado de um carrinho até o tamanho 0,7; maior que isso, precisa esperar o carrinho voltar ou dar a volta por outro corredor.
+- **Visual:** piso de madeira (`floor-wood`) no salão e branco (`floor`) no fundo, inclusive atrás da porta fechada; colunas (`column`) nos cantos das paredes.
+- **Câmera:** a mesma inclinação do Mercadinho (60°), afastada para (0; 20,5; -15,4) para o mapa inteiro caber na tela.
+
+**Como montar a cena ou mudar a largura dos corredores:** com a Editor aberta, fora do Play Mode e sem alterações por salvar na cena aberta, rode na raiz do projeto:
+```powershell
+unity command script eval --project-path . --code "ColetorDeCristais.Ferramentas.MontadorDoMercadinhoTeste.Montar(2.1f)" --timeout 240
+```
+O número é a largura dos corredores, de 1,2 m até cerca de 2,48 m (acima disso, o corredor central fica com menos de 1,2 m). A ferramenta abre a cena de teste, refaz as paredes, o piso, o fosso do vão, as peças, os carrinhos, os itens, a posição do jogador e do chefe e a câmera, grava o asset `Assets/Dados/Nivel/MercadinhoTeste` (o vão, as áreas sem itens novos e a área bônus fora do fim antecipado) e salva a cena. Ajustes feitos à mão nesses objetos se perdem quando a cena é montada de novo.
+
+**Código** (`Assets/Scripts/Ferramentas/`):
+- `PlantaDoMercadinhoTeste` (C# pura): calcula a planta a partir da largura dos corredores: `Contorno` (as paredes externas), `Hortifruti`, `GondolasDaEsquerda`, `GondolasDaDireita`, `BalcoesDeOfertas`, `Caixas`, `BalcoesDoAcougue`, `Geladeiras`, `PontasDasGondolas`, `Chicletes`, `DisplaysDosCaixas`, `BancadasDePaes`, `Flores`, `Vao`, `AreaBonus`, `EntradaDoFundo` (começo e fim, em x, da entrada pelo vão), `Corredores` (centro em x, largura e percurso do carrinho), `Inicio`, `Cafe` e `Obstaculos` (todas as peças sólidas). `DistanciaParaFora(ponto)` diz quanto um ponto está além da parede mais próxima (o contorno não é convexo: a distância é a do lado mais próximo, e o sinal vem do teste do raio); `DentroDasParedes` e `TemPiso` (dentro das paredes e fora do vão) usam essa distância. Uma largura fora da faixa lança `ArgumentOutOfRangeException`.
+- `MontadorDoMercadinhoTeste` (só da Editor, `#if UNITY_EDITOR`): `Montar(larguraDoCorredor)`, descrito acima. Na primeira vez, copia a cena `Mercadinho` e o asset `Mercadinho`. As peças sólidas são caixas de colisão com os modelos do Mini Shop repetidos por cima (`display-fruit` no hortifrúti, `display-cans` nas Ofertas, `cash-register` nos caixas, `freezer` no açougue, girados no balcão da parede leste do fundo, `freezers-standing` nas geladeiras, `shelf-end` nas bebidas, `gacha-machine` e `display-small` em frente aos caixas, `display-bread` nos pães e `display-flowers` nas flores). Cada modelo é centrado pela caixa do desenho dele, porque alguns têm a origem na frente. As colisões têm pelo menos 1 m de altura, mais que os freezers, pães e flores, para o Carniça não subir neles; as gôndolas são peças `shelf-boxes` e `shelf-bags` com `PrateleiraSecreta`, como no Mercadinho.
+
+**Decisões técnicas:**
+- A cena é montada por código para a largura dos corredores ser fácil de testar: as medidas ficam todas na planta, e a ferramenta só as traduz para objetos.
+- Cada gôndola é uma fileira de peças de prateleira, com prateleiras de um lado só. Na escala ×1,6, a peça tem 1,12 m de profundidade, um pouco acima de uma gôndola real (0,8 a 1,0 m).
+- As paredes chanfradas são caixas de colisão giradas. Uma placa de piso entra quando o centro dela fica no máximo 0,1 m além da parede, para não sobrar buraco nem placa aparecendo por fora. Uma coluna em cada canto cobre a junção das paredes, que nos chanfros não se encontram.
+- A ilha de Ofertas e os balcões de freezers do fundo encostam no vão, para não sobrar faixa de piso entre as peças e a borda. A entrada do fundo deixa pelo menos 0,6 m de folga (`FolgaDoPouso`) de cada lado do centro do corredor central, para o Bote saindo dele atravessar o vão sem bater num balcão e cair (conferido nos testes com corredores de 1,8, 2,1 e 2,4 m).
+- Cada balcão do fundo tem um número inteiro de freezers. O da parede leste vai até a parede norte, atrás da ponta das geladeiras, e tem 0,2 m a mais que os 4 freezers, que ficam com pequenos espaços entre si.
+- A porta da entrada e a da parede do vão são só o modelo `wall-door-rotate`: as duas ficam fechadas.
+- O hortifrúti é uma bancada retangular.
 
 ## Convenções
 - Código novo vai em `Assets/Scripts/`, dentro do namespace `ColetorDeCristais` (uma subpasta e um sub-namespace por sistema).

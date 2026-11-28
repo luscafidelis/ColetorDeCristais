@@ -330,6 +330,56 @@ Em Play Mode, pela CLI, no Mercadinho: a captura mostra o mundo pastel, o Carni�
 
 ---
 
+## 16. Mapa de teste do Mercadinho
+
+**Para quem joga:** um mapa de teste do Mercadinho em escala de supermercado real, para experimentar a planta nova antes de ela entrar no jogo. Ele fica fora do jogo final: abre-se pela Editor.
+- O salão tem a frente com os cantos chanfrados e a entrada no meio, fechada.
+- O Carniça começa na ilha de **Ofertas**, entre dois balcões; o de cima encosta no vão.
+- O salão tem o **hortifrúti** no canto da frente, à esquerda, **duas gôndolas** à esquerda, **três** à direita, com bebidas na ponta de cada gôndola, e **três caixas** perto da frente, cada um com uma máquina de chiclete e um display pequeno em frente.
+- Na frente, pães à esquerda da entrada e flores à direita; geladeiras na parede oeste do salão.
+- Os corredores têm 2,1 m, com um **carrinho em cada corredor** (6).
+- O **café** fica no fim do corredor do meio dos três da direita, antes do vão.
+- O vão não vai de parede a parede: na ponta oeste, uma parede com uma porta fechada separa o salão do fundo.
+- Depois do vão fica o **açougue e frios**, a área bônus, mais estreito que o salão, com a rosquinha e os cristais de experiência. Geladeiras e balcões de freezers o fecham, e a única entrada, pelo vão, fica em frente ao corredor central.
+- O piso é de madeira no salão e branco no açougue, e colunas cobrem os cantos das paredes.
+- As regras são as mesmas do Mercadinho (1 onda, fim antecipado, carrinhos, vão e chefe parado). As prateleiras têm o tamanho de antes; os caixas são maiores (×1,6) e os carrinhos e freezers, menores (×2 e ×1). Com corredores de 2,1 m, o Carniça passa ao lado de um carrinho até o tamanho 0,7.
+
+![O mapa de teste do Mercadinho em Play Mode: a ilha de Ofertas com o Carniça abaixo do vão, o hortifrúti, as gôndolas, os caixas, os carrinhos nos corredores e o açougue depois do vão](docs/atualizacoes/mercadinho-teste.png)
+
+**Por dentro:**
+- Cena `Assets/Scenes/MercadinhoTeste.unity`, fora do Build Profile, com o asset de nível `MercadinhoTeste`. A cena e o asset `Mercadinho` não mudam.
+- `PlantaDoMercadinhoTeste` (C# puro) calcula as medidas de tudo a partir da largura dos corredores.
+- `MontadorDoMercadinhoTeste` (só da Editor) monta a cena a partir da planta. Para testar outra largura de corredor, basta montar de novo com outro valor (de 1,2 a cerca de 2,48 m; ver o README, "Mercadinho de teste").
+
+**Validação:** 509 testes EditMode passando, incluindo os 38 da planta: medidas, as peças novas (geladeiras, bebidas, chiclete e display dos caixas, pães e flores) no lugar, peças sem sobreposição e dentro das paredes, as peças encostadas no vão, o fundo com uma só entrada e o Bote do corredor central passando por ela, o percurso dos carrinhos sem bater nem cair no vão, o início, o café e as paredes chanfradas, em corredores de 1,8, 2,1 e 2,4 m.
+
+Em Play Mode, pela CLI, sem erros no Console:
+- os 6 carrinhos andam;
+- com o Carniça no tamanho 1,17, a colisão andou pelos corredores até um carrinho bloquear o caminho;
+- a captura acima é da câmera do jogo.
+
+O jogo com teclado de verdade ainda não foi conferido.
+
+---
+
+## 17. Cores originais da Kenney
+
+**Para quem joga:** o mundo voltou às **cores originais** da Kenney, em todo o jogo. Piso, paredes, prateleiras, carrinhos, comidas e produtos não estão mais em tons pastel.
+- O resto do tema não mudou: a **carne** continua escura, o **contorno** continua bordô, e a carne estragada, os cristais de experiência e o anel da investida mantêm as cores.
+
+![O Mercadinho com as cores originais da Kenney: piso cinza-claro, paredes com faixa verde, prateleiras com produtos amarelos e brancos, o Carniça em vermelho-carne escuro, contorno bordô nas comidas e, na HUD, "Comida: 9" e os ícones do Bote e do Faro em cinza](docs/atualizacoes/cores-originais.png)
+
+**Por dentro:**
+- Os 230 modelos do Mini Shop e do Food Kit não têm mais o material remapeado no importador. Eles usam o material `colormap` do próprio FBX, com a textura original `Textures/colormap.png` de cada kit. As cenas não mudam.
+- Saíram do projeto a ferramenta `GeradorDeTexturasPastel`, a conversão `PaletaPastel`, as texturas e os materiais de `Assets/Materiais/Pastel/` e os valores `ClareamentoDoMundo` e `SaturacaoDoMundo` da `PaletaDoTema`.
+- Novos testes `CoresDaKenneyTestes`: falham se algum modelo da Kenney tiver material remapeado ou se o `colormap` não usar a textura original do kit.
+
+**Validação:** 500 testes EditMode passando, incluindo os 4 das cores da Kenney. Os 13 testes da conversão para pastel e da ferramenta saíram junto com elas.
+
+Em Play Mode, pela CLI, no Mercadinho, na Arena e no mapa de teste do Mercadinho: os modelos da Kenney aparecem com as texturas originais, sem material faltando e sem erros novos no Console. A captura acima é da câmera do jogo, no Mercadinho. A comida que aparece durante a partida, o chefe e o jogo com teclado de verdade não foram conferidos.
+
+---
+
 ## Como registrar uma nova atualização
 1. Acrescente uma seção no fim, com o próximo número, seguindo o mesmo formato: **Para quem joga**, **Por dentro** e **Validação**, com o número de testes passando.
 2. Não registre aqui planejamento, cronograma ou dados pessoais (veja a regra no `CLAUDE.md`).

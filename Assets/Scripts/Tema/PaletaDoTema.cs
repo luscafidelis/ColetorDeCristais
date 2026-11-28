@@ -3,7 +3,8 @@ using UnityEngine;
 namespace ColetorDeCristais.Tema
 {
     /// <summary>
-    /// Paleta do tema "Carne Viva": o mundo pastel da Kenney e o lado sanguinolento em tons escuros e realistas.
+    /// Paleta do tema "Carne Viva": o lado sanguinolento, em tons escuros e realistas. O mundo usa as
+    /// cores originais dos modelos da Kenney, que não passam por aqui.
     /// As cores ficam aqui para que código, materiais e documentação usem os mesmos valores (ver o README, "Tema e
     /// paleta").
     /// </summary>
@@ -25,11 +26,5 @@ namespace ColetorDeCristais.Tema
         /// Tinta multiplicada na textura da Carniça e do chefe (#B06A6A): escurece e puxa a carne para o bordô.
         /// </summary>
         public static readonly Color TintaDaCarne = new Color32(0xB0, 0x6A, 0x6A, 0xFF);
-
-        /// <summary>Quanto o mundo pastel clareia as cores da Kenney (0,3: 30% do caminho até o branco).</summary>
-        public const float ClareamentoDoMundo = 0.3f;
-
-        /// <summary>Quanto da saturação das cores da Kenney fica no mundo pastel (0,7 = 70%).</summary>
-        public const float SaturacaoDoMundo = 0.7f;
     }
 }
