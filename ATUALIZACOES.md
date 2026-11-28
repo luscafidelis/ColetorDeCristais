@@ -380,6 +380,31 @@ Em Play Mode, pela CLI, no Mercadinho, na Arena e no mapa de teste do Mercadinho
 
 ---
 
+## 18. Ajustes no mapa de teste do Mercadinho
+
+**Para quem joga:** o mapa de teste ganhou prateleiras e geladeiras, e o pulo sobre o vão agora tem um só lugar.
+- **Geladeiras** fecham a borda do vão do lado do café. O pulo só dá para fazer por uma **abertura de 2,8 m** entre elas e a ilha de Ofertas, em frente à entrada do açougue. Do lado do café, o Carniça não cai mais no vão: o Bote bate nas geladeiras.
+- Uma **prateleira de bebidas** cobre a parede leste, ao lado da última gôndola. O último corredor continua com 2,1 m, e o corredor central ficou com 2,46 m.
+- Os **pães** ficam virados para o salão, e as **flores** saíram da entrada.
+
+![O mapa de teste do Mercadinho em Play Mode: geladeiras na borda do vão, do lado do café, com a abertura para o pulo ao lado da ilha de Ofertas, a prateleira de bebidas na parede leste e os pães à esquerda da entrada](docs/atualizacoes/cores-originais-mapa-de-teste.png)
+
+**Por dentro:**
+- `PlantaDoMercadinhoTeste` ganhou `PrateleiraDaParede`, `AberturaDoSalao` e a fileira de geladeiras da borda do vão, e perdeu `Flores`. As gôndolas da direita, os caixas e o café foram 0,64 m para oeste. A largura dos corredores agora vai de 1,2 a cerca de 2,35 m.
+- No `MontadorDoMercadinhoTeste`, cada fileira de peças recebe o lado para onde olha.
+
+**Validação:** 508 testes EditMode passando, incluindo os 46 da planta. Os novos conferem a abertura única para o pulo, a passagem até ela e a prateleira da parede. A abertura e a prateleira são conferidas com corredores de 1,8, 2,1 e 2,3 m, e a passagem, com 2,1 m.
+
+Em Play Mode, pela CLI, sem erros no Console:
+- os 6 carrinhos andam;
+- com o Carniça no tamanho 0,5, um Bote para o norte pela abertura, no centro do corredor central, atravessa o vão e para no açougue;
+- também no tamanho 0,5, um Bote para o norte a partir do café bate nas geladeiras, e ele não cai;
+- a captura acima é da câmera do jogo.
+
+O pulo com o Carniça maior e o jogo com teclado de verdade ainda não foram conferidos.
+
+---
+
 ## Como registrar uma nova atualização
 1. Acrescente uma seção no fim, com o próximo número, seguindo o mesmo formato: **Para quem joga**, **Por dentro** e **Validação**, com o número de testes passando.
 2. Não registre aqui planejamento, cronograma ou dados pessoais (veja a regra no `CLAUDE.md`).

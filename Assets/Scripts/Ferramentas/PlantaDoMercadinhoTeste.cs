@@ -18,7 +18,8 @@ namespace ColetorDeCristais.Ferramentas
     /// bônus). Na ponta oeste, o vão termina numa parede com uma porta fechada. O fundo é mais estreito que o salão:
     /// vai da parede oeste até a parede leste do fundo, e a leste dela o vão termina numa parede.</para>
     /// <para>As geladeiras e os balcões de freezers fecham o fundo: do salão, só se entra nele pelo vão, em frente ao
-    /// corredor central.</para>
+    /// corredor central. Do lado do salão, a ilha de Ofertas e as geladeiras fecham a borda do vão e deixam uma só
+    /// abertura para o pulo, em frente a essa entrada.</para>
     /// <para>Só a largura dos corredores muda; o corredor central, entre as gôndolas da esquerda e as da direita, fica
     /// com o que sobra.</para>
     /// </remarks>
@@ -95,8 +96,10 @@ namespace ColetorDeCristais.Ferramentas
         /// <summary>Bancada de pães (<c>display-bread</c> em escala ×1,6): largura e fundo.</summary>
         public static readonly Vector2 TamanhoDaBancadaDePaes = new Vector2(1.12f, 0.96f);
 
-        /// <summary>Display de flores (<c>display-flowers</c> em escala ×1,6): largura e fundo.</summary>
-        public static readonly Vector2 TamanhoDasFlores = new Vector2(1.28f, 1.28f);
+        /// <summary>
+        /// Fundo da prateleira de parede (<c>shelf-end</c> em escala ×1,6). A largura dela é <see cref="ComprimentoDaPeca"/>.
+        /// </summary>
+        public const float FundoDaPrateleiraDeParede = 0.64f;
 
         private const float XDaParedeDoHortifruti = -10.6f;
         private const float LarguraDoHortifruti = 2.4f;
@@ -187,9 +190,12 @@ namespace ColetorDeCristais.Ferramentas
                 x += ProfundidadeDaGondola;
             }
 
-            // Três gôndolas da direita, a partir da parede leste, e um caixa embaixo de cada uma.
+            // Prateleira na parede leste, ao lado das gôndolas da direita. A partir dela, as três gôndolas da direita e
+            // um caixa embaixo de cada uma.
             var baseDaDireita = ZDoTopoDasGondolasDaDireita - comprimentoDaGondola;
-            var xDaDireita = MetadeDaLargura;
+            PrateleiraDaParede = Retangulo.PelosCantos(new Vector2(MetadeDaLargura - FundoDaPrateleiraDeParede, baseDaDireita),
+                new Vector2(MetadeDaLargura, ZDoTopoDasGondolasDaDireita));
+            var xDaDireita = PrateleiraDaParede.Minimo.x;
             for (var i = 0; i < 3; i++)
             {
                 xDaDireita -= c;
@@ -230,17 +236,16 @@ namespace ColetorDeCristais.Ferramentas
                     new Vector2(caixa.Maximo.x, zDaFrente)));
             }
 
-            // Pães na frente, à esquerda da entrada; flores à direita, em frente ao primeiro caixa.
+            // Pães na frente, à esquerda da entrada.
             _bancadasDePaes.Add(new Retangulo(new Vector2(-6f, -11.4f), TamanhoDaBancadaDePaes));
             _bancadasDePaes.Add(new Retangulo(new Vector2(-4.6f, -11.4f), TamanhoDaBancadaDePaes));
-            Flores = new Retangulo(new Vector2(2.2f, -11.8f), TamanhoDasFlores);
 
             // Vão, fundo (área bônus) e os balcões do açougue.
             Vao = Retangulo.PelosCantos(new Vector2(XDoInicioDoVao, ZDoInicioDoVao), new Vector2(MetadeDaLargura, ZDoFimDoVao));
             AreaBonus = Retangulo.PelosCantos(new Vector2(-MetadeDaLargura, ZDoFimDoVao),
                 new Vector2(XDaParedeLesteDoFundo, ZDaParedeNorte));
-            // Geladeiras de parede: 4 na parede oeste do salão, entre o hortifrúti e a parede da porta fechada, e 5 na
-            // parede norte do fundo.
+            // Geladeiras: 4 na parede oeste do salão, entre o hortifrúti e a parede da porta fechada, 5 na parede norte
+            // do fundo e 6 na borda sul do vão, da abertura para o pulo até a parede leste.
             var geladeira = TamanhoDaGeladeira;
             _geladeiras.Add(Retangulo.PelosCantos(new Vector2(-MetadeDaLargura, -5f),
                 new Vector2(-MetadeDaLargura + geladeira.y, -5f + 4f * geladeira.x)));
@@ -261,6 +266,9 @@ namespace ColetorDeCristais.Ferramentas
             _balcoesDoAcougue.Add(Retangulo.PelosCantos(new Vector2(xDaParedeLeste - f, ZDoFimDoVao + f),
                 new Vector2(xDaParedeLeste, ZDaParedeNorte)));
             EntradaDoFundo = new Vector2(xDaEntradaOeste, xDaEntradaLeste);
+            _geladeiras.Add(Retangulo.PelosCantos(new Vector2(xDaEntradaLeste, ZDoInicioDoVao - geladeira.y),
+                new Vector2(MetadeDaLargura, ZDoInicioDoVao)));
+            AberturaDoSalao = new Vector2(_balcoesDeOfertas[0].Maximo.x, xDaEntradaLeste);
 
             // Corredores com carrinho, de oeste para leste.
             var metadeDoCarrinho = BaseDoCarrinho.y * 0.5f;
@@ -274,7 +282,7 @@ namespace ColetorDeCristais.Ferramentas
             var fimDaDireita = ZDoTopoDasGondolasDaDireita - FolgaDoCarrinho - metadeDoCarrinho - 0.3f;
             _corredores.Add(new Corredor("Direita1", (_gondolasDaDireita[0].Maximo.x + _gondolasDaDireita[1].Minimo.x) * 0.5f, c, -9.6f, fimDaDireita));
             _corredores.Add(new Corredor("Direita2", (_gondolasDaDireita[1].Maximo.x + _gondolasDaDireita[2].Minimo.x) * 0.5f, c, -9.6f, fimDaDireita));
-            _corredores.Add(new Corredor("Direita3", (_gondolasDaDireita[2].Maximo.x + MetadeDaLargura) * 0.5f, c, -9.6f, fimDaDireita));
+            _corredores.Add(new Corredor("Direita3", (_gondolasDaDireita[2].Maximo.x + PrateleiraDaParede.Minimo.x) * 0.5f, c, -9.6f, fimDaDireita));
 
             // O café fica no fim do corredor do meio dos três da direita, antes do vão.
             Cafe = new Vector2(_corredores[4].X, ZDoTopoDasGondolasDaDireita + 0.8f);
@@ -323,7 +331,8 @@ namespace ColetorDeCristais.Ferramentas
         public IReadOnlyList<Retangulo> BalcoesDoAcougue => _balcoesDoAcougue;
 
         /// <summary>
-        /// As fileiras de geladeiras de parede: a da parede oeste do salão (4) e a da parede norte do fundo (5).
+        /// As fileiras de geladeiras: a da parede oeste do salão (4), a da parede norte do fundo (5) e a da borda sul do
+        /// vão (6).
         /// </summary>
         public IReadOnlyList<Retangulo> Geladeiras => _geladeiras;
 
@@ -339,8 +348,8 @@ namespace ColetorDeCristais.Ferramentas
         /// <summary>As duas bancadas de pães, na frente, à esquerda da entrada.</summary>
         public IReadOnlyList<Retangulo> BancadasDePaes => _bancadasDePaes;
 
-        /// <summary>O display de flores, na frente, à direita da entrada.</summary>
-        public Retangulo Flores { get; }
+        /// <summary>A prateleira de bebidas na parede leste, ao lado das gôndolas da direita.</summary>
+        public Retangulo PrateleiraDaParede { get; }
 
         /// <summary>O vão, da parede da porta fechada até a parede leste.</summary>
         public Retangulo Vao { get; }
@@ -350,6 +359,12 @@ namespace ColetorDeCristais.Ferramentas
 
         /// <summary>A entrada do fundo pela borda norte do vão: <c>x</c> = começo (oeste), <c>y</c> = fim (leste).</summary>
         public Vector2 EntradaDoFundo { get; }
+
+        /// <summary>
+        /// A abertura para o pulo na borda sul do vão, entre a ilha de Ofertas e as geladeiras: <c>x</c> = começo (oeste),
+        /// <c>y</c> = fim (leste).
+        /// </summary>
+        public Vector2 AberturaDoSalao { get; }
 
         /// <summary>Os seis corredores com carrinho, de oeste para leste.</summary>
         public IReadOnlyList<Corredor> Corredores => _corredores;
@@ -362,7 +377,7 @@ namespace ColetorDeCristais.Ferramentas
 
         /// <summary>
         /// Todas as peças sólidas do salão e do fundo (hortifrúti, gôndolas e pontas, balcões, caixas e o que fica em
-        /// frente a eles, geladeiras, pães e flores).
+        /// frente a eles, geladeiras, pães e prateleira da parede).
         /// </summary>
         public IEnumerable<Retangulo> Obstaculos
         {
@@ -379,7 +394,7 @@ namespace ColetorDeCristais.Ferramentas
                 foreach (var peca in _chicletes) yield return peca;
                 foreach (var peca in _displaysDosCaixas) yield return peca;
                 foreach (var peca in _bancadasDePaes) yield return peca;
-                yield return Flores;
+                yield return PrateleiraDaParede;
             }
         }
 

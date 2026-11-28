@@ -308,16 +308,16 @@ namespace ColetorDeCristais.Ferramentas
         }
 
         /// <summary>
-        /// Uma fileira de peças viradas para o lado mais comprido: de frente para o sul quando é mais comprida em x e
-        /// para o leste quando é mais comprida em z (ou para o sul, com <paramref name="paraOSul"/>).
-        /// <paramref name="tamanhoDoModelo"/> é a largura e o fundo do modelo sem giro.
+        /// Uma fileira de peças viradas para um lado: com <paramref name="giro"/> 0, a frente do modelo fica para o norte;
+        /// 90, para o leste; 180, para o sul; e 270, para o oeste. <paramref name="tamanhoDoModelo"/> é a largura e o
+        /// fundo do modelo sem giro.
         /// </summary>
         private static void Fileira(Transform pai, string nome, Retangulo r, float altura, string modelo, float escala,
-            Vector2 tamanhoDoModelo, bool paraOSul = false)
+            Vector2 tamanhoDoModelo, float giro)
         {
-            var deFrente = paraOSul || r.Tamanho.x >= r.Tamanho.y;
+            var deLado = Mathf.Approximately(giro, 90f) || Mathf.Approximately(giro, 270f);
             Bloco(pai, nome, r, altura, modelo, escala,
-                deFrente ? tamanhoDoModelo : new Vector2(tamanhoDoModelo.y, tamanhoDoModelo.x), deFrente ? 180f : 90f);
+                deLado ? new Vector2(tamanhoDoModelo.y, tamanhoDoModelo.x) : tamanhoDoModelo, giro);
         }
 
         private static void MontarPecas(PlantaDoMercadinhoTeste planta, GameObject nivel)
@@ -347,34 +347,37 @@ namespace ColetorDeCristais.Ferramentas
                 var balcao = planta.BalcoesDoAcougue[i];
                 var deFrente = balcao.Tamanho.x >= balcao.Tamanho.y;
                 var freezer = new Vector2(PlantaDoMercadinhoTeste.ComprimentoDoFreezer, PlantaDoMercadinhoTeste.ProfundidadeDoFreezer);
-                Bloco(pecas, $"Acougue_{i + 1}", balcao, 1f, "freezer", 1f,
-                    deFrente ? freezer : new Vector2(freezer.y, freezer.x), deFrente ? 0f : 90f);
+                Fileira(pecas, $"Acougue_{i + 1}", balcao, 1f, "freezer", 1f, freezer, deFrente ? 0f : 90f);
             }
 
-            // Geladeiras de parede, pontas de gôndola com bebidas, chiclete e display em frente aos caixas, pães e
-            // flores. As colisões têm pelo menos 1 m, para o Carniça não subir nas peças baixas.
+            // Geladeiras, prateleira de bebidas na parede leste, pontas de gôndola com bebidas, chiclete e display em
+            // frente aos caixas e pães. As colisões têm pelo menos 1 m, para o Carniça não subir nas peças baixas.
             for (var i = 0; i < planta.Geladeiras.Count; i++)
             {
-                Fileira(pecas, $"Geladeiras_{i + 1}", planta.Geladeiras[i], 1.5f, "freezers-standing", 1.6f, new Vector2(1f, 0.48f));
+                // A fileira da parede oeste olha para o leste; a da parede norte e a da borda do vão, para o sul.
+                var geladeiras = planta.Geladeiras[i];
+                Fileira(pecas, $"Geladeiras_{i + 1}", geladeiras, 1.5f, "freezers-standing", 1.6f, new Vector2(1f, 0.48f),
+                    geladeiras.Tamanho.x >= geladeiras.Tamanho.y ? 180f : 90f);
             }
+
+            Fileira(pecas, "PrateleiraDaParede", planta.PrateleiraDaParede, 1.7f, "shelf-end", 1.6f, new Vector2(0.8f, 0.4f), 270f);
 
             for (var i = 0; i < planta.PontasDasGondolas.Count; i++)
             {
-                Fileira(pecas, $"Bebidas_{i + 1}", planta.PontasDasGondolas[i], 1.5f, "shelf-end", 1.4f, new Vector2(0.8f, 0.4f));
+                Fileira(pecas, $"Bebidas_{i + 1}", planta.PontasDasGondolas[i], 1.5f, "shelf-end", 1.4f, new Vector2(0.8f, 0.4f), 180f);
             }
 
             for (var i = 0; i < planta.Chicletes.Count; i++)
             {
-                Fileira(pecas, $"Chiclete_{i + 1}", planta.Chicletes[i], 1.6f, "gacha-machine", 1.6f, new Vector2(0.43f, 0.45f), true);
-                Fileira(pecas, $"DisplayDoCaixa_{i + 1}", planta.DisplaysDosCaixas[i], 1.4f, "display-small", 1.6f, new Vector2(0.39f, 0.28f));
+                Fileira(pecas, $"Chiclete_{i + 1}", planta.Chicletes[i], 1.6f, "gacha-machine", 1.6f, new Vector2(0.43f, 0.45f), 180f);
+                Fileira(pecas, $"DisplayDoCaixa_{i + 1}", planta.DisplaysDosCaixas[i], 1.4f, "display-small", 1.6f, new Vector2(0.39f, 0.28f), 180f);
             }
 
             for (var i = 0; i < planta.BancadasDePaes.Count; i++)
             {
-                Fileira(pecas, $"Paes_{i + 1}", planta.BancadasDePaes[i], 1f, "display-bread", 1.6f, new Vector2(0.7f, 0.6f));
+                // Os pães ficam virados para o salão, de costas para a parede da frente.
+                Fileira(pecas, $"Paes_{i + 1}", planta.BancadasDePaes[i], 1f, "display-bread", 1.6f, new Vector2(0.7f, 0.6f), 0f);
             }
-
-            Fileira(pecas, "Flores", planta.Flores, 1f, "display-flowers", 1.6f, new Vector2(0.8f, 0.8f));
 
             // Gôndolas: peças de prateleira em escala ×1,6, cada uma com o segredo das prateleiras. As da esquerda
             // olham para leste e as da direita para oeste, as duas para o corredor central.

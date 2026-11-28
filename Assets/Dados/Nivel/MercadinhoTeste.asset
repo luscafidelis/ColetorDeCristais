@@ -24,21 +24,21 @@ MonoBehaviour:
     tamanho: {x: 1.1199999, y: 5.12}
   - centro: {x: -2.3200011, y: -6.7599998}
     tamanho: {x: 1.12, y: 5.12}
-  - centro: {x: 1.9000001, y: -3.06}
+  - centro: {x: 1.2600007, y: -3.06}
     tamanho: {x: 1.12, y: 5.12}
-  - centro: {x: 5.12, y: -3.06}
+  - centro: {x: 4.4800005, y: -3.06}
     tamanho: {x: 1.1199999, y: 5.12}
-  - centro: {x: 8.34, y: -3.06}
+  - centro: {x: 7.7000003, y: -3.06}
     tamanho: {x: 1.1199999, y: 5.12}
   - centro: {x: -5, y: 1.5}
     tamanho: {x: 6, y: 1}
   - centro: {x: -5, y: -1.5999999}
     tamanho: {x: 6, y: 1}
-  - centro: {x: 1.9000001, y: -9.15}
+  - centro: {x: 1.2600007, y: -9.15}
     tamanho: {x: 1.44, y: 1.36}
-  - centro: {x: 5.12, y: -9.15}
+  - centro: {x: 4.4800005, y: -9.15}
     tamanho: {x: 1.44, y: 1.36}
-  - centro: {x: 8.34, y: -9.15}
+  - centro: {x: 7.7000003, y: -9.15}
     tamanho: {x: 1.44, y: 1.36}
   - centro: {x: 2.4, y: 5.3}
     tamanho: {x: 3.1999998, y: 0.5999999}
@@ -50,34 +50,36 @@ MonoBehaviour:
     tamanho: {x: 0.76799965, y: 6.4}
   - centro: {x: -0.60000014, y: 8.616}
     tamanho: {x: 8, y: 0.76799965}
+  - centro: {x: 5.9, y: 1.6159999}
+    tamanho: {x: 10.2, y: 0.768}
   - centro: {x: -5.540001, y: -9.6}
     tamanho: {x: 1.1199999, y: 0.5600004}
   - centro: {x: -2.3200011, y: -9.6}
     tamanho: {x: 1.1199999, y: 0.5600004}
-  - centro: {x: 1.9000001, y: -5.8999996}
+  - centro: {x: 1.2600007, y: -5.8999996}
     tamanho: {x: 1.1199999, y: 0.55999994}
-  - centro: {x: 5.12, y: -5.8999996}
+  - centro: {x: 4.4800005, y: -5.8999996}
     tamanho: {x: 1.1199999, y: 0.55999994}
-  - centro: {x: 8.34, y: -5.8999996}
-    tamanho: {x: 1.1199994, y: 0.55999994}
-  - centro: {x: 1.524, y: -10.290001}
+  - centro: {x: 7.7000003, y: -5.8999996}
+    tamanho: {x: 1.1199999, y: 0.55999994}
+  - centro: {x: 0.88400066, y: -10.290001}
     tamanho: {x: 0.68799996, y: 0.72000027}
-  - centro: {x: 4.7439995, y: -10.290001}
+  - centro: {x: 4.1040006, y: -10.290001}
+    tamanho: {x: 0.68799996, y: 0.72000027}
+  - centro: {x: 7.3240004, y: -10.290001}
     tamanho: {x: 0.6880002, y: 0.72000027}
-  - centro: {x: 7.9639997, y: -10.290001}
-    tamanho: {x: 0.6879997, y: 0.72000027}
-  - centro: {x: 2.308, y: -10.154}
+  - centro: {x: 1.6680007, y: -10.154}
     tamanho: {x: 0.6240001, y: 0.44799995}
-  - centro: {x: 5.528, y: -10.154}
+  - centro: {x: 4.8880005, y: -10.154}
     tamanho: {x: 0.6240001, y: 0.44799995}
-  - centro: {x: 8.748001, y: -10.154}
-    tamanho: {x: 0.6239996, y: 0.44799995}
+  - centro: {x: 8.108, y: -10.154}
+    tamanho: {x: 0.6240001, y: 0.44799995}
   - centro: {x: -6, y: -11.4}
     tamanho: {x: 1.12, y: 0.96}
   - centro: {x: -4.6, y: -11.4}
     tamanho: {x: 1.12, y: 0.96}
-  - centro: {x: 2.2, y: -11.8}
-    tamanho: {x: 1.28, y: 1.28}
+  - centro: {x: 10.68, y: -3.06}
+    tamanho: {x: 0.64000034, y: 5.12}
   - centro: {x: -3.5, y: 7}
     tamanho: {x: 15, y: 4}
   areasForaDoFimAntecipado:
