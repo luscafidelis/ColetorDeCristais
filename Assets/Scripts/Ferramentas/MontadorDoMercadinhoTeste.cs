@@ -14,8 +14,12 @@ namespace ColetorDeCristais.Ferramentas
     /// </summary>
     /// <remarks>
     /// <para>Na primeira vez, copia a cena <c>Mercadinho</c> e o asset de nível <c>Mercadinho</c> (os originais não
-    /// mudam). Depois, refaz as paredes, o piso, o fosso do vão, as peças, os carrinhos, os itens, a posição do jogador,
-    /// a do chefe e a câmera, e grava a <see cref="DefinicaoNivel"/> <c>MercadinhoTeste</c> com o vão e as áreas.</para>
+    /// mudam: o montador nunca grava neles). Depois, refaz as paredes, o piso, o fosso do vão, as peças, os carrinhos,
+    /// os itens, a posição do jogador, a do chefe e a câmera, e grava a <see cref="DefinicaoNivel"/>
+    /// <c>MercadinhoTeste</c> com o vão e as áreas.</para>
+    /// <para>As fileiras que derrubam itens viram uma peça por modelo, cada uma com a colisão, a
+    /// <see cref="PrateleiraSecreta"/> e a lista de itens dela (<see cref="ItensDasPecas"/>). As gôndolas usam a lista do
+    /// nível, e os caixas, os chicletes e os displays não derrubam nada.</para>
     /// <para>Rode com a Editor aberta e fora do Play Mode (abre a cena de teste; a cena aberta não pode ter alterações
     /// sem salvar): <c>ColetorDeCristais.Ferramentas.MontadorDoMercadinhoTeste.Montar(2.1f);</c>. O número é a largura
     /// dos corredores, em metros.</para>
@@ -30,11 +34,37 @@ namespace ColetorDeCristais.Ferramentas
 
         private const string CenaOriginal = "Assets/Scenes/Mercadinho.unity";
         private const string NivelOriginal = "Assets/Dados/Nivel/Mercadinho.asset";
+        private const string PastaDosPrefabs = "Assets/Prefabs/";
         private const string PastaDoKit = "Assets/Terceiros/Kenney/MiniShop/";
         private const float EspessuraDaParede = 0.6f;
         private const float AlturaDosItens = 0.8f;
 
         private static readonly float[] FasesDosCarrinhos = { 0f, 1f / 3f, 0.5f, 2f / 3f, 1f / 6f, 5f / 6f };
+
+        /// <summary>O que cada tipo de peça derruba (um item é sorteado quando há mais de um).</summary>
+        private sealed class ItensDasPecas
+        {
+            public readonly GameObject[] Verduras = Carregar("Produto_Tomate");
+            public readonly GameObject[] Latas = Carregar("Produto_Lata");
+            public readonly GameObject[] Bebidas = Carregar("Produto_Refrigerante", "Produto_Garrafa");
+            public readonly GameObject[] Paes = Carregar("Produto_Pao");
+            public readonly GameObject[] Freezers = Carregar("Produto_Picole");
+
+            private static GameObject[] Carregar(params string[] nomes)
+            {
+                var itens = new GameObject[nomes.Length];
+                for (var i = 0; i < nomes.Length; i++)
+                {
+                    itens[i] = AssetDatabase.LoadAssetAtPath<GameObject>($"{PastaDosPrefabs}{nomes[i]}.prefab");
+                    if (itens[i] == null)
+                    {
+                        throw new MissingReferenceException($"Falta o prefab {nomes[i]} em {PastaDosPrefabs}; a cena não mudou.");
+                    }
+                }
+
+                return itens;
+            }
+        }
 
         /// <summary>Monta (ou remonta) a cena de teste. Devolve um resumo, ou o motivo de não ter montado.</summary>
         /// <param name="larguraDoCorredor">Largura dos corredores, em metros (padrão 2,1).</param>
@@ -46,6 +76,7 @@ namespace ColetorDeCristais.Ferramentas
             }
 
             var planta = new PlantaDoMercadinhoTeste(larguraDoCorredor);
+            var itensDasPecas = new ItensDasPecas(); // antes de mudar a cena: para com erro se faltar um prefab
             var ativa = EditorSceneManager.GetActiveScene();
             if (ativa.path != CaminhoDaCena && ativa.isDirty)
             {
@@ -70,7 +101,7 @@ namespace ColetorDeCristais.Ferramentas
             var itens = Achar("Cristais");
             MontarParedesEPiso(planta, mercado);
             MontarVao(planta, Filho(nivel, "Vao"));
-            MontarPecas(planta, nivel);
+            MontarPecas(planta, nivel, itensDasPecas);
             MontarCarrinhos(planta, Filho(nivel, "Carrinhos"));
             MontarItens(planta, itens);
             PosicionarJogadorChefeECamera(planta);
@@ -273,39 +304,86 @@ namespace ColetorDeCristais.Ferramentas
         {
             var bloco = Caixa(nome, pai, NoMundo(r.Centro, altura * 0.5f), new Vector3(r.Tamanho.x, altura, r.Tamanho.y));
             bloco.isStatic = true;
-            var colunas = Mathf.Max(1, Mathf.FloorToInt(r.Tamanho.x / (tamanhoDoModelo.x * escala) + 0.01f));
-            var linhas = Mathf.Max(1, Mathf.FloorToInt(r.Tamanho.y / (tamanhoDoModelo.y * escala) + 0.01f));
-            for (var i = 0; i < colunas; i++)
+            foreach (var area in PlantaDoMercadinhoTeste.Dividir(r, tamanhoDoModelo * escala))
             {
-                for (var j = 0; j < linhas; j++)
+                var alvo = area.Centro - r.Centro;
+                var peca = Modelo(modelo, bloco.transform, NoMundo(alvo, -altura * 0.5f), giro, escala);
+                Centrar(peca, alvo);
+            }
+        }
+
+        /// <summary>
+        /// Move o modelo para o meio do desenho dele ficar no ponto dado, nos eixos do pai. A conta usa a caixa de cada
+        /// malha nos eixos do pai: com o pai girado, a caixa no mundo seria maior que o desenho.
+        /// </summary>
+        private static void Centrar(GameObject modelo, Vector2 ponto)
+        {
+            var pai = modelo.transform.parent;
+            var minimo = Vector3.positiveInfinity;
+            var maximo = Vector3.negativeInfinity;
+            foreach (var malha in modelo.GetComponentsInChildren<MeshFilter>())
+            {
+                var caixa = malha.sharedMesh.bounds;
+                for (var canto = 0; canto < 8; canto++)
                 {
-                    var x = (i + 0.5f) / colunas - 0.5f;
-                    var z = (j + 0.5f) / linhas - 0.5f;
-                    var peca = Modelo(modelo, bloco.transform, new Vector3(x * r.Tamanho.x, -altura * 0.5f, z * r.Tamanho.y), giro, escala);
-                    var desenho = Desenho(peca);
-                    var alvo = bloco.transform.TransformPoint(new Vector3(x * r.Tamanho.x, 0f, z * r.Tamanho.y));
-                    peca.transform.position += new Vector3(alvo.x - desenho.center.x, 0f, alvo.z - desenho.center.z);
+                    var sinais = new Vector3((canto & 1) == 0 ? -1f : 1f, (canto & 2) == 0 ? -1f : 1f, (canto & 4) == 0 ? -1f : 1f);
+                    var noPai = pai.InverseTransformPoint(
+                        malha.transform.TransformPoint(caixa.center + Vector3.Scale(caixa.extents, sinais)));
+                    minimo = Vector3.Min(minimo, noPai);
+                    maximo = Vector3.Max(maximo, noPai);
                 }
             }
+
+            if (minimo.x <= maximo.x)
+            {
+                var meio = (minimo + maximo) * 0.5f;
+                modelo.transform.localPosition += new Vector3(ponto.x - meio.x, 0f, ponto.y - meio.z);
+            }
         }
 
-        /// <summary>A caixa que envolve o desenho de um modelo, no mundo.</summary>
-        private static Bounds Desenho(GameObject modelo)
+        /// <summary>
+        /// Uma peça que derruba itens: a colisão e a <see cref="PrateleiraSecreta"/> no mesmo objeto, com o modelo da
+        /// Kenney centrado dentro. <paramref name="giro"/> gira a peça inteira, e <paramref name="giroDoModelo"/>, só o
+        /// modelo dentro dela.
+        /// </summary>
+        private static void PecaQueDerruba(Transform pai, string nome, Vector2 centro, Vector2 tamanho, float giro,
+            float altura, string modelo, float escala, float giroDoModelo, GameObject[] itens)
         {
-            var renderizadores = modelo.GetComponentsInChildren<Renderer>();
-            if (renderizadores.Length == 0)
+            var peca = Caixa(nome, pai, NoMundo(centro, altura * 0.5f), new Vector3(tamanho.x, altura, tamanho.y), giro);
+            peca.isStatic = true;
+            var serializado = new SerializedObject(peca.AddComponent<PrateleiraSecreta>());
+            var lista = serializado.FindProperty("produtos");
+            lista.arraySize = itens.Length;
+            for (var i = 0; i < itens.Length; i++)
             {
-                return new Bounds(modelo.transform.position, Vector3.zero);
+                lista.GetArrayElementAtIndex(i).objectReferenceValue = itens[i];
             }
 
-            var caixa = renderizadores[0].bounds;
-            foreach (var renderizador in renderizadores)
-            {
-                caixa.Encapsulate(renderizador.bounds);
-            }
-
-            return caixa;
+            serializado.ApplyModifiedPropertiesWithoutUndo();
+            Centrar(Modelo(modelo, peca.transform, new Vector3(0f, -altura * 0.5f, 0f), giroDoModelo, escala), Vector2.zero);
         }
+
+        /// <summary>
+        /// Uma fileira de peças que derrubam itens, uma por modelo. As colisões vizinhas se encostam e cobrem a área
+        /// inteira. O giro segue a <see cref="Fileira"/>, e <paramref name="tamanhoDaPeca"/> é a largura e o fundo da
+        /// peça sem giro, já na escala.
+        /// </summary>
+        private static void FileiraQueDerruba(Transform pai, string nome, Retangulo r, float altura, string modelo,
+            float escala, Vector2 tamanhoDaPeca, float giro, GameObject[] itens)
+        {
+            var fileira = new GameObject(nome).transform;
+            fileira.SetParent(pai, false);
+            var areas = PlantaDoMercadinhoTeste.Dividir(r, ComGiro(tamanhoDaPeca, giro));
+            for (var i = 0; i < areas.Count; i++)
+            {
+                PecaQueDerruba(fileira, $"{nome}_Peca_{i + 1}", areas[i].Centro, areas[i].Tamanho, 0f, altura, modelo,
+                    escala, giro, itens);
+            }
+        }
+
+        /// <summary>O tamanho em x e em z de uma peça virada para um dos quatro lados (0, 90, 180 ou 270).</summary>
+        private static Vector2 ComGiro(Vector2 tamanho, float giro) =>
+            Mathf.Approximately(giro, 90f) || Mathf.Approximately(giro, 270f) ? new Vector2(tamanho.y, tamanho.x) : tamanho;
 
         /// <summary>
         /// Uma fileira de peças viradas para um lado: com <paramref name="giro"/> 0, a frente do modelo fica para o norte;
@@ -315,12 +393,10 @@ namespace ColetorDeCristais.Ferramentas
         private static void Fileira(Transform pai, string nome, Retangulo r, float altura, string modelo, float escala,
             Vector2 tamanhoDoModelo, float giro)
         {
-            var deLado = Mathf.Approximately(giro, 90f) || Mathf.Approximately(giro, 270f);
-            Bloco(pai, nome, r, altura, modelo, escala,
-                deLado ? new Vector2(tamanhoDoModelo.y, tamanhoDoModelo.x) : tamanhoDoModelo, giro);
+            Bloco(pai, nome, r, altura, modelo, escala, ComGiro(tamanhoDoModelo, giro), giro);
         }
 
-        private static void MontarPecas(PlantaDoMercadinhoTeste planta, GameObject nivel)
+        private static void MontarPecas(PlantaDoMercadinhoTeste planta, GameObject nivel, ItensDasPecas itens)
         {
             var antigo = nivel.transform.Find("Acougue");
             if (antigo != null)
@@ -329,10 +405,12 @@ namespace ColetorDeCristais.Ferramentas
             }
 
             var pecas = Filho(nivel, "Pecas");
-            Bloco(pecas, "Hortifruti", planta.Hortifruti, 1f, "display-fruit", 2f, new Vector2(0.6f, 0.6f), 0f);
+            FileiraQueDerruba(pecas, "Hortifruti", planta.Hortifruti, 1f, "display-fruit", 2f,
+                PlantaDoMercadinhoTeste.TamanhoDaBancadaDeVerduras, 0f, itens.Verduras);
             for (var i = 0; i < planta.BalcoesDeOfertas.Count; i++)
             {
-                Bloco(pecas, $"Ofertas_{i + 1}", planta.BalcoesDeOfertas[i], 1.1f, "display-cans", 1.25f, new Vector2(0.8f, 0.8f), 0f);
+                FileiraQueDerruba(pecas, $"Ofertas_{i + 1}", planta.BalcoesDeOfertas[i], 1.1f, "display-cans", 1.25f,
+                    PlantaDoMercadinhoTeste.TamanhoDaPilhaDeLatas, 0f, itens.Latas);
             }
 
             for (var i = 0; i < planta.Caixas.Count; i++)
@@ -347,7 +425,8 @@ namespace ColetorDeCristais.Ferramentas
                 var balcao = planta.BalcoesDoAcougue[i];
                 var deFrente = balcao.Tamanho.x >= balcao.Tamanho.y;
                 var freezer = new Vector2(PlantaDoMercadinhoTeste.ComprimentoDoFreezer, PlantaDoMercadinhoTeste.ProfundidadeDoFreezer);
-                Fileira(pecas, $"Acougue_{i + 1}", balcao, 1f, "freezer", 1f, freezer, deFrente ? 0f : 90f);
+                FileiraQueDerruba(pecas, $"Acougue_{i + 1}", balcao, 1f, "freezer", 1f, freezer, deFrente ? 0f : 90f,
+                    itens.Freezers);
             }
 
             // Geladeiras, prateleira de bebidas na parede leste, pontas de gôndola com bebidas, chiclete e display em
@@ -356,15 +435,20 @@ namespace ColetorDeCristais.Ferramentas
             {
                 // A fileira da parede oeste olha para o leste; a da parede norte e a da borda do vão, para o sul.
                 var geladeiras = planta.Geladeiras[i];
-                Fileira(pecas, $"Geladeiras_{i + 1}", geladeiras, 1.5f, "freezers-standing", 1.6f, new Vector2(1f, 0.48f),
-                    geladeiras.Tamanho.x >= geladeiras.Tamanho.y ? 180f : 90f);
+                FileiraQueDerruba(pecas, $"Geladeiras_{i + 1}", geladeiras, 1.5f, "freezers-standing", 1.6f,
+                    PlantaDoMercadinhoTeste.TamanhoDaGeladeira,
+                    geladeiras.Tamanho.x >= geladeiras.Tamanho.y ? 180f : 90f, itens.Bebidas);
             }
 
-            Fileira(pecas, "PrateleiraDaParede", planta.PrateleiraDaParede, 1.7f, "shelf-end", 1.6f, new Vector2(0.8f, 0.4f), 270f);
+            FileiraQueDerruba(pecas, "PrateleiraDaParede", planta.PrateleiraDaParede, 1.7f, "shelf-end", 1.6f,
+                new Vector2(PlantaDoMercadinhoTeste.ComprimentoDaPeca, PlantaDoMercadinhoTeste.FundoDaPrateleiraDeParede),
+                270f, itens.Bebidas);
 
             for (var i = 0; i < planta.PontasDasGondolas.Count; i++)
             {
-                Fileira(pecas, $"Bebidas_{i + 1}", planta.PontasDasGondolas[i], 1.5f, "shelf-end", 1.4f, new Vector2(0.8f, 0.4f), 180f);
+                FileiraQueDerruba(pecas, $"Bebidas_{i + 1}", planta.PontasDasGondolas[i], 1.5f, "shelf-end", 1.4f,
+                    new Vector2(PlantaDoMercadinhoTeste.ProfundidadeDaGondola, PlantaDoMercadinhoTeste.FundoDaPontaDeGondola),
+                    180f, itens.Bebidas);
             }
 
             for (var i = 0; i < planta.Chicletes.Count; i++)
@@ -375,8 +459,10 @@ namespace ColetorDeCristais.Ferramentas
 
             for (var i = 0; i < planta.BancadasDePaes.Count; i++)
             {
-                // Os pães ficam virados para o salão, de costas para a parede da frente.
-                Fileira(pecas, $"Paes_{i + 1}", planta.BancadasDePaes[i], 1f, "display-bread", 1.6f, new Vector2(0.7f, 0.6f), 0f);
+                // Os pães ficam virados para o salão, de costas para a parede diagonal da frente.
+                var paes = planta.BancadasDePaes[i];
+                PecaQueDerruba(pecas, $"Paes_{i + 1}", paes.Centro, paes.Tamanho, paes.Giro, 1f, "display-bread", 1.6f, 0f,
+                    itens.Paes);
             }
 
             // Gôndolas: peças de prateleira em escala ×1,6, cada uma com o segredo das prateleiras. As da esquerda
@@ -438,25 +524,24 @@ namespace ColetorDeCristais.Ferramentas
                 Object.DestroyImmediate(grupo.transform.GetChild(i).gameObject);
             }
 
-            const string pasta = "Assets/Prefabs/";
             var pai = grupo.transform;
             var corredores = planta.Corredores;
-            Prefab(pasta + "Comida_Carne.prefab", pai, "Comida_Inicio", planta.Inicio);
-            Prefab(pasta + "Comida_Coxa.prefab", pai, "Comida_Coxa_Hortifruti", new Vector2(corredores[0].X, -7f));
-            Prefab(pasta + "Comida_Coxa.prefab", pai, "Comida_Coxa_Entrada", new Vector2(corredores[2].X, -11.8f));
-            Prefab(pasta + "Comida_Peixe.prefab", pai, "Comida_Peixe_Esquerda", new Vector2(corredores[1].X, -6.5f));
-            Prefab(pasta + "Comida_Peixe.prefab", pai, "Comida_Peixe_Direita", new Vector2(corredores[3].X, -3f));
-            Prefab(pasta + "Comida_Cafe.prefab", pai, "Comida_Cafe", planta.Cafe);
-            Prefab(pasta + "Cristal_Experiencia.prefab", pai, "Cristal_Experiencia_1", new Vector2(corredores[4].X, -6.5f));
-            Prefab(pasta + "Cristal_Experiencia.prefab", pai, "Cristal_Experiencia_2", new Vector2(corredores[5].X, -4f));
-            Prefab(pasta + "Cristal_Experiencia.prefab", pai, "Cristal_Experiencia_3", new Vector2(corredores[2].X, -5f));
-            Prefab(pasta + "Cristal_Experiencia.prefab", pai, "Cristal_Experiencia_4", new Vector2(-2.8f, -11.4f));
-            Prefab(pasta + "Comida_Rosquinha.prefab", pai, "Comida_Rosquinha", new Vector2(-3f, 7.5f));
+            Prefab(PastaDosPrefabs + "Comida_Carne.prefab", pai, "Comida_Inicio", planta.Inicio);
+            Prefab(PastaDosPrefabs + "Comida_Coxa.prefab", pai, "Comida_Coxa_Hortifruti", new Vector2(corredores[0].X, -7f));
+            Prefab(PastaDosPrefabs + "Comida_Coxa.prefab", pai, "Comida_Coxa_Entrada", new Vector2(corredores[2].X, -11.8f));
+            Prefab(PastaDosPrefabs + "Comida_Peixe.prefab", pai, "Comida_Peixe_Esquerda", new Vector2(corredores[1].X, -6.5f));
+            Prefab(PastaDosPrefabs + "Comida_Peixe.prefab", pai, "Comida_Peixe_Direita", new Vector2(corredores[3].X, -3f));
+            Prefab(PastaDosPrefabs + "Comida_Cafe.prefab", pai, "Comida_Cafe", planta.Cafe);
+            Prefab(PastaDosPrefabs + "Cristal_Experiencia.prefab", pai, "Cristal_Experiencia_1", new Vector2(corredores[4].X, -6.5f));
+            Prefab(PastaDosPrefabs + "Cristal_Experiencia.prefab", pai, "Cristal_Experiencia_2", new Vector2(corredores[5].X, -4f));
+            Prefab(PastaDosPrefabs + "Cristal_Experiencia.prefab", pai, "Cristal_Experiencia_3", new Vector2(corredores[2].X, -5f));
+            Prefab(PastaDosPrefabs + "Cristal_Experiencia.prefab", pai, "Cristal_Experiencia_4", new Vector2(-2.8f, -11.4f));
+            Prefab(PastaDosPrefabs + "Comida_Rosquinha.prefab", pai, "Comida_Rosquinha", new Vector2(-3f, 7.5f));
             for (var i = 0; i < 10; i++)
             {
                 // Uma linha no meio do fundo, a 2 m da borda do vão.
                 var x = Mathf.Lerp(-9f, 2f, i / 9f);
-                Prefab(pasta + "Cristal_Experiencia.prefab", pai, $"Cristal_Bonus_{i + 1}", new Vector2(x, 7f));
+                Prefab(PastaDosPrefabs + "Cristal_Experiencia.prefab", pai, $"Cristal_Bonus_{i + 1}", new Vector2(x, 7f));
             }
         }
 
@@ -494,10 +579,17 @@ namespace ColetorDeCristais.Ferramentas
                 }
             }
 
-            var semItensNovos = new List<Retangulo>(planta.Obstaculos) { planta.AreaBonus };
+            // As bancadas de pães são giradas: entra o retângulo que envolve cada uma.
+            var semItensNovos = new List<Retangulo>(planta.Obstaculos);
+            foreach (var paes in planta.BancadasDePaes)
+            {
+                semItensNovos.Add(paes.Envolvente);
+            }
+
+            semItensNovos.Add(planta.AreaBonus);
             Lista("vaos", new[] { planta.Vao });
             Lista("areasSemItensNovos", semItensNovos);
-            Lista("areasForaDoFimAntecipado", new[] { planta.AreaBonus });
+            Lista("areasForaDoFimAntecipado", planta.AreasForaDoFimAntecipado);
             serializado.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(definicao);
         }

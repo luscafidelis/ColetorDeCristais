@@ -18,11 +18,11 @@ MonoBehaviour:
   gravidadeDaQueda: 20
   profundidadeDaQueda: 5
   areasSemItensNovos:
-  - centro: {x: -9.400001, y: -7.7000003}
-    tamanho: {x: 2.3999996, y: 4.8}
-  - centro: {x: -5.540001, y: -6.7599998}
+  - centro: {x: -10.4, y: -8.16}
+    tamanho: {x: 1.1999998, y: 6.3199997}
+  - centro: {x: -5.54, y: -6.7599998}
     tamanho: {x: 1.1199999, y: 5.12}
-  - centro: {x: -2.3200011, y: -6.7599998}
+  - centro: {x: -2.3200002, y: -6.7599998}
     tamanho: {x: 1.12, y: 5.12}
   - centro: {x: 1.2600007, y: -3.06}
     tamanho: {x: 1.12, y: 5.12}
@@ -52,9 +52,9 @@ MonoBehaviour:
     tamanho: {x: 8, y: 0.76799965}
   - centro: {x: 5.9, y: 1.6159999}
     tamanho: {x: 10.2, y: 0.768}
-  - centro: {x: -5.540001, y: -9.6}
+  - centro: {x: -5.54, y: -9.6}
     tamanho: {x: 1.1199999, y: 0.5600004}
-  - centro: {x: -2.3200011, y: -9.6}
+  - centro: {x: -2.3200002, y: -9.6}
     tamanho: {x: 1.1199999, y: 0.5600004}
   - centro: {x: 1.2600007, y: -5.8999996}
     tamanho: {x: 1.1199999, y: 0.55999994}
@@ -74,17 +74,19 @@ MonoBehaviour:
     tamanho: {x: 0.6240001, y: 0.44799995}
   - centro: {x: 8.108, y: -10.154}
     tamanho: {x: 0.6240001, y: 0.44799995}
-  - centro: {x: -6, y: -11.4}
-    tamanho: {x: 1.12, y: 0.96}
-  - centro: {x: -4.6, y: -11.4}
-    tamanho: {x: 1.12, y: 0.96}
   - centro: {x: 10.68, y: -3.06}
     tamanho: {x: 0.64000034, y: 5.12}
+  - centro: {x: -5.8410916, y: -11.878935}
+    tamanho: {x: 1.3295393, y: 1.2161674}
+  - centro: {x: -4.7589083, y: -12.167518}
+    tamanho: {x: 1.3295393, y: 1.2161674}
   - centro: {x: -3.5, y: 7}
     tamanho: {x: 15, y: 4}
   areasForaDoFimAntecipado:
   - centro: {x: -3.5, y: 7}
     tamanho: {x: 15, y: 4}
+  - centro: {x: -9.5, y: 3.5}
+    tamanho: {x: 3, y: 3}
   velocidadeDosCarrinhos: 2
   produtos:
   - {fileID: 8107996872110256798, guid: 04ddab2f22123e048a7f210384275a7b, type: 3}

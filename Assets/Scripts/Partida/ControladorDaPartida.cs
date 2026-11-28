@@ -152,7 +152,8 @@ namespace ColetorDeCristais.Partida
             }
         }
 
-        // Fim antecipado: nenhum item que conta (fora das áreas ignoradas do nível) ainda no chão ou caindo.
+        // Fim antecipado: nenhum item que conta (fora das áreas ignoradas do nível) ainda no chão ou caindo. Um item
+        // caindo entra na lista pelo lugar onde vai parar: se for numa área ignorada, não conta.
         private bool TudoColetado()
         {
             _itensQueFaltam.Clear();
@@ -165,8 +166,14 @@ namespace ColetorDeCristais.Partida
                 }
             }
 
+            foreach (var queda in QuedaDoItem.Caindo)
+            {
+                var destino = queda.Destino;
+                _itensQueFaltam.Add(new Vector2(destino.x, destino.z));
+            }
+
             ItensQueFaltam = RegraDoFimAntecipado.ItensQueFaltam(
-                _itensQueFaltam, QuedaDoItem.EmQueda, nivel != null ? nivel.AreasForaDoFimAntecipado : null);
+                _itensQueFaltam, 0, nivel != null ? nivel.AreasForaDoFimAntecipado : null);
             return ItensQueFaltam == 0;
         }
 

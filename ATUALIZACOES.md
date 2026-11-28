@@ -405,6 +405,45 @@ O pulo com o Carniça maior e o jogo com teclado de verdade ainda não foram con
 
 ---
 
+## 19. Mais peças que derrubam itens
+
+**Para quem joga:** o Bote agora derruba itens de mais peças do mercado, e não só das prateleiras. Continua valendo um item por peça, uma vez só, e andar até a peça não derruba nada.
+- **Três itens novos:** pão, tomate e picolé. Por enquanto, eles só contam, como a lata e os outros produtos.
+- **Mapa de teste:** as verduras derrubam tomate; as pilhas de latas, lata; os pães, pão; os freezers, picolé; e as bebidas e as geladeiras, refrigerante ou garrafa. As gôndolas continuam com o sorteio de antes.
+- **Mercadinho:** os 8 freezers do açougue derrubam refrigerante ou garrafa.
+- **Lugar livre:** nos dois mapas, o item só cai num lugar livre, nunca no vão, em outra peça ou atrás de uma parede. Se não houver lugar, nada cai e a peça continua disponível.
+- **Contagem:** os itens derrubados no açougue do mapa de teste ou atrás da porta fechada não mudam o número de "Comida", nem enquanto caem.
+
+O mapa de teste também mudou:
+- Os **pães** ficam encostados na parede diagonal e um no outro. O Carniça não entra mais atrás deles.
+- As **verduras** são uma fileira só, na parede oeste, das geladeiras até a parede da frente. O corredor ao lado ficou com 3,7 m, e o carrinho anda no meio dele.
+
+![O mapa de teste do Mercadinho em Play Mode, com itens derrubados no chão: tomate ao lado das verduras, pão perto das bancadas de pães, picolé no açougue, lata ao lado das Ofertas e bebidas perto das geladeiras e das pontas de gôndola](docs/atualizacoes/pecas-que-derrubam-itens.png)
+
+**Por dentro:**
+- `PrateleiraSecreta` tem uma lista de produtos própria (vazia, vale a do nível), considera o giro da peça e só usa a peça depois de achar um lugar livre. As regras ficam em `EstadoDaPrateleira` (C# puro).
+- `QuedaDoItem` guarda o destino de cada item em queda. O fim antecipado e a HUD contam o item pelo lugar onde ele vai cair.
+- Definições `Pao`, `Tomate` e `Picole` e prefabs `Produto_Pao`, `Produto_Tomate` e `Produto_Picole`, com modelos do Food Kit que já estavam no projeto.
+- Na planta do mapa de teste, `PecaGirada` descreve as bancadas giradas, `Dividir` separa as fileiras em peças e `AtrasDaPorta` fica fora do fim antecipado. O montador cria uma peça por modelo nas fileiras que derrubam itens.
+- Na cena `Mercadinho`, a caixa única do açougue virou 8 peças, uma por freezer, sem mover os modelos. As 30 prateleiras ganharam a lista própria vazia, e continuam com os produtos do nível. O asset de nível `Mercadinho` não muda.
+
+**Validação:** 560 testes EditMode passando, incluindo os 66 da planta. Os 52 novos conferem, entre outras coisas, a ordem e a escolha do lugar livre, as peças giradas, a peça que continua disponível quando não há lugar, a contagem pelo destino da queda, os três itens novos e as medidas novas do mapa de teste.
+
+Em Play Mode, pela CLI, com Botes iniciados por código e o Carniça no tamanho 0,5:
+- **Mercadinho:** Botes nos 8 freezers e em 6 prateleiras (uma de cada fileira) derrubaram um item certo cada, e todos foram coletados. Repetir o Bote ou andar até a peça não derrubou nada.
+- **Mapa de teste:** 24 Botes em todos os tipos de peça, incluindo pontas de fileira e os pães, deram o mesmo resultado. "Comida" mudou no salão, mas não no açougue nem atrás da porta fechada.
+- **Batidas simuladas:** foram feitas em vários pontos em volta de cada peça, e nenhum item foi para o vão. No Mercadinho, as 38 peças podem derrubar item. No mapa de teste, são 77 das 79: nenhuma batida chegou a dois freezers nos cantos do açougue, quase cobertos pelas peças vizinhas. Pelo lado do vão, só os dois freezers mais a oeste derrubam item, e ele cai atrás da porta fechada.
+- **Bote pelo lado do vão:** contra um dos freezers do lado leste, não derrubou nada. Depois, uma batida simulada pelo lado do açougue derrubou o picolé.
+- **Bote na diagonal:** encostado numa fileira, derrubou itens de 2 a 6 peças.
+- **Passagens:** com o Carniça em 1/16, 1/12, 1/6, 1/3 e 0,5, ele não entrou atrás dos pães, entre eles nem no canto das verduras.
+- **Pulo:** no tamanho 0,5, o Bote pela abertura atravessou o vão e parou no açougue. Os 6 carrinhos andaram.
+- **Visual:** o contorno aparece nos três itens novos, e a captura acima é da câmera do jogo.
+- O Console ficou sem erros nem avisos nos testes dos dois mapas. A exceção foi uma primeira tentativa do teste de passagens, em que a forma de reposicionar o Carniça por código gerou erros. Esse teste foi refeito, e os resultados acima são da segunda tentativa.
+
+O pulo com o Carniça maior e o jogo com teclado, mouse e controle de verdade ainda não foram conferidos.
+
+---
+
 ## Como registrar uma nova atualização
 1. Acrescente uma seção no fim, com o próximo número, seguindo o mesmo formato: **Para quem joga**, **Por dentro** e **Validação**, com o número de testes passando.
 2. Não registre aqui planejamento, cronograma ou dados pessoais (veja a regra no `CLAUDE.md`).

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace ColetorDeCristais.Cristais
@@ -11,10 +12,13 @@ namespace ColetorDeCristais.Cristais
     /// Use <see cref="Derrubar"/> logo depois do <c>Instantiate</c>. O componente desliga o <c>Collider</c> e o
     /// <see cref="CristalColetavel"/> do item (que sai da lista <see cref="CristalColetavel.Ativos"/>) e os religa ao
     /// chegar (só ao chegar: se o item for destruído no meio da queda, eles ficam desligados). O giro e a flutuação do visual (<see cref="GiroEFlutuacao"/>, num filho) continuam durante a queda.
-    /// <see cref="EmQueda"/> conta os itens caindo agora.
+    /// <see cref="Caindo"/> lista as quedas de agora, com o <see cref="Destino"/> de cada item: quem conta os itens
+    /// que faltam usa o lugar onde o item vai parar, e não onde ele está no meio do arco.
     /// </remarks>
     public class QuedaDoItem : MonoBehaviour
     {
+        private static readonly List<QuedaDoItem> _caindo = new List<QuedaDoItem>();
+
         private Vector3 _inicio;
         private Vector3 _fim;
         private float _alturaDoArco;
@@ -22,11 +26,16 @@ namespace ColetorDeCristais.Cristais
         private float _tempo;
         private Collider _colisor;
         private CristalColetavel _coletavel;
-        private bool _contado;
         private bool _terminou;
 
-        /// <summary>Quantos itens estão caindo agora (ainda não podem ser coletados).</summary>
-        public static int EmQueda { get; private set; }
+        /// <summary>As quedas de agora (os itens delas ainda não podem ser coletados).</summary>
+        public static IReadOnlyList<QuedaDoItem> Caindo => _caindo;
+
+        /// <summary>Quantos itens estão caindo agora.</summary>
+        public static int EmQueda => _caindo.Count;
+
+        /// <summary>Onde o item fica depois de cair.</summary>
+        public Vector3 Destino => _fim;
 
         /// <summary>
         /// Começa a queda de um item: ele vai de <paramref name="inicio"/> até <paramref name="fim"/> em arco.
@@ -64,8 +73,7 @@ namespace ColetorDeCristais.Cristais
             _colisor = GetComponent<Collider>();
             _coletavel = GetComponent<CristalColetavel>();
             DefinirColeta(false);
-            EmQueda++;
-            _contado = true;
+            _caindo.Add(this);
             transform.position = TrajetoriaDeQueda.Posicao(_inicio, _fim, _alturaDoArco, _duracao, 0f);
         }
 
@@ -82,7 +90,7 @@ namespace ColetorDeCristais.Cristais
 
         // Ao terminar, o item volta a poder ser coletado. Se o item inteiro sumir no meio da queda (ex.: a cena
         // recarrega), a coleta não é religada: religar o CristalColetavel de um objeto sendo destruído o colocaria de
-        // volta na lista Ativos sem OnDisable para tirá-lo. Nos dois casos, sai da contagem.
+        // volta na lista Ativos sem OnDisable para tirá-lo. Nos dois casos, sai da lista de quedas.
         private void OnDestroy()
         {
             if (_terminou)
@@ -90,11 +98,7 @@ namespace ColetorDeCristais.Cristais
                 DefinirColeta(true);
             }
 
-            if (_contado)
-            {
-                EmQueda--;
-                _contado = false;
-            }
+            _caindo.Remove(this);
         }
 
         private void DefinirColeta(bool ligada)
@@ -110,8 +114,8 @@ namespace ColetorDeCristais.Cristais
             }
         }
 
-        // Zera a contagem ao entrar no Play Mode sem recarregar o domínio (Enter Play Mode Options).
+        // Esvazia a lista de quedas ao entrar no Play Mode sem recarregar o domínio (Enter Play Mode Options).
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ZerarContagem() => EmQueda = 0;
+        private static void ZerarContagem() => _caindo.Clear();
     }
 }

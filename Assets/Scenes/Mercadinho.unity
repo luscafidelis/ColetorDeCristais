@@ -454,6 +454,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 866c818b1f7366c47a8a22e82c293e1e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ColetorDeCristais::ColetorDeCristais.Nivel.PrateleiraSecreta
+  produtos: []
 --- !u!65 &85206221
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -521,6 +522,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 866c818b1f7366c47a8a22e82c293e1e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ColetorDeCristais::ColetorDeCristais.Nivel.PrateleiraSecreta
+  produtos: []
 --- !u!65 &102206238
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -687,7 +689,7 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 1734741277}
+    m_TransformParent: {fileID: 941807964}
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
       propertyPath: m_LocalScale.x
@@ -703,15 +705,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -1
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
-      propertyPath: m_LocalPosition.y
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.9
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -9
+      value: 0.52000046
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
       propertyPath: m_LocalRotation.w
@@ -719,15 +721,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -945,6 +947,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 866c818b1f7366c47a8a22e82c293e1e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ColetorDeCristais::ColetorDeCristais.Nivel.PrateleiraSecreta
+  produtos: []
 --- !u!65 &173681234
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -1665,6 +1668,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 866c818b1f7366c47a8a22e82c293e1e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ColetorDeCristais::ColetorDeCristais.Nivel.PrateleiraSecreta
+  produtos: []
 --- !u!65 &281742746
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -1810,6 +1814,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 866c818b1f7366c47a8a22e82c293e1e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ColetorDeCristais::ColetorDeCristais.Nivel.PrateleiraSecreta
+  produtos: []
 --- !u!65 &324377129
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -1877,6 +1882,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 866c818b1f7366c47a8a22e82c293e1e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ColetorDeCristais::ColetorDeCristais.Nivel.PrateleiraSecreta
+  produtos: []
 --- !u!65 &327974193
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -2303,6 +2309,76 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 4ccce2aaf42f2ab4390531b23341b8d7, type: 3}
   m_PrefabInstance: {fileID: 391218671}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &394533394
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 394533395}
+  - component: {fileID: 394533397}
+  - component: {fileID: 394533396}
+  m_Layer: 0
+  m_Name: Freezer_5
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 2147483647
+  m_IsActive: 1
+--- !u!4 &394533395
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 394533394}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 1, y: 0.9, z: -9.52}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1566601621}
+  m_Father: {fileID: 1734741277}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &394533396
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 394533394}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 866c818b1f7366c47a8a22e82c293e1e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ColetorDeCristais::ColetorDeCristais.Nivel.PrateleiraSecreta
+  produtos:
+  - {fileID: 3005864728168330667, guid: b0ef294732d605742bd216efe8211218, type: 3}
+  - {fileID: 1211904849181220717, guid: af03993e6e08762419c039ab50249a1a, type: 3}
+--- !u!65 &394533397
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 394533394}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 2, y: 1.8, z: 0.96}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &395601982
 GameObject:
   m_ObjectHideFlags: 0
@@ -2448,6 +2524,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 866c818b1f7366c47a8a22e82c293e1e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ColetorDeCristais::ColetorDeCristais.Nivel.PrateleiraSecreta
+  produtos: []
 --- !u!65 &401771295
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -2704,6 +2781,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 866c818b1f7366c47a8a22e82c293e1e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ColetorDeCristais::ColetorDeCristais.Nivel.PrateleiraSecreta
+  produtos: []
 --- !u!65 &423480077
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -2935,6 +3013,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 866c818b1f7366c47a8a22e82c293e1e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ColetorDeCristais::ColetorDeCristais.Nivel.PrateleiraSecreta
+  produtos: []
 --- !u!65 &463215990
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -3002,6 +3081,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 866c818b1f7366c47a8a22e82c293e1e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ColetorDeCristais::ColetorDeCristais.Nivel.PrateleiraSecreta
+  produtos: []
 --- !u!65 &466883235
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -3437,6 +3517,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 866c818b1f7366c47a8a22e82c293e1e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ColetorDeCristais::ColetorDeCristais.Nivel.PrateleiraSecreta
+  produtos: []
 --- !u!65 &564202901
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -3834,6 +3915,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 866c818b1f7366c47a8a22e82c293e1e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ColetorDeCristais::ColetorDeCristais.Nivel.PrateleiraSecreta
+  produtos: []
 --- !u!65 &660502238
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -3861,7 +3943,7 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 1734741277}
+    m_TransformParent: {fileID: 1251650926}
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
       propertyPath: m_LocalScale.x
@@ -3877,15 +3959,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -5
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
-      propertyPath: m_LocalPosition.y
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.9
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -9
+      value: 0.52000046
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
       propertyPath: m_LocalRotation.w
@@ -3893,15 +3975,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -3979,6 +4061,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 866c818b1f7366c47a8a22e82c293e1e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ColetorDeCristais::ColetorDeCristais.Nivel.PrateleiraSecreta
+  produtos: []
 --- !u!65 &714377894
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -4046,6 +4129,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 866c818b1f7366c47a8a22e82c293e1e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ColetorDeCristais::ColetorDeCristais.Nivel.PrateleiraSecreta
+  produtos: []
 --- !u!65 &724650822
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -4285,6 +4369,76 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4938226257564869091, guid: 27c95fb9bbde3da4a9f98f9ada813139, type: 3}
   m_PrefabInstance: {fileID: 794932049}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &830177857
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 830177858}
+  - component: {fileID: 830177860}
+  - component: {fileID: 830177859}
+  m_Layer: 0
+  m_Name: Freezer_7
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 2147483647
+  m_IsActive: 1
+--- !u!4 &830177858
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 830177857}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 5, y: 0.9, z: -9.52}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1961028164}
+  m_Father: {fileID: 1734741277}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &830177859
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 830177857}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 866c818b1f7366c47a8a22e82c293e1e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ColetorDeCristais::ColetorDeCristais.Nivel.PrateleiraSecreta
+  produtos:
+  - {fileID: 3005864728168330667, guid: b0ef294732d605742bd216efe8211218, type: 3}
+  - {fileID: 1211904849181220717, guid: af03993e6e08762419c039ab50249a1a, type: 3}
+--- !u!65 &830177860
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 830177857}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 2, y: 1.8, z: 0.96}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &832575517
 GameObject:
   m_ObjectHideFlags: 0
@@ -4552,6 +4706,76 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 5061856243954097826, guid: 6936ad3d04d7eb74f99467444e46c529, type: 3}
   m_PrefabInstance: {fileID: 918169706}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &941807963
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 941807964}
+  - component: {fileID: 941807966}
+  - component: {fileID: 941807965}
+  m_Layer: 0
+  m_Name: Freezer_4
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 2147483647
+  m_IsActive: 1
+--- !u!4 &941807964
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 941807963}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -1, y: 0.9, z: -9.52}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 152482918}
+  m_Father: {fileID: 1734741277}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &941807965
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 941807963}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 866c818b1f7366c47a8a22e82c293e1e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ColetorDeCristais::ColetorDeCristais.Nivel.PrateleiraSecreta
+  produtos:
+  - {fileID: 3005864728168330667, guid: b0ef294732d605742bd216efe8211218, type: 3}
+  - {fileID: 1211904849181220717, guid: af03993e6e08762419c039ab50249a1a, type: 3}
+--- !u!65 &941807966
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 941807963}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 2, y: 1.8, z: 0.96}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1001 &954922666
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4676,6 +4900,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 866c818b1f7366c47a8a22e82c293e1e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ColetorDeCristais::ColetorDeCristais.Nivel.PrateleiraSecreta
+  produtos: []
 --- !u!65 &959405956
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -4891,6 +5116,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 866c818b1f7366c47a8a22e82c293e1e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ColetorDeCristais::ColetorDeCristais.Nivel.PrateleiraSecreta
+  produtos: []
 --- !u!65 &976165607
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -5070,6 +5296,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 866c818b1f7366c47a8a22e82c293e1e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ColetorDeCristais::ColetorDeCristais.Nivel.PrateleiraSecreta
+  produtos: []
 --- !u!65 &990392047
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -5234,6 +5461,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 866c818b1f7366c47a8a22e82c293e1e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ColetorDeCristais::ColetorDeCristais.Nivel.PrateleiraSecreta
+  produtos: []
 --- !u!65 &1127326907
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -5301,6 +5529,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 866c818b1f7366c47a8a22e82c293e1e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ColetorDeCristais::ColetorDeCristais.Nivel.PrateleiraSecreta
+  produtos: []
 --- !u!65 &1145422781
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -5554,6 +5783,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 866c818b1f7366c47a8a22e82c293e1e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ColetorDeCristais::ColetorDeCristais.Nivel.PrateleiraSecreta
+  produtos: []
 --- !u!65 &1216791124
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -5777,6 +6007,76 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 4ccce2aaf42f2ab4390531b23341b8d7, type: 3}
   m_PrefabInstance: {fileID: 1245765918}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1251650925
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1251650926}
+  - component: {fileID: 1251650928}
+  - component: {fileID: 1251650927}
+  m_Layer: 0
+  m_Name: Freezer_2
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 2147483647
+  m_IsActive: 1
+--- !u!4 &1251650926
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1251650925}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -5, y: 0.9, z: -9.52}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 690322691}
+  m_Father: {fileID: 1734741277}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1251650927
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1251650925}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 866c818b1f7366c47a8a22e82c293e1e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ColetorDeCristais::ColetorDeCristais.Nivel.PrateleiraSecreta
+  produtos:
+  - {fileID: 3005864728168330667, guid: b0ef294732d605742bd216efe8211218, type: 3}
+  - {fileID: 1211904849181220717, guid: af03993e6e08762419c039ab50249a1a, type: 3}
+--- !u!65 &1251650928
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1251650925}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 2, y: 1.8, z: 0.96}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1001 &1255420164
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -6381,6 +6681,76 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 3201713500206545260, guid: a3f6d6cce8046e042a4cda176dca93bd, type: 3}
   m_PrefabInstance: {fileID: 1369148974}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1436958100
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1436958101}
+  - component: {fileID: 1436958103}
+  - component: {fileID: 1436958102}
+  m_Layer: 0
+  m_Name: Freezer_3
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 2147483647
+  m_IsActive: 1
+--- !u!4 &1436958101
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1436958100}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -3, y: 0.9, z: -9.52}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1782970359}
+  m_Father: {fileID: 1734741277}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1436958102
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1436958100}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 866c818b1f7366c47a8a22e82c293e1e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ColetorDeCristais::ColetorDeCristais.Nivel.PrateleiraSecreta
+  produtos:
+  - {fileID: 3005864728168330667, guid: b0ef294732d605742bd216efe8211218, type: 3}
+  - {fileID: 1211904849181220717, guid: af03993e6e08762419c039ab50249a1a, type: 3}
+--- !u!65 &1436958103
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1436958100}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 2, y: 1.8, z: 0.96}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1001 &1437055367
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -6739,6 +7109,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 866c818b1f7366c47a8a22e82c293e1e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ColetorDeCristais::ColetorDeCristais.Nivel.PrateleiraSecreta
+  produtos: []
 --- !u!65 &1495712908
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -6806,6 +7177,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 866c818b1f7366c47a8a22e82c293e1e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ColetorDeCristais::ColetorDeCristais.Nivel.PrateleiraSecreta
+  produtos: []
 --- !u!65 &1529100295
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -6895,7 +7267,7 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 1734741277}
+    m_TransformParent: {fileID: 394533395}
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
       propertyPath: m_LocalScale.x
@@ -6911,15 +7283,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
-      propertyPath: m_LocalPosition.y
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.9
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -9
+      value: 0.52000046
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
       propertyPath: m_LocalRotation.w
@@ -6927,15 +7299,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -7013,6 +7385,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 866c818b1f7366c47a8a22e82c293e1e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ColetorDeCristais::ColetorDeCristais.Nivel.PrateleiraSecreta
+  produtos: []
 --- !u!65 &1592158185
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -7142,6 +7515,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 866c818b1f7366c47a8a22e82c293e1e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ColetorDeCristais::ColetorDeCristais.Nivel.PrateleiraSecreta
+  produtos: []
 --- !u!65 &1652262097
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -7234,7 +7608,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1734741277}
-  - component: {fileID: 1734741278}
   m_Layer: 0
   m_Name: Acougue
   m_TagString: Untagged
@@ -7255,37 +7628,16 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 2006402404}
-  - {fileID: 690322691}
-  - {fileID: 1782970359}
-  - {fileID: 152482918}
-  - {fileID: 1566601621}
-  - {fileID: 2013754505}
-  - {fileID: 1961028164}
-  - {fileID: 1862755506}
+  - {fileID: 2105109159}
+  - {fileID: 1251650926}
+  - {fileID: 1436958101}
+  - {fileID: 941807964}
+  - {fileID: 394533395}
+  - {fileID: 2070710757}
+  - {fileID: 830177858}
+  - {fileID: 2039140450}
   m_Father: {fileID: 245483180}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!65 &1734741278
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1734741276}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 16, y: 1.8, z: 0.96}
-  m_Center: {x: 0, y: 0.9, z: -9.52}
 --- !u!1001 &1759298602
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -7410,6 +7762,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 866c818b1f7366c47a8a22e82c293e1e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ColetorDeCristais::ColetorDeCristais.Nivel.PrateleiraSecreta
+  produtos: []
 --- !u!65 &1761876778
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -7593,7 +7946,7 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 1734741277}
+    m_TransformParent: {fileID: 1436958101}
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
       propertyPath: m_LocalScale.x
@@ -7609,15 +7962,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -3
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
-      propertyPath: m_LocalPosition.y
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.9
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -9
+      value: 0.52000046
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
       propertyPath: m_LocalRotation.w
@@ -7625,15 +7978,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -7733,7 +8086,7 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 1734741277}
+    m_TransformParent: {fileID: 2039140450}
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
       propertyPath: m_LocalScale.x
@@ -7749,15 +8102,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 7
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
-      propertyPath: m_LocalPosition.y
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.9
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -9
+      value: 0.52000046
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
       propertyPath: m_LocalRotation.w
@@ -7765,15 +8118,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -7929,6 +8282,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 866c818b1f7366c47a8a22e82c293e1e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ColetorDeCristais::ColetorDeCristais.Nivel.PrateleiraSecreta
+  produtos: []
 --- !u!65 &1898857900
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -7996,6 +8350,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 866c818b1f7366c47a8a22e82c293e1e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ColetorDeCristais::ColetorDeCristais.Nivel.PrateleiraSecreta
+  produtos: []
 --- !u!65 &1935229612
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -8179,7 +8534,7 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 1734741277}
+    m_TransformParent: {fileID: 830177858}
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
       propertyPath: m_LocalScale.x
@@ -8195,15 +8550,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 5
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
-      propertyPath: m_LocalPosition.y
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.9
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -9
+      value: 0.52000046
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
       propertyPath: m_LocalRotation.w
@@ -8211,15 +8566,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -8257,7 +8612,7 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 1734741277}
+    m_TransformParent: {fileID: 2105109159}
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
       propertyPath: m_LocalScale.x
@@ -8273,15 +8628,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -7
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
-      propertyPath: m_LocalPosition.y
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.9
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -9
+      value: 0.52000046
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
       propertyPath: m_LocalRotation.w
@@ -8289,15 +8644,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -8335,7 +8690,7 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 1734741277}
+    m_TransformParent: {fileID: 2070710757}
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
       propertyPath: m_LocalScale.x
@@ -8351,15 +8706,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 3
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
-      propertyPath: m_LocalPosition.y
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.9
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -9
+      value: 0.52000046
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
       propertyPath: m_LocalRotation.w
@@ -8367,15 +8722,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a925ad7e5a0bb1a40bccb8086146a397, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -8441,6 +8796,76 @@ Transform:
   - {fileID: 208561938}
   m_Father: {fileID: 245483180}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &2039140449
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2039140450}
+  - component: {fileID: 2039140452}
+  - component: {fileID: 2039140451}
+  m_Layer: 0
+  m_Name: Freezer_8
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 2147483647
+  m_IsActive: 1
+--- !u!4 &2039140450
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2039140449}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 7, y: 0.9, z: -9.52}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1862755506}
+  m_Father: {fileID: 1734741277}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2039140451
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2039140449}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 866c818b1f7366c47a8a22e82c293e1e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ColetorDeCristais::ColetorDeCristais.Nivel.PrateleiraSecreta
+  produtos:
+  - {fileID: 3005864728168330667, guid: b0ef294732d605742bd216efe8211218, type: 3}
+  - {fileID: 1211904849181220717, guid: af03993e6e08762419c039ab50249a1a, type: 3}
+--- !u!65 &2039140452
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2039140449}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 2, y: 1.8, z: 0.96}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &2041196747
 GameObject:
   m_ObjectHideFlags: 0
@@ -8538,6 +8963,76 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1.0500002, y: 1.1574686, z: 1.5984893}
   m_Center: {x: 0, y: 0.5787343, z: 0.025755167}
+--- !u!1 &2070710756
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2070710757}
+  - component: {fileID: 2070710759}
+  - component: {fileID: 2070710758}
+  m_Layer: 0
+  m_Name: Freezer_6
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 2147483647
+  m_IsActive: 1
+--- !u!4 &2070710757
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2070710756}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 3, y: 0.9, z: -9.52}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 2013754505}
+  m_Father: {fileID: 1734741277}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2070710758
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2070710756}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 866c818b1f7366c47a8a22e82c293e1e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ColetorDeCristais::ColetorDeCristais.Nivel.PrateleiraSecreta
+  produtos:
+  - {fileID: 3005864728168330667, guid: b0ef294732d605742bd216efe8211218, type: 3}
+  - {fileID: 1211904849181220717, guid: af03993e6e08762419c039ab50249a1a, type: 3}
+--- !u!65 &2070710759
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2070710756}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 2, y: 1.8, z: 0.96}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1001 &2090881735
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -8662,6 +9157,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 866c818b1f7366c47a8a22e82c293e1e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ColetorDeCristais::ColetorDeCristais.Nivel.PrateleiraSecreta
+  produtos: []
 --- !u!65 &2100338068
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -8729,6 +9225,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 866c818b1f7366c47a8a22e82c293e1e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ColetorDeCristais::ColetorDeCristais.Nivel.PrateleiraSecreta
+  produtos: []
 --- !u!65 &2101925272
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -8750,6 +9247,76 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1.12, y: 1.42, z: 1.28}
   m_Center: {x: 0, y: 0.71, z: 0}
+--- !u!1 &2105109158
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2105109159}
+  - component: {fileID: 2105109161}
+  - component: {fileID: 2105109160}
+  m_Layer: 0
+  m_Name: Freezer_1
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 2147483647
+  m_IsActive: 1
+--- !u!4 &2105109159
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2105109158}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -7, y: 0.9, z: -9.52}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 2006402404}
+  m_Father: {fileID: 1734741277}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2105109160
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2105109158}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 866c818b1f7366c47a8a22e82c293e1e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ColetorDeCristais::ColetorDeCristais.Nivel.PrateleiraSecreta
+  produtos:
+  - {fileID: 3005864728168330667, guid: b0ef294732d605742bd216efe8211218, type: 3}
+  - {fileID: 1211904849181220717, guid: af03993e6e08762419c039ab50249a1a, type: 3}
+--- !u!65 &2105109161
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2105109158}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 2, y: 1.8, z: 0.96}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1001 &2105333480
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -9014,6 +9581,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 866c818b1f7366c47a8a22e82c293e1e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ColetorDeCristais::ColetorDeCristais.Nivel.PrateleiraSecreta
+  produtos: []
 --- !u!65 &2128681806
 BoxCollider:
   m_ObjectHideFlags: 0

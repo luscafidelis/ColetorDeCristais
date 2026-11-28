@@ -21,7 +21,7 @@ namespace ColetorDeCristais.Ferramentas
     /// corredor central. Do lado do salão, a ilha de Ofertas e as geladeiras fecham a borda do vão e deixam uma só
     /// abertura para o pulo, em frente a essa entrada.</para>
     /// <para>Só a largura dos corredores muda; o corredor central, entre as gôndolas da esquerda e as da direita, fica
-    /// com o que sobra.</para>
+    /// com o que sobra, e o do hortifrúti tem 1,6 m a mais que os outros.</para>
     /// </remarks>
     public sealed class PlantaDoMercadinhoTeste
     {
@@ -93,6 +93,12 @@ namespace ColetorDeCristais.Ferramentas
         /// <summary>Display pequeno do caixa (<c>display-small</c> em escala ×1,6): largura e fundo.</summary>
         public static readonly Vector2 TamanhoDoDisplayDoCaixa = new Vector2(0.624f, 0.448f);
 
+        /// <summary>Bancada de verduras (<c>display-fruit</c> em escala ×2): largura e fundo.</summary>
+        public static readonly Vector2 TamanhoDaBancadaDeVerduras = new Vector2(1.2f, 1.2f);
+
+        /// <summary>Pilha de latas das Ofertas (<c>display-cans</c> em escala ×1,25): largura e fundo.</summary>
+        public static readonly Vector2 TamanhoDaPilhaDeLatas = new Vector2(1f, 1f);
+
         /// <summary>Bancada de pães (<c>display-bread</c> em escala ×1,6): largura e fundo.</summary>
         public static readonly Vector2 TamanhoDaBancadaDePaes = new Vector2(1.12f, 0.96f);
 
@@ -101,8 +107,9 @@ namespace ColetorDeCristais.Ferramentas
         /// </summary>
         public const float FundoDaPrateleiraDeParede = 0.64f;
 
-        private const float XDaParedeDoHortifruti = -10.6f;
-        private const float LarguraDoHortifruti = 2.4f;
+        private const float ZDoTopoDoHortifruti = -5f;
+        private const float XDoInicioDasGondolasDaEsquerda = -8.2f;
+        private const float XDoMeioDosPaes = -5.3f;
         private const float ZDoTopoDasGondolasDaDireita = -0.5f;
         private const float FolgaDoCarrinho = 0.3f;
 
@@ -115,7 +122,7 @@ namespace ColetorDeCristais.Ferramentas
         private readonly List<Retangulo> _pontasDasGondolas = new List<Retangulo>();
         private readonly List<Retangulo> _chicletes = new List<Retangulo>();
         private readonly List<Retangulo> _displaysDosCaixas = new List<Retangulo>();
-        private readonly List<Retangulo> _bancadasDePaes = new List<Retangulo>();
+        private readonly List<PecaGirada> _bancadasDePaes = new List<PecaGirada>();
         private readonly List<Corredor> _corredores = new List<Corredor>();
 
         /// <summary>Um corredor com carrinho: o centro em x e o percurso do centro do carrinho em z.</summary>
@@ -176,12 +183,20 @@ namespace ColetorDeCristais.Ferramentas
                 new Vector2(-2f, zDoBalcaoNorte - c)));
             Inicio = new Vector2(-5f, zDoBalcaoNorte - c * 0.5f);
 
-            // Hortifrúti no canto sudoeste e as duas gôndolas da esquerda, ao sul da ilha.
-            var xDoHortifruti = XDaParedeDoHortifruti + LarguraDoHortifruti;
+            // Hortifrúti: uma fileira na parede oeste, das geladeiras até a parede diagonal da frente. O lado leste
+            // encosta nela, e o canto sudoeste entra na espessura da parede, para não sobrar um canto vazio atrás.
+            var cantoDaFrente = new Vector2(-MetadeDaLargura, ZDaFrenteNasLaterais);
+            var cantoDaEntrada = new Vector2(-MetadeDaEntrada, ZDaEntrada);
+            var aoLongoDoChanfro = (cantoDaEntrada - cantoDaFrente).normalized;
+            var xDoHortifruti = -MetadeDaLargura + TamanhoDaBancadaDeVerduras.x;
+            var zDoChanfro = cantoDaFrente.y + aoLongoDoChanfro.y * (TamanhoDaBancadaDeVerduras.x / aoLongoDoChanfro.x);
+            Hortifruti = Retangulo.PelosCantos(new Vector2(-MetadeDaLargura, zDoChanfro),
+                new Vector2(xDoHortifruti, ZDoTopoDoHortifruti));
+
+            // As duas gôndolas da esquerda, ao sul da ilha. O corredor do hortifrúti fica mais largo que os outros.
             var topoDaEsquerda = _balcoesDeOfertas[1].Minimo.y - c;
             var baseDaEsquerda = topoDaEsquerda - comprimentoDaGondola;
-            Hortifruti = Retangulo.PelosCantos(new Vector2(XDaParedeDoHortifruti, -10.1f), new Vector2(xDoHortifruti, -5.3f));
-            var x = xDoHortifruti;
+            var x = XDoInicioDasGondolasDaEsquerda;
             for (var i = 0; i < 2; i++)
             {
                 x += c;
@@ -236,19 +251,31 @@ namespace ColetorDeCristais.Ferramentas
                     new Vector2(caixa.Maximo.x, zDaFrente)));
             }
 
-            // Pães na frente, à esquerda da entrada.
-            _bancadasDePaes.Add(new Retangulo(new Vector2(-6f, -11.4f), TamanhoDaBancadaDePaes));
-            _bancadasDePaes.Add(new Retangulo(new Vector2(-4.6f, -11.4f), TamanhoDaBancadaDePaes));
+            // Pães na frente, à esquerda da entrada: de costas para a parede diagonal, encostados nela e um no outro,
+            // para não sobrar passagem atrás nem entre eles.
+            var paraDentro = new Vector2(-aoLongoDoChanfro.y, aoLongoDoChanfro.x);
+            var giroDosPaes = Mathf.Atan2(paraDentro.x, paraDentro.y) * Mathf.Rad2Deg;
+            var meioDosPaes = (XDoMeioDosPaes - cantoDaFrente.x - paraDentro.x * TamanhoDaBancadaDePaes.y * 0.5f)
+                              / aoLongoDoChanfro.x;
+            for (var i = 0; i < 2; i++)
+            {
+                var noChanfro = cantoDaFrente + aoLongoDoChanfro * (meioDosPaes + (i - 0.5f) * TamanhoDaBancadaDePaes.x);
+                _bancadasDePaes.Add(new PecaGirada(noChanfro + paraDentro * (TamanhoDaBancadaDePaes.y * 0.5f),
+                    TamanhoDaBancadaDePaes, giroDosPaes));
+            }
 
             // Vão, fundo (área bônus) e os balcões do açougue.
             Vao = Retangulo.PelosCantos(new Vector2(XDoInicioDoVao, ZDoInicioDoVao), new Vector2(MetadeDaLargura, ZDoFimDoVao));
             AreaBonus = Retangulo.PelosCantos(new Vector2(-MetadeDaLargura, ZDoFimDoVao),
                 new Vector2(XDaParedeLesteDoFundo, ZDaParedeNorte));
+            AtrasDaPorta = Retangulo.PelosCantos(new Vector2(-MetadeDaLargura, ZDoInicioDoVao),
+                new Vector2(XDoInicioDoVao, ZDoFimDoVao));
+
             // Geladeiras: 4 na parede oeste do salão, entre o hortifrúti e a parede da porta fechada, 5 na parede norte
             // do fundo e 6 na borda sul do vão, da abertura para o pulo até a parede leste.
             var geladeira = TamanhoDaGeladeira;
-            _geladeiras.Add(Retangulo.PelosCantos(new Vector2(-MetadeDaLargura, -5f),
-                new Vector2(-MetadeDaLargura + geladeira.y, -5f + 4f * geladeira.x)));
+            _geladeiras.Add(Retangulo.PelosCantos(new Vector2(-MetadeDaLargura, ZDoTopoDoHortifruti),
+                new Vector2(-MetadeDaLargura + geladeira.y, ZDoTopoDoHortifruti + 4f * geladeira.x)));
 
             // Balcões de freezers, com um número inteiro de freezers cada: 4 e 8 encostados no vão (a leste e a oeste da
             // entrada) e 4 na parede leste do fundo. A entrada (2,4 m) fica em frente ao corredor central, para o Bote
@@ -275,7 +302,8 @@ namespace ColetorDeCristais.Ferramentas
             var fimDaEsquerda = _balcoesDeOfertas[1].Minimo.y - FolgaDoCarrinho - metadeDoCarrinho;
             var esquerda0 = _gondolasDaEsquerda[0];
             var esquerda1 = _gondolasDaEsquerda[1];
-            _corredores.Add(new Corredor("Hortifruti", (xDoHortifruti + esquerda0.Minimo.x) * 0.5f, c, -9.6f, fimDaEsquerda));
+            _corredores.Add(new Corredor("Hortifruti", (xDoHortifruti + esquerda0.Minimo.x) * 0.5f,
+                esquerda0.Minimo.x - xDoHortifruti, -9.6f, fimDaEsquerda));
             _corredores.Add(new Corredor("Esquerda", (esquerda0.Maximo.x + esquerda1.Minimo.x) * 0.5f, c, -9.6f, fimDaEsquerda));
             _corredores.Add(new Corredor("Central", (esquerda1.Maximo.x + _gondolasDaDireita[0].Minimo.x) * 0.5f,
                 LarguraDoCorredorCentral, -10.5f, ZDoInicioDoVao - 2f - metadeDoCarrinho));
@@ -300,7 +328,10 @@ namespace ColetorDeCristais.Ferramentas
             };
         }
 
-        /// <summary>Largura dos corredores entre as peças.</summary>
+        /// <summary>
+        /// Largura dos corredores entre as peças. O central (<see cref="LarguraDoCorredorCentral"/>) e o do hortifrúti
+        /// (1,6 m mais largo) são exceções.
+        /// </summary>
         public float LarguraDoCorredor { get; }
 
         /// <summary>Largura do corredor central (o que sobra entre as gôndolas da esquerda e as da direita).</summary>
@@ -309,7 +340,10 @@ namespace ColetorDeCristais.Ferramentas
         /// <summary>Contorno das paredes externas, no sentido horário a partir do canto noroeste.</summary>
         public IReadOnlyList<Vector2> Contorno { get; }
 
-        /// <summary>Hortifrúti (bancada de vegetais e frutas) no canto sudoeste.</summary>
+        /// <summary>
+        /// Hortifrúti: uma fileira de bancadas de verduras na parede oeste, das geladeiras até a parede diagonal da
+        /// frente. O canto sudoeste entra na espessura dessa parede.
+        /// </summary>
         public Retangulo Hortifruti { get; }
 
         /// <summary>As duas gôndolas da esquerda, de oeste para leste.</summary>
@@ -345,8 +379,11 @@ namespace ColetorDeCristais.Ferramentas
         /// <summary>Os displays pequenos, um em frente a cada caixa.</summary>
         public IReadOnlyList<Retangulo> DisplaysDosCaixas => _displaysDosCaixas;
 
-        /// <summary>As duas bancadas de pães, na frente, à esquerda da entrada.</summary>
-        public IReadOnlyList<Retangulo> BancadasDePaes => _bancadasDePaes;
+        /// <summary>
+        /// As duas bancadas de pães, na frente, à esquerda da entrada: giradas, de costas para a parede diagonal,
+        /// encostadas nela e uma na outra.
+        /// </summary>
+        public IReadOnlyList<PecaGirada> BancadasDePaes => _bancadasDePaes;
 
         /// <summary>A prateleira de bebidas na parede leste, ao lado das gôndolas da direita.</summary>
         public Retangulo PrateleiraDaParede { get; }
@@ -356,6 +393,15 @@ namespace ColetorDeCristais.Ferramentas
 
         /// <summary>O fundo depois do vão: açougue e frios, a área bônus.</summary>
         public Retangulo AreaBonus { get; }
+
+        /// <summary>
+        /// O piso atrás da porta fechada, a oeste do vão. Do salão, só se chega a ele pelo fundo, então os itens dele
+        /// também não contam para o fim antecipado da onda (<see cref="AreasForaDoFimAntecipado"/>).
+        /// </summary>
+        public Retangulo AtrasDaPorta { get; }
+
+        /// <summary>Todo o piso do outro lado do vão: o fundo e o trecho atrás da porta fechada.</summary>
+        public IReadOnlyList<Retangulo> AreasForaDoFimAntecipado => new[] { AreaBonus, AtrasDaPorta };
 
         /// <summary>A entrada do fundo pela borda norte do vão: <c>x</c> = começo (oeste), <c>y</c> = fim (leste).</summary>
         public Vector2 EntradaDoFundo { get; }
@@ -376,8 +422,9 @@ namespace ColetorDeCristais.Ferramentas
         public Vector2 Cafe { get; }
 
         /// <summary>
-        /// Todas as peças sólidas do salão e do fundo (hortifrúti, gôndolas e pontas, balcões, caixas e o que fica em
-        /// frente a eles, geladeiras, pães e prateleira da parede).
+        /// As peças sólidas alinhadas aos eixos, no salão e no fundo (hortifrúti, gôndolas e pontas, balcões, caixas e o
+        /// que fica em frente a eles, geladeiras e prateleira da parede). As bancadas de pães são giradas e ficam em
+        /// <see cref="BancadasDePaes"/>.
         /// </summary>
         public IEnumerable<Retangulo> Obstaculos
         {
@@ -393,9 +440,40 @@ namespace ColetorDeCristais.Ferramentas
                 foreach (var peca in _pontasDasGondolas) yield return peca;
                 foreach (var peca in _chicletes) yield return peca;
                 foreach (var peca in _displaysDosCaixas) yield return peca;
-                foreach (var peca in _bancadasDePaes) yield return peca;
                 yield return PrateleiraDaParede;
             }
+        }
+
+        /// <summary>
+        /// Divide uma área em peças iguais: quantas peças do tamanho dado cabem em cada eixo (pelo menos uma), esticadas
+        /// para cobrir a área inteira, sem vão entre elas.
+        /// </summary>
+        /// <param name="area">Área a dividir.</param>
+        /// <param name="tamanhoDaPeca">Tamanho da peça em x e em z (já com o giro dela).</param>
+        /// <exception cref="ArgumentException">Se a área for inválida ou o tamanho não for finito e maior que zero.</exception>
+        public static IReadOnlyList<Retangulo> Dividir(Retangulo area, Vector2 tamanhoDaPeca)
+        {
+            if (!area.Valido)
+            {
+                throw new ArgumentException("A área precisa ser válida.", nameof(area));
+            }
+
+            var peca = new Retangulo(Vector2.zero, tamanhoDaPeca).Tamanho; // confere o tamanho
+
+            // A folga de 0,01 evita perder uma peça por arredondamento.
+            var colunas = Mathf.Max(1, Mathf.FloorToInt(area.Tamanho.x / peca.x + 0.01f));
+            var linhas = Mathf.Max(1, Mathf.FloorToInt(area.Tamanho.y / peca.y + 0.01f));
+            var tamanho = new Vector2(area.Tamanho.x / colunas, area.Tamanho.y / linhas);
+            var pecas = new List<Retangulo>(colunas * linhas);
+            for (var i = 0; i < colunas; i++)
+            {
+                for (var j = 0; j < linhas; j++)
+                {
+                    pecas.Add(new Retangulo(area.Minimo + new Vector2((i + 0.5f) * tamanho.x, (j + 0.5f) * tamanho.y), tamanho));
+                }
+            }
+
+            return pecas;
         }
 
         /// <summary>Indica se o ponto fica dentro das paredes externas (a borda conta como dentro).</summary>
