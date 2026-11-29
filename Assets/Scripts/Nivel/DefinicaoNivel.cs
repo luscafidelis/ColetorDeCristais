@@ -24,6 +24,15 @@ namespace ColetorDeCristais.Nivel
         [SerializeField] private float profundidadeDaQueda = 5f;
 
         [Header("Itens novos de cada onda")]
+        [Tooltip("Onde os itens novos são sorteados. Com tamanho zero, vale o 'Limite Da Area' da DefinicaoPartida " +
+                 "(um quadrado em volta do centro do mapa).")]
+        [SerializeField] private Retangulo areaDosItensNovos;
+
+        [Tooltip("Distância mínima, em metros, entre um item novo e os vãos e as áreas sem itens novos. Não muda onde a " +
+                 "carne estragada pode cair.")]
+        [Min(0f)]
+        [SerializeField] private float folgaDosItensNovos;
+
         [Tooltip("Áreas onde nenhum item novo é sorteado, além dos vãos (ex.: prateleiras, área bônus). Desenhe com folga.")]
         [SerializeField] private List<Retangulo> areasSemItensNovos = new List<Retangulo>();
 
@@ -67,6 +76,18 @@ namespace ColetorDeCristais.Nivel
 
         /// <summary>Descida máxima depois da queda.</summary>
         public float ProfundidadeDaQueda => profundidadeDaQueda;
+
+        /// <summary>
+        /// Onde os itens novos de cada onda são sorteados. Se não for válida, vale o limite da
+        /// <see cref="ColetorDeCristais.Partida.DefinicaoPartida"/>.
+        /// </summary>
+        public Retangulo AreaDosItensNovos => areaDosItensNovos;
+
+        /// <summary>
+        /// Distância mínima entre um item novo de onda e as <see cref="ZonasSemItensNovos"/>. Fica separada das zonas
+        /// porque a carne estragada também usa as zonas, sem essa folga.
+        /// </summary>
+        public float FolgaDosItensNovos => folgaDosItensNovos;
 
         /// <summary>Áreas sem itens novos: os vãos mais as áreas da lista.</summary>
         public IReadOnlyList<Retangulo> ZonasSemItensNovos

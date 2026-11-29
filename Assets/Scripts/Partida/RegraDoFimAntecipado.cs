@@ -6,12 +6,12 @@ using UnityEngine;
 namespace ColetorDeCristais.Partida
 {
     /// <summary>
-    /// Fim antecipado da onda (no tutorial), em C# puro: a onda acaba mais cedo quando o jogador coletou todos os
+    /// Fim antecipado da onda (opcional), em C# puro: a onda acaba mais cedo quando o jogador coletou todos os
     /// itens que contam.
     /// </summary>
     /// <remarks>
     /// <list type="bullet">
-    /// <item>Contam os itens no chão fora das áreas ignoradas (no Mercadinho, a área bônus do outro lado do vão).</item>
+    /// <item>Contam os itens no chão fora das áreas ignoradas (ex.: uma área bônus).</item>
     /// <item>Um item caindo (ainda sem poder ser coletado) conta como item que falta.</item>
     /// <item>Retângulos inválidos (tamanho zero) são ignorados.</item>
     /// </list>

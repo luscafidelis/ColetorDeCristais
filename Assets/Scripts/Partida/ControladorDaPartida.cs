@@ -22,10 +22,14 @@ namespace ColetorDeCristais.Partida
     /// <item>Fora de uma onda (chefe, vitória, derrota), desliga o movimento, a investida, o ímã, a coleta, o corpo
     /// (tranco e pisca-pisca) e a barreira do jogador.
     /// Os efeitos temporários também param, porque perdem tempo no <see cref="MovimentoDoJogador"/>.</item>
-    /// <item>Com <see cref="DefinicaoPartida.EncerrarAoColetarTudo"/> (no tutorial), a onda acaba mais cedo quando não
+    /// <item>Com <see cref="DefinicaoPartida.EncerrarAoColetarTudo"/>, a onda acaba mais cedo quando não
     /// falta nenhum item que conta (<see cref="RegraDoFimAntecipado"/>; as áreas fora da contagem vêm do <i>Nivel</i>).</item>
     /// <item>Com uma escolha de evolução pendente (<see cref="EscolhaDeEvolucao"/>, opcional, no mesmo objeto), o tempo
     /// não passa e a onda não acaba. A derrota não espera a escolha.</item>
+    /// <item>Num <i>Nivel</i> com vão, a onda não acaba no meio de um Bote nem com o jogador sobre o vão, tanto pelo tempo
+    /// quanto pelo fim antecipado (<see cref="RegraDeQueda.SeguraOFimDaOnda"/>). Se o tempo acabar, ele fica em zero, e o
+    /// jogo continua até o Bote terminar. Parar o jogador no meio do salto o deixaria sobre o vão, e ele cairia no começo
+    /// da onda seguinte. Sem vão (ex.: a Arena), a onda acaba na hora.</item>
     /// <item>Os chefes ainda não lutam (no Mercadinho, o visual aparece pelo <see cref="ApresentacaoDoChefe"/>): na vez de
     /// um chefe, qualquer tecla conta como chefe derrotado.</item>
     /// <item>Depois do fim (vitória ou derrota), qualquer tecla recarrega a cena.</item>
@@ -43,11 +47,13 @@ namespace ColetorDeCristais.Partida
         [Tooltip("Pai dos itens novos de cada onda (o objeto Cristais da cena).")]
         [SerializeField] private Transform grupoDeItens;
 
-        [Tooltip("Nível da cena (opcional): os itens novos não entram nos vãos nem nas áreas sem itens dele.")]
+        [Tooltip("Nível da cena (opcional): os itens novos usam a área e a folga dele e não entram nos vãos nem nas áreas " +
+                 "sem itens. Sem área própria no nível, vale o 'Limite Da Area' da definição.")]
         [SerializeField] private DefinicaoNivel nivel;
 
         private readonly System.Random _sorteio = new System.Random();
         private Behaviour[] _controlesDoJogador = Array.Empty<Behaviour>();
+        private InvestidaDoJogador _investida;
         private EscolhaDeEvolucao _escolha;
         private IDisposable _escutaDeTecla;
         private float _esperaRestante;
@@ -91,10 +97,11 @@ namespace ColetorDeCristais.Partida
                 return;
             }
 
+            _investida = jogador.GetComponent<InvestidaDoJogador>();
             _controlesDoJogador = new Behaviour[]
             {
                 jogador.GetComponent<MovimentoDoJogador>(),
-                jogador.GetComponent<InvestidaDoJogador>(),
+                _investida,
                 jogador.GetComponent<ImaDoJogador>(),
                 jogador.GetComponent<ColetorDoJogador>(),
                 jogador.GetComponent<CorpoDoJogador>(),
@@ -121,7 +128,9 @@ namespace ColetorDeCristais.Partida
                     return;
                 }
 
-                if (Ciclo.Atualizar(Time.deltaTime) || (definicao.EncerrarAoColetarTudo && TudoColetado() && Ciclo.EncerrarOnda()))
+                var segurarOFim = DeveSegurarOFim();
+                if (Ciclo.Atualizar(Time.deltaTime, segurarOFim)
+                    || (definicao.EncerrarAoColetarTudo && TudoColetado() && !segurarOFim && Ciclo.EncerrarOnda()))
                 {
                     EntrarEmEspera();
                 }
@@ -168,6 +177,14 @@ namespace ColetorDeCristais.Partida
             {
                 EntrarEmEspera(); // vitória
             }
+        }
+
+        // O Bote anda antes deste Update, e a queda só é conferida no LateUpdate do nível (ControladorDoNivel).
+        private bool DeveSegurarOFim()
+        {
+            var p = jogador.transform.position;
+            return nivel != null && RegraDeQueda.SeguraOFimDaOnda(
+                new Vector2(p.x, p.z), _investida != null && _investida.EmInvestida, nivel.Vaos);
         }
 
         // Fim antecipado: nenhum item que conta (fora das áreas ignoradas do nível) ainda no chão ou caindo. Um item
@@ -259,10 +276,14 @@ namespace ColetorDeCristais.Partida
             }
 
             var posicaoDoJogador = jogador.transform.position;
+            var areaDoNivel = nivel != null && nivel.AreaDosItensNovos.Valido;
+            var area = areaDoNivel ? nivel.AreaDosItensNovos : GeradorDePosicoes.Quadrado(definicao.LimiteDaArea);
             var posicoes = GeradorDePosicoes.Gerar(
-                prefabs.Count, definicao.LimiteDaArea, new Vector2(posicaoDoJogador.x, posicaoDoJogador.z),
+                prefabs.Count, area, new Vector2(posicaoDoJogador.x, posicaoDoJogador.z),
                 ocupadas, definicao.DistanciaMinima, _sorteio,
-                proibidas: nivel != null ? nivel.ZonasSemItensNovos : null);
+                areaDoNivel ? GeradorDePosicoes.TentativasNaAreaDoNivel : GeradorDePosicoes.TentativasNoQuadrado,
+                proibidas: nivel != null ? nivel.ZonasSemItensNovos : null,
+                folga: nivel != null ? nivel.FolgaDosItensNovos : 0f);
             if (posicoes.Count < prefabs.Count)
             {
                 Debug.LogWarning($"Partida: só coube {posicoes.Count} de {prefabs.Count} itens novos na onda {onda}.", this);

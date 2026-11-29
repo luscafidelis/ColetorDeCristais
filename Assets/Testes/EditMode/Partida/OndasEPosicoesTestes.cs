@@ -152,5 +152,68 @@ namespace ColetorDeCristais.Testes.Partida
             Assert.Throws<ArgumentNullException>(() => GeradorDePosicoes.Gerar(1, 8f, Vector2.zero, null, 2f, null));
             Assert.AreEqual(0, GeradorDePosicoes.Gerar(0, 8f, Vector2.zero, null, 2f, sorteio).Count);
         }
+
+        [Test]
+        public void Posicoes_Quadrado_UsaOsSorteiosNaOrdemXZ_IgualAAreaRetangular()
+        {
+            var sorteio = new Random(7);
+            var esperada = new Vector2((float)(sorteio.NextDouble() * 2.0 - 1.0) * 8f, (float)(sorteio.NextDouble() * 2.0 - 1.0) * 8f);
+            var quadrado = GeradorDePosicoes.Quadrado(8f);
+
+            Assert.AreEqual(esperada, GeradorDePosicoes.Gerar(1, 8f, new Vector2(50f, 50f), null, 0f, new Random(7))[0]);
+            CollectionAssert.AreEqual(
+                GeradorDePosicoes.Gerar(22, 8f, Vector2.zero, null, 1.5f, new Random(7)),
+                GeradorDePosicoes.Gerar(22, quadrado, Vector2.zero, null, 1.5f, new Random(7)));
+            Assert.AreEqual(new Vector2(-8f, -8f), quadrado.Minimo);
+            Assert.AreEqual(new Vector2(8f, 8f), quadrado.Maximo);
+        }
+
+        [Test]
+        public void Posicoes_AreaForaDoCentro_FicamDentroDelaEUsamAAreaToda()
+        {
+            var area = Retangulo.PelosCantos(new Vector2(4f, -12f), new Vector2(14f, -6f));
+
+            var posicoes = GeradorDePosicoes.Gerar(300, area, Vector2.zero, null, 0f, new Random(5));
+
+            Assert.AreEqual(300, posicoes.Count);
+            foreach (var p in posicoes)
+            {
+                Assert.IsTrue(area.Contem(p), $"{p}");
+            }
+
+            Assert.IsTrue(posicoes.Exists(p => p.x < 5f) && posicoes.Exists(p => p.x > 13f), "de ponta a ponta em x");
+            Assert.IsTrue(posicoes.Exists(p => p.y < -11f) && posicoes.Exists(p => p.y > -7f), "de ponta a ponta em z");
+        }
+
+        [Test]
+        public void Posicoes_Folga_AfastaDasAreasProibidas()
+        {
+            var peca = new Retangulo(Vector2.zero, new Vector2(2f, 6f));
+            var proibidas = new List<Retangulo> { peca, default };
+            var area = GeradorDePosicoes.Quadrado(5f);
+
+            var semFolga = GeradorDePosicoes.Gerar(200, area, new Vector2(50f, 50f), null, 0f, new Random(9), proibidas: proibidas);
+            var comFolga = GeradorDePosicoes.Gerar(200, area, new Vector2(50f, 50f), null, 0f, new Random(9), proibidas: proibidas, folga: 0.5f);
+
+            Assert.AreEqual(200, comFolga.Count);
+            Assert.IsTrue(semFolga.Exists(p => peca.DistanciaAte(p) < 0.5f), "sem folga, há itens encostados");
+            foreach (var p in comFolga)
+            {
+                Assert.That(peca.DistanciaAte(p), Is.GreaterThanOrEqualTo(0.5f), $"{p}");
+            }
+        }
+
+        [Test]
+        public void Posicoes_AreaOuFolgaInvalida_LancaExcecao()
+        {
+            var sorteio = new Random(1);
+            var area = GeradorDePosicoes.Quadrado(8f);
+
+            Assert.Throws<ArgumentException>(() => GeradorDePosicoes.Gerar(1, default(Retangulo), Vector2.zero, null, 2f, sorteio));
+            Assert.Throws<ArgumentException>(() => GeradorDePosicoes.Gerar(1, area, Vector2.zero, null, 2f, sorteio, folga: -0.1f));
+            Assert.Throws<ArgumentException>(() => GeradorDePosicoes.Gerar(1, area, Vector2.zero, null, 2f, sorteio, folga: float.NaN));
+            Assert.Throws<ArgumentException>(() => GeradorDePosicoes.Quadrado(0f));
+            Assert.Throws<ArgumentException>(() => GeradorDePosicoes.Quadrado(float.PositiveInfinity));
+        }
     }
 }

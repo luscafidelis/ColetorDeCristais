@@ -11,32 +11,32 @@ using UnityEngine;
 namespace ColetorDeCristais.Ferramentas
 {
     /// <summary>
-    /// Ferramenta só da Editor (não entra no build): monta a cena de teste <c>MercadinhoTeste</c> a partir da
-    /// <see cref="PlantaDoMercadinhoTeste"/>.
+    /// Ferramenta só da Editor (não entra no build): monta a cena <c>Mercadinho</c> a partir da
+    /// <see cref="PlantaDoMercadinho"/>.
     /// </summary>
     /// <remarks>
-    /// <para>Na primeira vez, copia a cena <c>Mercadinho</c> e o asset de nível <c>Mercadinho</c> (os originais não
-    /// mudam: o montador nunca grava neles). Depois, refaz as paredes, o piso, o fosso do vão, as peças, os carrinhos,
-    /// os itens, a posição do jogador, a do chefe e a câmera, e grava a <see cref="DefinicaoNivel"/>
-    /// <c>MercadinhoTeste</c> com o vão e as áreas. A experiência, as ofertas e a barreira de gelo também são ligadas
-    /// aqui, sem duplicar os componentes nas próximas montagens.</para>
+    /// <para>Remonta a cena, que precisa existir com os objetos do jogo (jogador, partida, câmera, HUD): refaz as
+    /// paredes, o piso, o fosso do vão, as peças, os carrinhos, os itens, a posição do jogador, a do chefe e a câmera, e
+    /// grava a <see cref="DefinicaoNivel"/> <c>Mercadinho</c> com o vão e as áreas. A partida (3 ondas), a experiência,
+    /// as ofertas e a barreira de gelo também são ligadas aqui, sem duplicar os componentes nas próximas montagens.</para>
     /// <para>As fileiras que derrubam itens viram uma peça por modelo, cada uma com a colisão, a
     /// <see cref="PrateleiraSecreta"/> e a lista de itens dela (<see cref="ItensDasPecas"/>). As gôndolas usam a lista do
     /// nível, e os caixas, os chicletes e os displays não derrubam nada.</para>
-    /// <para>Rode com a Editor aberta e fora do Play Mode (abre a cena de teste; a cena aberta não pode ter alterações
-    /// sem salvar): <c>ColetorDeCristais.Ferramentas.MontadorDoMercadinhoTeste.Montar(2.1f);</c>. O número é a largura
+    /// <para>Rode com a Editor aberta e fora do Play Mode (abre o Mercadinho; outra cena aberta não pode ter
+    /// alterações sem salvar): <c>ColetorDeCristais.Ferramentas.MontadorDoMercadinho.Montar(2.1f);</c>. O número é a largura
     /// dos corredores, em metros.</para>
     /// </remarks>
-    public static class MontadorDoMercadinhoTeste
+    public static class MontadorDoMercadinho
     {
-        /// <summary>Caminho da cena de teste.</summary>
-        public const string CaminhoDaCena = "Assets/Scenes/MercadinhoTeste.unity";
+        /// <summary>Caminho da cena.</summary>
+        public const string CaminhoDaCena = "Assets/Scenes/Mercadinho.unity";
 
-        /// <summary>Caminho do asset de nível da cena de teste.</summary>
-        public const string CaminhoDoNivel = "Assets/Dados/Nivel/MercadinhoTeste.asset";
+        /// <summary>Caminho do asset de nível da cena.</summary>
+        public const string CaminhoDoNivel = "Assets/Dados/Nivel/Mercadinho.asset";
 
-        private const string CenaOriginal = "Assets/Scenes/Mercadinho.unity";
-        private const string NivelOriginal = "Assets/Dados/Nivel/Mercadinho.asset";
+        /// <summary>Caminho da partida da cena (3 ondas, a mesma da Arena).</summary>
+        public const string CaminhoDaPartida = "Assets/Dados/Partida/Partida.asset";
+
         private const string PastaDosPrefabs = "Assets/Prefabs/";
         private const string PastaDoKit = "Assets/Terceiros/Kenney/MiniShop/";
         private const string CaminhoDaEvolucao = "Assets/Dados/Evolucao/Evolucao.asset";
@@ -72,16 +72,16 @@ namespace ColetorDeCristais.Ferramentas
             }
         }
 
-        /// <summary>Monta (ou remonta) a cena de teste. Devolve um resumo, ou o motivo de não ter montado.</summary>
+        /// <summary>Remonta a cena. Devolve um resumo, ou o motivo de não ter montado.</summary>
         /// <param name="larguraDoCorredor">Largura dos corredores, em metros (padrão 2,1).</param>
-        public static string Montar(float larguraDoCorredor = PlantaDoMercadinhoTeste.LarguraDoCorredorPadrao)
+        public static string Montar(float larguraDoCorredor = PlantaDoMercadinho.LarguraDoCorredorPadrao)
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)
             {
-                return "Saia do Play Mode antes de montar a cena de teste.";
+                return "Saia do Play Mode antes de montar a cena.";
             }
 
-            var planta = new PlantaDoMercadinhoTeste(larguraDoCorredor);
+            var planta = new PlantaDoMercadinho(larguraDoCorredor);
             var itensDasPecas = new ItensDasPecas(); // antes de mudar a cena: para com erro se faltar um prefab
             var ativa = EditorSceneManager.GetActiveScene();
             if (ativa.path != CaminhoDaCena && ativa.isDirty)
@@ -91,14 +91,20 @@ namespace ColetorDeCristais.Ferramentas
 
             if (AssetDatabase.LoadAssetAtPath<SceneAsset>(CaminhoDaCena) == null)
             {
-                AssetDatabase.CopyAsset(CenaOriginal, CaminhoDaCena);
+                return $"Falta a cena {CaminhoDaCena}; nada mudou.";
             }
 
             if (AssetDatabase.LoadAssetAtPath<DefinicaoNivel>(CaminhoDoNivel) == null)
             {
-                AssetDatabase.CopyAsset(NivelOriginal, CaminhoDoNivel);
+                return $"Falta o nível {CaminhoDoNivel}; nada mudou.";
             }
 
+            if (AssetDatabase.LoadAssetAtPath<DefinicaoPartida>(CaminhoDaPartida) == null)
+            {
+                return $"Falta a partida {CaminhoDaPartida}; nada mudou.";
+            }
+
+            // Os assets são carregados depois de abrir a cena: trocar de cena pode descarregar os que não estão em uso.
             var cena = ativa.path == CaminhoDaCena ? ativa : EditorSceneManager.OpenScene(CaminhoDaCena, OpenSceneMode.Single);
             var definicao = AssetDatabase.LoadAssetAtPath<DefinicaoNivel>(CaminhoDoNivel);
 
@@ -115,7 +121,9 @@ namespace ColetorDeCristais.Ferramentas
             GravarNivel(planta, definicao);
 
             Ligar(nivel.GetComponent<ControladorDoNivel>(), "definicao", definicao);
-            Ligar(Achar("Partida").GetComponent<ControladorDaPartida>(), "nivel", definicao);
+            var partida = Achar("Partida").GetComponent<ControladorDaPartida>();
+            Ligar(partida, "nivel", definicao);
+            Ligar(partida, "definicao", AssetDatabase.LoadAssetAtPath<DefinicaoPartida>(CaminhoDaPartida));
 
             EditorSceneManager.MarkSceneDirty(cena);
             EditorSceneManager.SaveScene(cena);
@@ -129,7 +137,7 @@ namespace ColetorDeCristais.Ferramentas
             var objeto = GameObject.Find(nome);
             if (objeto == null)
             {
-                throw new MissingReferenceException($"A cena de teste não tem o objeto {nome}.");
+                throw new MissingReferenceException($"A cena {CaminhoDaCena} não tem o objeto {nome}.");
             }
 
             return objeto;
@@ -184,15 +192,15 @@ namespace ColetorDeCristais.Ferramentas
             return item;
         }
 
-        private static void MontarParedesEPiso(PlantaDoMercadinhoTeste planta, GameObject mercado)
+        private static void MontarParedesEPiso(PlantaDoMercadinho planta, GameObject mercado)
         {
             for (var i = mercado.transform.childCount - 1; i >= 0; i--)
             {
                 Object.DestroyImmediate(mercado.transform.GetChild(i).gameObject);
             }
 
-            var min = new Vector2(-PlantaDoMercadinhoTeste.MetadeDaLargura, PlantaDoMercadinhoTeste.ZDaEntrada);
-            var max = new Vector2(PlantaDoMercadinhoTeste.MetadeDaLargura, PlantaDoMercadinhoTeste.ZDaParedeNorte);
+            var min = new Vector2(-PlantaDoMercadinho.MetadeDaLargura, PlantaDoMercadinho.ZDaEntrada);
+            var max = new Vector2(PlantaDoMercadinho.MetadeDaLargura, PlantaDoMercadinho.ZDaParedeNorte);
             var chao = Caixa("Chao", mercado.transform, NoMundo((min + max) * 0.5f, -0.1f),
                 new Vector3(max.x - min.x, 0.2f, max.y - min.y));
             chao.isStatic = true;
@@ -211,7 +219,7 @@ namespace ColetorDeCristais.Ferramentas
                     var centro = new Vector2(x, z);
                     if (planta.DistanciaParaFora(centro) <= 0.1f && !planta.Vao.Contem(centro))
                     {
-                        var placa = z > PlantaDoMercadinhoTeste.ZDoInicioDoVao ? "floor" : "floor-wood";
+                        var placa = z > PlantaDoMercadinho.ZDoInicioDoVao ? "floor" : "floor-wood";
                         Modelo(placa, piso, new Vector3(x, 0f, z), 0f, 1f);
                     }
                 }
@@ -225,8 +233,8 @@ namespace ColetorDeCristais.Ferramentas
                 var a = contorno[i];
                 var b = contorno[(i + 1) % contorno.Count];
                 var paraFora = ParaFora(a, b);
-                var ehEntrada = Mathf.Approximately(a.y, PlantaDoMercadinhoTeste.ZDaEntrada) &&
-                                Mathf.Approximately(b.y, PlantaDoMercadinhoTeste.ZDaEntrada);
+                var ehEntrada = Mathf.Approximately(a.y, PlantaDoMercadinho.ZDaEntrada) &&
+                                Mathf.Approximately(b.y, PlantaDoMercadinho.ZDaEntrada);
                 Parede(mercado.transform, paredes, $"Mureta_{i}", a, b, paraFora, ehEntrada);
             }
 
@@ -243,8 +251,8 @@ namespace ColetorDeCristais.Ferramentas
             }
 
             // A parede da porta fechada: fecha a ponta oeste do vão, entre o salão e o fundo.
-            var portaA = new Vector2(-PlantaDoMercadinhoTeste.MetadeDaLargura, PlantaDoMercadinhoTeste.ZDoInicioDoVao);
-            var portaB = new Vector2(PlantaDoMercadinhoTeste.XDoInicioDoVao, PlantaDoMercadinhoTeste.ZDoInicioDoVao);
+            var portaA = new Vector2(-PlantaDoMercadinho.MetadeDaLargura, PlantaDoMercadinho.ZDoInicioDoVao);
+            var portaB = new Vector2(PlantaDoMercadinho.XDoInicioDoVao, PlantaDoMercadinho.ZDoInicioDoVao);
             Parede(mercado.transform, paredes, "Mureta_Porta", portaA, portaB, new Vector2(0f, 1f), true);
         }
 
@@ -280,7 +288,7 @@ namespace ColetorDeCristais.Ferramentas
             }
         }
 
-        private static void MontarVao(PlantaDoMercadinhoTeste planta, Transform vao)
+        private static void MontarVao(PlantaDoMercadinho planta, Transform vao)
         {
             var material = AssetDatabase.LoadAssetAtPath<Material>("Assets/Materiais/Vao.mat");
             var r = planta.Vao;
@@ -311,7 +319,7 @@ namespace ColetorDeCristais.Ferramentas
         {
             var bloco = Caixa(nome, pai, NoMundo(r.Centro, altura * 0.5f), new Vector3(r.Tamanho.x, altura, r.Tamanho.y));
             bloco.isStatic = true;
-            foreach (var area in PlantaDoMercadinhoTeste.Dividir(r, tamanhoDoModelo * escala))
+            foreach (var area in PlantaDoMercadinho.Dividir(r, tamanhoDoModelo * escala))
             {
                 var alvo = area.Centro - r.Centro;
                 var peca = Modelo(modelo, bloco.transform, NoMundo(alvo, -altura * 0.5f), giro, escala);
@@ -380,7 +388,7 @@ namespace ColetorDeCristais.Ferramentas
         {
             var fileira = new GameObject(nome).transform;
             fileira.SetParent(pai, false);
-            var areas = PlantaDoMercadinhoTeste.Dividir(r, ComGiro(tamanhoDaPeca, giro));
+            var areas = PlantaDoMercadinho.Dividir(r, ComGiro(tamanhoDaPeca, giro));
             for (var i = 0; i < areas.Count; i++)
             {
                 PecaQueDerruba(fileira, $"{nome}_Peca_{i + 1}", areas[i].Centro, areas[i].Tamanho, 0f, altura, modelo,
@@ -403,7 +411,7 @@ namespace ColetorDeCristais.Ferramentas
             Bloco(pai, nome, r, altura, modelo, escala, ComGiro(tamanhoDoModelo, giro), giro);
         }
 
-        private static void MontarPecas(PlantaDoMercadinhoTeste planta, GameObject nivel, ItensDasPecas itens)
+        private static void MontarPecas(PlantaDoMercadinho planta, GameObject nivel, ItensDasPecas itens)
         {
             var antigo = nivel.transform.Find("Acougue");
             if (antigo != null)
@@ -413,11 +421,11 @@ namespace ColetorDeCristais.Ferramentas
 
             var pecas = Filho(nivel, "Pecas");
             FileiraQueDerruba(pecas, "Hortifruti", planta.Hortifruti, 1f, "display-fruit", 2f,
-                PlantaDoMercadinhoTeste.TamanhoDaBancadaDeVerduras, 0f, itens.Verduras);
+                PlantaDoMercadinho.TamanhoDaBancadaDeVerduras, 0f, itens.Verduras);
             for (var i = 0; i < planta.BalcoesDeOfertas.Count; i++)
             {
                 FileiraQueDerruba(pecas, $"Ofertas_{i + 1}", planta.BalcoesDeOfertas[i], 1.1f, "display-cans", 1.25f,
-                    PlantaDoMercadinhoTeste.TamanhoDaPilhaDeLatas, 0f, itens.Latas);
+                    PlantaDoMercadinho.TamanhoDaPilhaDeLatas, 0f, itens.Latas);
             }
 
             for (var i = 0; i < planta.Caixas.Count; i++)
@@ -431,7 +439,7 @@ namespace ColetorDeCristais.Ferramentas
                 // em z (o da parede leste do fundo) tem os freezers girados.
                 var balcao = planta.BalcoesDoAcougue[i];
                 var deFrente = balcao.Tamanho.x >= balcao.Tamanho.y;
-                var freezer = new Vector2(PlantaDoMercadinhoTeste.ComprimentoDoFreezer, PlantaDoMercadinhoTeste.ProfundidadeDoFreezer);
+                var freezer = new Vector2(PlantaDoMercadinho.ComprimentoDoFreezer, PlantaDoMercadinho.ProfundidadeDoFreezer);
                 FileiraQueDerruba(pecas, $"Acougue_{i + 1}", balcao, 1f, "freezer", 1f, freezer, deFrente ? 0f : 90f,
                     itens.Freezers);
             }
@@ -443,18 +451,18 @@ namespace ColetorDeCristais.Ferramentas
                 // A fileira da parede oeste olha para o leste; a da parede norte e a da borda do vão, para o sul.
                 var geladeiras = planta.Geladeiras[i];
                 FileiraQueDerruba(pecas, $"Geladeiras_{i + 1}", geladeiras, 1.5f, "freezers-standing", 1.6f,
-                    PlantaDoMercadinhoTeste.TamanhoDaGeladeira,
+                    PlantaDoMercadinho.TamanhoDaGeladeira,
                     geladeiras.Tamanho.x >= geladeiras.Tamanho.y ? 180f : 90f, itens.Bebidas);
             }
 
             FileiraQueDerruba(pecas, "PrateleiraDaParede", planta.PrateleiraDaParede, 1.7f, "shelf-end", 1.6f,
-                new Vector2(PlantaDoMercadinhoTeste.ComprimentoDaPeca, PlantaDoMercadinhoTeste.FundoDaPrateleiraDeParede),
+                new Vector2(PlantaDoMercadinho.ComprimentoDaPeca, PlantaDoMercadinho.FundoDaPrateleiraDeParede),
                 270f, itens.Bebidas);
 
             for (var i = 0; i < planta.PontasDasGondolas.Count; i++)
             {
                 FileiraQueDerruba(pecas, $"Bebidas_{i + 1}", planta.PontasDasGondolas[i], 1.5f, "shelf-end", 1.4f,
-                    new Vector2(PlantaDoMercadinhoTeste.ProfundidadeDaGondola, PlantaDoMercadinhoTeste.FundoDaPontaDeGondola),
+                    new Vector2(PlantaDoMercadinho.ProfundidadeDaGondola, PlantaDoMercadinho.FundoDaPontaDeGondola),
                     180f, itens.Bebidas);
             }
 
@@ -488,21 +496,21 @@ namespace ColetorDeCristais.Ferramentas
 
             foreach (var gondola in gondolas)
             {
-                for (var j = 0; j < PlantaDoMercadinhoTeste.PecasPorGondola; j++)
+                for (var j = 0; j < PlantaDoMercadinho.PecasPorGondola; j++)
                 {
-                    var z = gondola.Area.Minimo.y + PlantaDoMercadinhoTeste.ComprimentoDaPeca * (j + 0.5f);
+                    var z = gondola.Area.Minimo.y + PlantaDoMercadinho.ComprimentoDaPeca * (j + 0.5f);
                     var peca = Caixa($"Prateleira_{gondola.Nome}_{j + 1}", prateleiras,
                         new Vector3(gondola.Area.Centro.x, 0f, z), Vector3.one);
                     var colisao = peca.GetComponent<BoxCollider>();
                     colisao.center = new Vector3(0f, 0.71f, 0f);
-                    colisao.size = new Vector3(PlantaDoMercadinhoTeste.ProfundidadeDaGondola, 1.42f, PlantaDoMercadinhoTeste.ComprimentoDaPeca);
+                    colisao.size = new Vector3(PlantaDoMercadinho.ProfundidadeDaGondola, 1.42f, PlantaDoMercadinho.ComprimentoDaPeca);
                     peca.AddComponent<PrateleiraSecreta>();
                     Modelo(j % 2 == 0 ? "shelf-boxes" : "shelf-bags", peca.transform, Vector3.zero, gondola.Giro, 1.6f);
                 }
             }
         }
 
-        private static void MontarCarrinhos(PlantaDoMercadinhoTeste planta, Transform carrinhos)
+        private static void MontarCarrinhos(PlantaDoMercadinho planta, Transform carrinhos)
         {
             for (var i = 0; i < planta.Corredores.Count; i++)
             {
@@ -511,7 +519,7 @@ namespace ColetorDeCristais.Ferramentas
                     new Vector3(corredor.X, 0f, corredor.ZDoInicio), Vector3.one);
                 var colisao = carrinho.GetComponent<BoxCollider>();
                 colisao.center = new Vector3(0f, 0.387f, 0.02f);
-                colisao.size = new Vector3(PlantaDoMercadinhoTeste.BaseDoCarrinho.x, 0.773f, PlantaDoMercadinhoTeste.BaseDoCarrinho.y);
+                colisao.size = new Vector3(PlantaDoMercadinho.BaseDoCarrinho.x, 0.773f, PlantaDoMercadinho.BaseDoCarrinho.y);
                 var corpo = carrinho.AddComponent<Rigidbody>();
                 corpo.isKinematic = true;
                 corpo.useGravity = false;
@@ -524,7 +532,7 @@ namespace ColetorDeCristais.Ferramentas
             }
         }
 
-        private static void MontarItens(PlantaDoMercadinhoTeste planta, GameObject grupo)
+        private static void MontarItens(PlantaDoMercadinho planta, GameObject grupo)
         {
             for (var i = grupo.transform.childCount - 1; i >= 0; i--)
             {
@@ -552,7 +560,7 @@ namespace ColetorDeCristais.Ferramentas
             }
         }
 
-        private static void PosicionarJogadorChefeECamera(PlantaDoMercadinhoTeste planta)
+        private static void PosicionarJogadorChefeECamera(PlantaDoMercadinho planta)
         {
             Achar("Jogador").transform.position = NoMundo(planta.Inicio, 1f);
 
@@ -565,7 +573,7 @@ namespace ColetorDeCristais.Ferramentas
                 }
             }
 
-            // Câmera fixa, com a mesma inclinação do Mercadinho, afastada para o mapa inteiro caber na tela.
+            // Câmera fixa, afastada para o mapa inteiro caber na tela.
             var camera = Achar("Main Camera").transform;
             camera.position = new Vector3(0f, 20.5f, -15.4f);
             camera.rotation = Quaternion.Euler(60f, 0f, 0f);
@@ -583,7 +591,7 @@ namespace ColetorDeCristais.Ferramentas
         private static T Componente<T>(GameObject objeto) where T : Component =>
             objeto.TryGetComponent<T>(out var componente) ? componente : objeto.AddComponent<T>();
 
-        private static void GravarNivel(PlantaDoMercadinhoTeste planta, DefinicaoNivel definicao)
+        private static void GravarNivel(PlantaDoMercadinho planta, DefinicaoNivel definicao)
         {
             var serializado = new SerializedObject(definicao);
             void Lista(string campo, IReadOnlyList<Retangulo> retangulos)
@@ -592,25 +600,23 @@ namespace ColetorDeCristais.Ferramentas
                 lista.arraySize = retangulos.Count;
                 for (var i = 0; i < retangulos.Count; i++)
                 {
-                    var item = lista.GetArrayElementAtIndex(i);
-                    item.FindPropertyRelative("centro").vector2Value = retangulos[i].Centro;
-                    item.FindPropertyRelative("tamanho").vector2Value = retangulos[i].Tamanho;
+                    Gravar(lista.GetArrayElementAtIndex(i), retangulos[i]);
                 }
             }
 
-            // As bancadas de pães são giradas: entra o retângulo que envolve cada uma.
-            var semItensNovos = new List<Retangulo>(planta.Obstaculos);
-            foreach (var paes in planta.BancadasDePaes)
-            {
-                semItensNovos.Add(paes.Envolvente);
-            }
-
-            semItensNovos.Add(planta.AreaBonus);
             Lista("vaos", new[] { planta.Vao });
-            Lista("areasSemItensNovos", semItensNovos);
+            Lista("areasSemItensNovos", planta.AreasSemItensNovos);
+            Gravar(serializado.FindProperty("areaDosItensNovos"), planta.AreaDosItensNovos);
+            serializado.FindProperty("folgaDosItensNovos").floatValue = PlantaDoMercadinho.FolgaDosItensNovos;
             Lista("areasForaDoFimAntecipado", planta.AreasForaDoFimAntecipado);
             serializado.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(definicao);
+        }
+
+        private static void Gravar(SerializedProperty campo, Retangulo retangulo)
+        {
+            campo.FindPropertyRelative("centro").vector2Value = retangulo.Centro;
+            campo.FindPropertyRelative("tamanho").vector2Value = retangulo.Tamanho;
         }
 
         private static void Ligar(Object componente, string campo, Object valor)

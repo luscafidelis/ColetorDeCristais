@@ -528,6 +528,42 @@ O ritmo dos níveis com esses pontos e o teclado, o mouse e o controle de verdad
 
 ---
 
+## 22. O novo Mercadinho é a cena principal
+
+**Para quem joga:** o jogo agora começa no **mapa novo, que passa a se chamar Mercadinho**. O mapa antigo saiu. O Mercadinho tem **3 ondas de 120 s**, como a Arena, e o chefe aparece no fim de cada uma. Coletar tudo não encerra mais a onda, e o contador "Comida" saiu da tela. As ondas 2 e 3 trazem **14 e 22 itens novos**, sempre no salão e longe das peças e do vão. O nível, a experiência e as ofertas continuam de uma onda para a outra, e cada peça ainda derruba só um item na partida inteira. A Arena não muda.
+
+**Fim da onda durante um Bote:** no Mercadinho, se o tempo acabar no meio de um Bote, a onda **espera o Bote terminar**, com o cronômetro em 0:00. Quem atravessa o vão chega ao outro lado antes de o chefe aparecer. Quem termina sobre o vão cai e perde nessa mesma onda. Antes, o Carniça parava sobre o vão e caía quando a onda seguinte começava.
+
+![O Mercadinho na onda 2 de 3, com os itens novos espalhados pelo salão](docs/atualizacoes/mercadinho-tres-ondas.png)
+
+**Por dentro:**
+- **Nomes:** `MercadinhoTeste` (a cena e o asset de nível) virou `Mercadinho`, com os mesmos GUIDs. `MontadorDoMercadinhoTeste` e `PlantaDoMercadinhoTeste` viraram `MontadorDoMercadinho` e `PlantaDoMercadinho`. No build, o Mercadinho é a primeira cena, com o GUID do mapa novo, e a Arena, a segunda.
+- **Removidos:** a cena, o asset de nível e o visual (`MercadoVisualKenney`) do mapa antigo, e as sobras do modelo da Unity (`SampleScene`, `Readme.asset` e `TutorialInfo`). Os modelos da Kenney continuam no projeto.
+- **Montador:** antes, ele copiava o mapa antigo se a cena não existisse. Agora, se faltar a cena, o nível ou a `Partida`, ele avisa e não muda nada. Ele também liga a `Partida` (3 ondas) à cena.
+- **Itens novos:** `DefinicaoNivel` tem *Area Dos Itens Novos* e *Folga Dos Itens Novos*. O quadrado usado na Arena, de -8 a 8 m, incluiria pontos atrás da parede do fundo do Mercadinho. Sem área própria no nível, o quadrado continua valendo, com o mesmo resultado para a mesma semente. As áreas onde a carne estragada pode cair não mudaram.
+- **Tentativas:** na área do nível, o sorteio tenta 1.000 posições por item, em vez de 100. Com 100, às vezes faltava lugar para um item da onda 3, mesmo com espaço livre.
+- **Fim da onda:** a nova `RegraDeQueda.SeguraOFimDaOnda` segura a onda durante um Bote ou com o Carniça sobre o vão, só em níveis com vão. A posição também conta porque, no último quadro do Bote, ele já terminou, mas a queda só é conferida depois. O `CicloDaPartida.Atualizar` ganhou o parâmetro opcional `segurarOFim`, e o fim antecipado segue a mesma regra.
+- O fim antecipado e o contador "Comida" continuam no código, desligados. Nenhuma cena usa o `PartidaTutorial`, só um teste.
+
+**Validação:** 762 testes EditMode passando, 28 deles novos. Eles conferem a ordem e os GUIDs das cenas no build, o asset de nível igual à planta, as áreas e a folga dos itens novos e o espaço para os itens das ondas 2 e 3 sem coletar nada. Também conferem o fim da onda durante um Bote: a travessia, a queda na mesma onda, o fim antecipado, uma oferta aberta, a derrota durante a espera e a partida sem nível, como na Arena.
+
+Em Play Mode, pela CLI, com o tempo das ondas adiantado, o Carniça posicionado por código e, nas coletas, os carrinhos desligados:
+- **Mercadinho:** as 3 ondas, o chefe visível no fim de cada uma, a vitória e o recomeço na onda 1. Vieram 14 itens novos na onda 2 e mais 22 na 3, todos em lugares permitidos. Na onda 3, um cristal, uma carne, uma coxa e um peixe novos foram coletados e deram os pontos certos. Uma oferta aberta segurou o fim da onda 2.
+- **Arena:** 14 itens novos na onda 2 e mais 22 na 3, todos dentro do quadrado. A cena não mudou.
+- **Alcance:** com a Editor parada e sem os carrinhos, a colisão da cena foi conferida em 12.107 pontos onde um item pode aparecer. Todos estão livres de colisão, e o Carniça alcança todos até o tamanho 1,75. No tamanho 2, 113 ficam fora de alcance.
+- Nenhum erro ou aviso do jogo apareceu nesses testes. A captura acima é da câmera do jogo.
+
+O fim da onda durante um Bote também foi testado em Play Mode, pela CLI, a 60 quadros por segundo de jogo. O Bote foi iniciado por código, com os carrinhos desligados e o tempo adiantado:
+- **Travessia:** o Carniça chegou ao outro lado, o chefe veio quando o Bote terminou e a onda 2 começou sem queda. Com uma oferta aberta no meio do salto, o Bote continuou depois da escolha, e o resultado foi o mesmo.
+- **Bote que termina sobre o vão:** queda e derrota na onda 1, inclusive com o tempo acabando exatamente no último quadro.
+- **No salão:** sem Bote, a onda acabou no quadro seguinte. Com um Bote, ela esperou. Com 5 ricochetes liberados, em quatro direções, a espera foi de 0,27 a 1,05 s de jogo. Numa delas, o Bote terminou sobre o vão e o Carniça caiu.
+- **Arena:** a onda acabou no quadro seguinte, no meio do Bote, como antes.
+- Nenhum erro ou aviso apareceu no Console.
+
+O teclado, o mouse e o controle de verdade, uma partida completa no tempo normal e o equilíbrio das 3 ondas ainda não foram conferidos.
+
+---
+
 ## Como registrar uma nova atualização
 1. Acrescente uma seção no fim, com o próximo número, seguindo o mesmo formato: **Para quem joga**, **Por dentro** e **Validação**, com o número de testes passando.
 2. Não registre aqui planejamento, cronograma ou dados pessoais (veja a regra no `CLAUDE.md`).

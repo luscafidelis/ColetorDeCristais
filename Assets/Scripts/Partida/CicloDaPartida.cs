@@ -50,9 +50,11 @@ namespace ColetorDeCristais.Partida
 
         /// <summary>Avança o cronômetro. Só tem efeito durante uma onda.</summary>
         /// <param name="deltaTempo">Segundos desde o último quadro (zero ou mais).</param>
-        /// <returns><c>true</c> se o tempo acabou neste passo (a fase mudou para um chefe).</returns>
+        /// <param name="segurarOFim">Com <c>true</c>, o tempo chega a zero, mas a onda continua (ex.: no meio de um Bote).
+        /// Ela acaba na primeira chamada com <c>false</c>.</param>
+        /// <returns><c>true</c> se a onda acabou neste passo (a fase mudou para um chefe).</returns>
         /// <exception cref="ArgumentException">Se o tempo for negativo ou não finito.</exception>
-        public bool Atualizar(float deltaTempo)
+        public bool Atualizar(float deltaTempo, bool segurarOFim = false)
         {
             if (float.IsNaN(deltaTempo) || float.IsInfinity(deltaTempo) || deltaTempo < 0f)
             {
@@ -65,7 +67,7 @@ namespace ColetorDeCristais.Partida
             }
 
             TempoRestante = Math.Max(0f, TempoRestante - deltaTempo);
-            if (TempoRestante > 0f)
+            if (TempoRestante > 0f || segurarOFim)
             {
                 return false;
             }
@@ -75,7 +77,7 @@ namespace ColetorDeCristais.Partida
         }
 
         /// <summary>
-        /// Encerra a onda atual agora (ex.: no tutorial, quando o jogador coletou tudo): zera o tempo e passa para o
+        /// Encerra a onda atual agora (ex.: quando o jogador coletou tudo): zera o tempo e passa para o
         /// chefe, como se o tempo tivesse acabado. Sem efeito fora de uma onda.
         /// </summary>
         /// <returns><c>true</c> se a onda foi encerrada.</returns>

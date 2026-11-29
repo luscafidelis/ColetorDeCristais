@@ -82,6 +82,23 @@ namespace ColetorDeCristais.Testes.Partida
         // --- Chefes e ondas ---
 
         [Test]
+        public void SegurarOFim_OTempoZera_EAOndaSoAcabaQuandoSolta()
+        {
+            var ciclo = new CicloDaPartida(new ParametrosDaPartida(10f, 3));
+
+            Assert.IsFalse(ciclo.Atualizar(4f, segurarOFim: true));
+            Assert.AreEqual(6f, ciclo.TempoRestante, 0.0001f, "segurar o fim não para o tempo");
+            Assert.IsFalse(ciclo.Atualizar(8f, segurarOFim: true));
+            Assert.IsFalse(ciclo.Atualizar(8f, segurarOFim: true));
+            Assert.AreEqual(0f, ciclo.TempoRestante);
+            Assert.IsTrue(ciclo.EmOnda);
+
+            Assert.IsTrue(ciclo.Atualizar(0f));
+            Assert.AreEqual(EstadoDaPartida.ChefeDaOnda, ciclo.Estado);
+            Assert.IsFalse(ciclo.Atualizar(1f), "só avisa uma vez");
+        }
+
+        [Test]
         public void ChefeDaOndaDerrotado_ComecaAProximaOnda_ComOTempoCheio()
         {
             var ciclo = new CicloDaPartida(DoJogo);

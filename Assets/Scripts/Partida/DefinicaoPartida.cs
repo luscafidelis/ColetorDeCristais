@@ -24,7 +24,7 @@ namespace ColetorDeCristais.Partida
         [Min(0f)]
         [SerializeField] private float esperaAntesDeContinuar = 0.5f;
 
-        [Tooltip("Encerra a onda mais cedo quando o jogador coleta todos os itens que contam (no tutorial). Os itens das " +
+        [Tooltip("Encerra a onda mais cedo quando o jogador coleta todos os itens que contam. Os itens das " +
                  "áreas fora do fim antecipado do nível (ex.: a área bônus) não contam.")]
         [SerializeField] private bool encerrarAoColetarTudo;
 
@@ -43,7 +43,8 @@ namespace ColetorDeCristais.Partida
         [SerializeField] private List<GameObject> itensDeHabilidade = new List<GameObject>();
 
         [Header("Posições sorteadas")]
-        [Tooltip("Os itens novos ficam entre -limite e +limite em x e z (a arena vai de -10 a 10; 8 deixa 2 m das paredes).")]
+        [Tooltip("Os itens novos ficam entre -limite e +limite em x e z (a Arena vai de -10 a 10; 8 deixa 2 m das paredes). " +
+                 "Não vale quando o nível da cena tem uma área própria para eles (no Mercadinho).")]
         [Min(0.1f)]
         [SerializeField] private float limiteDaArea = 8f;
 
@@ -76,7 +77,7 @@ namespace ColetorDeCristais.Partida
         /// <summary>Itens de habilidade sorteados (um por onda).</summary>
         public IReadOnlyList<GameObject> ItensDeHabilidade => itensDeHabilidade;
 
-        /// <summary>Metade do lado da área onde os itens novos aparecem.</summary>
+        /// <summary>Metade do lado da área onde os itens novos aparecem, se o nível da cena não tiver uma área própria.</summary>
         public float LimiteDaArea => limiteDaArea;
 
         /// <summary>Distância mínima entre um item novo e o jogador ou os outros itens.</summary>

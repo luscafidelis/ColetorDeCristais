@@ -13,8 +13,8 @@ using UnityEngine.TestTools;
 namespace ColetorDeCristais.Testes.Evolucao
 {
     /// <summary>
-    /// Testes do fluxo da <see cref="EscolhaDeEvolucao"/> com a partida: pausa, fila, fim da onda e derrota. Usa a
-    /// partida do Mercadinho (com fim antecipado) e um jogador de teste, sem nenhum item na cena.
+    /// Testes do fluxo da <see cref="EscolhaDeEvolucao"/> com a partida: pausa, fila, fim da onda e derrota. Usa uma
+    /// partida com fim antecipado (<c>PartidaTutorial</c>) e um jogador de teste, sem nenhum item na cena.
     /// </summary>
     public class EscolhaDeEvolucaoTestes
     {

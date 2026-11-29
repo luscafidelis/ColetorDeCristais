@@ -7,7 +7,7 @@ using UnityEngine;
 namespace ColetorDeCristais.Ferramentas
 {
     /// <summary>
-    /// Planta do mapa de teste do Mercadinho (cena <c>MercadinhoTeste</c>), em C# puro: as medidas do salão, do vão,
+    /// Planta do Mercadinho (cena <c>Mercadinho</c>), em C# puro: as medidas do salão, do vão,
     /// do fundo e de cada peça, calculadas a partir da largura dos corredores.
     /// </summary>
     /// <remarks>
@@ -23,7 +23,7 @@ namespace ColetorDeCristais.Ferramentas
     /// <para>Só a largura dos corredores muda; o corredor central, entre as gôndolas da esquerda e as da direita, fica
     /// com o que sobra, e o do hortifrúti tem 1,6 m a mais que os outros.</para>
     /// </remarks>
-    public sealed class PlantaDoMercadinhoTeste
+    public sealed class PlantaDoMercadinho
     {
         /// <summary>Largura padrão dos corredores, em metros.</summary>
         public const float LarguraDoCorredorPadrao = 2.1f;
@@ -66,6 +66,11 @@ namespace ColetorDeCristais.Ferramentas
 
         /// <summary>Peças de prateleira em cada gôndola.</summary>
         public const int PecasPorGondola = 4;
+
+        /// <summary>
+        /// Folga mínima, em metros, entre um item novo de onda e as paredes, as peças e o vão: o raio da coleta do item.
+        /// </summary>
+        public const float FolgaDosItensNovos = 0.5f;
 
         /// <summary>Base do carrinho de compras em escala ×2 (largura em x, comprimento em z).</summary>
         public static readonly Vector2 BaseDoCarrinho = new Vector2(0.7f, 1.0667f);
@@ -163,7 +168,7 @@ namespace ColetorDeCristais.Ferramentas
         /// Se a largura não for finita, for menor que <see cref="LarguraMinimaDoCorredor"/> ou não deixar espaço para o
         /// corredor central.
         /// </exception>
-        public PlantaDoMercadinhoTeste(float larguraDoCorredor = LarguraDoCorredorPadrao)
+        public PlantaDoMercadinho(float larguraDoCorredor = LarguraDoCorredorPadrao)
         {
             if (float.IsNaN(larguraDoCorredor) || float.IsInfinity(larguraDoCorredor)
                 || larguraDoCorredor < LarguraMinimaDoCorredor)
@@ -441,6 +446,29 @@ namespace ColetorDeCristais.Ferramentas
                 foreach (var peca in _chicletes) yield return peca;
                 foreach (var peca in _displaysDosCaixas) yield return peca;
                 yield return PrateleiraDaParede;
+            }
+        }
+
+        /// <summary>
+        /// Onde os itens novos de cada onda são sorteados: o salão, com a folga das paredes e do vão. A faixa estreita em
+        /// frente à entrada e todo o piso do outro lado do vão ficam de fora.
+        /// </summary>
+        public Retangulo AreaDosItensNovos => Retangulo.PelosCantos(
+            new Vector2(-MetadeDaLargura + FolgaDosItensNovos, ZDaFrenteNasLaterais + FolgaDosItensNovos),
+            new Vector2(MetadeDaLargura - FolgaDosItensNovos, ZDoInicioDoVao - FolgaDosItensNovos));
+
+        /// <summary>
+        /// Áreas sem itens novos, além do vão: as peças e a área bônus. As bancadas de pães são giradas: entra o
+        /// retângulo que envolve cada uma.
+        /// </summary>
+        public IReadOnlyList<Retangulo> AreasSemItensNovos
+        {
+            get
+            {
+                var areas = new List<Retangulo>(Obstaculos);
+                foreach (var paes in _bancadasDePaes) areas.Add(paes.Envolvente);
+                areas.Add(AreaBonus);
+                return areas;
             }
         }
 

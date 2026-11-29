@@ -48,6 +48,27 @@ namespace ColetorDeCristais.Testes.Nivel
             Assert.IsFalse(RegraDeQueda.Caiu(Vector2.zero, false, new List<Retangulo> { default }));
         }
 
+        [TestCase(0f, true, true, TestName = "SeguraOFim_InvestidaForaDoVao")]
+        [TestCase(5f, true, true, TestName = "SeguraOFim_InvestidaSobreOVao")]
+        [TestCase(5f, false, true, TestName = "SeguraOFim_InvestidaAcabouDeTerminarSobreOVao")]
+        [TestCase(0f, false, false, TestName = "SeguraOFim_SemInvestidaForaDoVao_NaoSegura")]
+        public void SeguraOFimDaOnda_NumNivelComVao(float z, bool emInvestida, bool esperado)
+        {
+            Assert.AreEqual(esperado, RegraDeQueda.SeguraOFimDaOnda(new Vector2(0f, z), emInvestida, Vaos));
+        }
+
+        [Test]
+        public void SeguraOFimDaOnda_SemVaos_OuVaoInvalido_NaoSegura()
+        {
+            var invalido = new List<Retangulo> { default };
+            foreach (var emInvestida in new[] { false, true })
+            {
+                Assert.IsFalse(RegraDeQueda.SeguraOFimDaOnda(Vector2.zero, emInvestida, null));
+                Assert.IsFalse(RegraDeQueda.SeguraOFimDaOnda(Vector2.zero, emInvestida, new List<Retangulo>()));
+                Assert.IsFalse(RegraDeQueda.SeguraOFimDaOnda(Vector2.zero, emInvestida, invalido));
+            }
+        }
+
         // Simula a investida do jogo, para o norte, conferindo a queda a cada quadro, como o ControladorDoNivel.
         private static (bool caiu, float zFinal) Investir(float zInicial, float velocidade, float passo)
         {
