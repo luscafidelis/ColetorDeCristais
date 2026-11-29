@@ -17,6 +17,7 @@ MonoBehaviour:
   unidade: UN
   explicacao: Tamanho +1/8
   observacao: Permanente
+  dica: "Quentinho! Faz o Carni\xE7a crescer um pouco"
   imagem: {fileID: 21300000, guid: 2102acb3c4101c944b66626ac1a35f99, type: 3}
   efeitos:
   - {fileID: 11400000, guid: 5f84fce4845734d46af48f629163e344, type: 2}

@@ -18,6 +18,8 @@ namespace ColetorDeCristais.Ferramentas
     /// uma com fundo preto e outra com fundo branco (<see cref="Recortar"/>): o resultado não depende de o pipeline
     /// gravar o canal alfa. Uso, fora do Play Mode:
     /// <c>ColetorDeCristais.Ferramentas.GeradorDeIcones.Gerar("Assets/.../donut.fbx", "Rosquinha", 35f, 30f);</c>
+    /// <para>Confira cada imagem gerada. A primeira foto de um material ainda não desenhado na Editor pode sair errada
+    /// (apagada e meio transparente). Se isso acontecer, gere de novo.</para>
     /// </remarks>
     public static class GeradorDeIcones
     {
@@ -53,7 +55,7 @@ namespace ColetorDeCristais.Ferramentas
                 importador.textureType = TextureImporterType.Sprite;
                 importador.spriteImportMode = SpriteImportMode.Single;
                 importador.alphaIsTransparency = true;
-                importador.mipmapEnabled = false;
+                importador.mipmapEnabled = true; // aparecem bem pequenos nos cartazes das paredes
                 importador.SaveAndReimport();
                 return AssetDatabase.LoadAssetAtPath<Sprite>(caminho);
             }

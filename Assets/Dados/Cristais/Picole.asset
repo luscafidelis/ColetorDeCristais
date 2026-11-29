@@ -17,3 +17,4 @@ MonoBehaviour:
   efeitos: []
   atracaoDoIma: 1
   experiencia: 2
+  cartaz: {fileID: 11400000, guid: 3797039b8e1f58344b8030676f7f0139, type: 2}

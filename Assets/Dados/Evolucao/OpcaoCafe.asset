@@ -17,6 +17,7 @@ MonoBehaviour:
   unidade: DOSE
   explicacao: O Bote ricocheteia
   observacao: "Permanente. O primeiro d\xE1 1 ricochete, e cada caf\xE9 a mais dobra"
+  dica: "Desperta o Bote e faz ele quicar por a\xED!"
   imagem: {fileID: 21300000, guid: 0e56df7984f9f8843a0b2ee6b638cc1e, type: 3}
   efeitos:
   - {fileID: 11400000, guid: d2ebe88d3367c9343b12214fd03d3628, type: 2}

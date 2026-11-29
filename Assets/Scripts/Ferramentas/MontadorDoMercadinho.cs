@@ -1,12 +1,16 @@
 #if UNITY_EDITOR
 using System.Collections.Generic;
+using System.Linq;
 using ColetorDeCristais.Corpo;
+using ColetorDeCristais.Enquadramento;
 using ColetorDeCristais.Evolucao;
+using ColetorDeCristais.Interface;
 using ColetorDeCristais.Nivel;
 using ColetorDeCristais.Partida;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace ColetorDeCristais.Ferramentas
 {
@@ -17,8 +21,11 @@ namespace ColetorDeCristais.Ferramentas
     /// <remarks>
     /// <para>Remonta a cena, que precisa existir com os objetos do jogo (jogador, partida, câmera, HUD): refaz as
     /// paredes, o piso, o fosso do vão, as peças, os carrinhos, os itens, a posição do jogador, a do chefe e a câmera, e
-    /// grava a <see cref="DefinicaoNivel"/> <c>Mercadinho</c> com o vão e as áreas. A partida (3 ondas), a experiência,
-    /// as ofertas e a barreira de gelo também são ligadas aqui, sem duplicar os componentes nas próximas montagens.</para>
+    /// grava a <see cref="DefinicaoNivel"/> <c>Mercadinho</c> com o vão, as áreas e os limites da câmera. A partida
+    /// (3 ondas), a câmera, a experiência, as ofertas, os avisos de itens, a pausa e a barreira de gelo também são ligados
+    /// aqui, sem duplicar os componentes nas próximas montagens.</para>
+    /// <para>Os cartazes das paredes (<see cref="CartazDeParede"/>) usam as ofertas de <see cref="OfertasDaParedeNordeste"/>
+    /// e <see cref="OfertasDaParedeNorte"/>, de oeste para leste, e só são desenhados em Play Mode.</para>
     /// <para>As fileiras que derrubam itens viram uma peça por modelo, cada uma com a colisão, a
     /// <see cref="PrateleiraSecreta"/> e a lista de itens dela (<see cref="ItensDasPecas"/>). As gôndolas usam a lista do
     /// nível, e os caixas, os chicletes e os displays não derrubam nada.</para>
@@ -37,12 +44,23 @@ namespace ColetorDeCristais.Ferramentas
         /// <summary>Caminho da partida da cena (3 ondas, a mesma da Arena).</summary>
         public const string CaminhoDaPartida = "Assets/Dados/Partida/Partida.asset";
 
+        /// <summary>Caminho dos valores da câmera da cena.</summary>
+        public const string CaminhoDaCamera = "Assets/Dados/Camera/Mercadinho.asset";
+
+        /// <summary>Ofertas dos cartazes da parede nordeste (nomes dos assets), de oeste para leste.</summary>
+        public static readonly IReadOnlyList<string> OfertasDaParedeNordeste = new[] { "OpcaoCarne", "OpcaoCoxa", "OpcaoPeixe", "OpcaoPao" };
+
+        /// <summary>Ofertas dos cartazes da parede norte do fundo (nomes dos assets), de oeste para leste.</summary>
+        public static readonly IReadOnlyList<string> OfertasDaParedeNorte = new[] { "OpcaoCafe", "OpcaoRosquinha", "OpcaoRefrigerante" };
+
         private const string PastaDosPrefabs = "Assets/Prefabs/";
+        private const string PastaDaEvolucao = "Assets/Dados/Evolucao/";
+        private const string CaminhoDaEntrada = "Assets/InputSystem_Actions.inputactions";
         private const string PastaDoKit = "Assets/Terceiros/Kenney/MiniShop/";
         private const string CaminhoDaEvolucao = "Assets/Dados/Evolucao/Evolucao.asset";
         private const string CaminhoDaBarreira = "Assets/Dados/Corpo/Barreira.asset";
         private const string CaminhoDaFonte = "Assets/Terceiros/EduardoRamalho/OfertaDoDia/Oferta-do-Dia.ttf";
-        private const float EspessuraDaParede = 0.6f;
+        private const float EspessuraDaParede = PlantaDoMercadinho.EspessuraDaParede;
         private const float AlturaDosItens = 0.8f;
 
         private static readonly float[] FasesDosCarrinhos = { 0f, 1f / 3f, 0.5f, 2f / 3f, 1f / 6f, 5f / 6f };
@@ -104,6 +122,29 @@ namespace ColetorDeCristais.Ferramentas
                 return $"Falta a partida {CaminhoDaPartida}; nada mudou.";
             }
 
+            var daCamera = AssetDatabase.LoadAssetAtPath<DefinicaoCamera>(CaminhoDaCamera);
+            if (daCamera == null)
+            {
+                return $"Faltam os valores da câmera em {CaminhoDaCamera}; nada mudou.";
+            }
+
+            _ = daCamera.Parametros; // para com erro, antes de mudar a cena, se algum valor for inválido
+            var falta = OfertasDaParedeNordeste.Concat(OfertasDaParedeNorte).FirstOrDefault(nome => Oferta(nome) == null);
+            if (falta != null)
+            {
+                return $"Falta a oferta {falta} em {PastaDaEvolucao}; nada mudou.";
+            }
+
+            if (AssetDatabase.LoadAssetAtPath<Font>(CaminhoDaFonte) == null)
+            {
+                return $"Falta a fonte {CaminhoDaFonte}; nada mudou.";
+            }
+
+            if (AcaoPausar() == null)
+            {
+                return $"Falta a ação Player/Pausar em {CaminhoDaEntrada}; nada mudou.";
+            }
+
             // Os assets são carregados depois de abrir a cena: trocar de cena pode descarregar os que não estão em uso.
             var cena = ativa.path == CaminhoDaCena ? ativa : EditorSceneManager.OpenScene(CaminhoDaCena, OpenSceneMode.Single);
             var definicao = AssetDatabase.LoadAssetAtPath<DefinicaoNivel>(CaminhoDoNivel);
@@ -114,9 +155,11 @@ namespace ColetorDeCristais.Ferramentas
             MontarParedesEPiso(planta, mercado);
             MontarVao(planta, Filho(nivel, "Vao"));
             MontarPecas(planta, nivel, itensDasPecas);
+            MontarCartazes(planta, Filho(nivel, "CartazesDasParedes"));
             MontarCarrinhos(planta, Filho(nivel, "Carrinhos"));
             MontarItens(planta, itens);
-            PosicionarJogadorChefeECamera(planta);
+            PosicionarJogadorEChefe(planta);
+            ConfigurarCamera(planta);
             ConfigurarEvolucao();
             GravarNivel(planta, definicao);
 
@@ -560,7 +603,7 @@ namespace ColetorDeCristais.Ferramentas
             }
         }
 
-        private static void PosicionarJogadorChefeECamera(PlantaDoMercadinho planta)
+        private static void PosicionarJogadorEChefe(PlantaDoMercadinho planta)
         {
             Achar("Jogador").transform.position = NoMundo(planta.Inicio, 1f);
 
@@ -572,20 +615,66 @@ namespace ColetorDeCristais.Ferramentas
                     raiz.transform.position = new Vector3(planta.Corredores[2].X, 0f, 0.6f);
                 }
             }
-
-            // Câmera fixa, afastada para o mapa inteiro caber na tela.
-            var camera = Achar("Main Camera").transform;
-            camera.position = new Vector3(0f, 20.5f, -15.4f);
-            camera.rotation = Quaternion.Euler(60f, 0f, 0f);
         }
 
-        // Experiência e barreira no jogador e ofertas na partida. Reaproveita os componentes que já existirem.
+        // A câmera segue o jogador em Play Mode. Na cena, ela fica onde a partida começa, numa tela 16:9.
+        private static void ConfigurarCamera(PlantaDoMercadinho planta)
+        {
+            var valores = AssetDatabase.LoadAssetAtPath<DefinicaoCamera>(CaminhoDaCamera);
+            var camera = Achar("Main Camera").GetComponent<Camera>();
+            var componente = Componente<CameraDoJogador>(camera.gameObject);
+            Ligar(componente, "definicao", valores);
+            Ligar(componente, "partida", Achar("Partida").GetComponent<ControladorDaPartida>());
+
+            var seguidor = new SeguidorDaCamera(valores.Parametros, planta.LimitesDaCamera);
+            seguidor.Posicionar(planta.Inicio, valores.Parametros.Zoom.TamanhoInicial, 16f / 9f);
+            CameraDoJogador.Configurar(camera, valores);
+            camera.transform.position = seguidor.Posicao;
+        }
+
+        private static void MontarCartazes(PlantaDoMercadinho planta, Transform pai)
+        {
+            var fonte = AssetDatabase.LoadAssetAtPath<Font>(CaminhoDaFonte);
+            void NaParede(IReadOnlyList<Vector2> lugares, IReadOnlyList<string> ofertas)
+            {
+                for (var i = 0; i < lugares.Count; i++)
+                {
+                    var cartaz = new GameObject(ofertas[i].Replace("Opcao", "Cartaz_")).AddComponent<CartazDeParede>();
+                    cartaz.transform.SetParent(pai, false);
+                    cartaz.transform.SetLocalPositionAndRotation(NoMundo(lugares[i], MedidasDoCartazDeParede.AlturaDaBase),
+                        Quaternion.Euler(MedidasDoCartazDeParede.Inclinacao, 0f, 0f));
+                    Ligar(cartaz, "oferta", Oferta(ofertas[i]));
+                    Ligar(cartaz, "fonte", fonte);
+                }
+            }
+
+            NaParede(planta.CartazesDaParedeNordeste, OfertasDaParedeNordeste);
+            NaParede(planta.CartazesDaParedeNorte, OfertasDaParedeNorte);
+        }
+
+        private static OpcaoDeEvolucao Oferta(string nome) =>
+            AssetDatabase.LoadAssetAtPath<OpcaoDeEvolucao>($"{PastaDaEvolucao}{nome}.asset");
+
+        // O arquivo também guarda uma cópia oculta de cada referência, que o Inspector não mostra.
+        private static InputActionReference AcaoPausar() =>
+            AssetDatabase.LoadAllAssetsAtPath(CaminhoDaEntrada).OfType<InputActionReference>()
+                .FirstOrDefault(r => r.name == "Player/Pausar" && (r.hideFlags & HideFlags.HideInHierarchy) == 0);
+
+        // Experiência e barreira no jogador; ofertas, avisos de itens e pausa na partida. Reaproveita os componentes que
+        // já existirem.
         private static void ConfigurarEvolucao()
         {
             var jogador = Achar("Jogador");
             Ligar(Componente<ExperienciaDoJogador>(jogador), "definicao", AssetDatabase.LoadAssetAtPath<DefinicaoEvolucao>(CaminhoDaEvolucao));
             Ligar(Componente<BarreiraDoJogador>(jogador), "definicao", AssetDatabase.LoadAssetAtPath<DefinicaoBarreira>(CaminhoDaBarreira));
-            Ligar(Componente<EscolhaDeEvolucao>(Achar("Partida")), "fonte", AssetDatabase.LoadAssetAtPath<Font>(CaminhoDaFonte));
+
+            var partida = Achar("Partida");
+            var fonte = AssetDatabase.LoadAssetAtPath<Font>(CaminhoDaFonte);
+            Ligar(Componente<EscolhaDeEvolucao>(partida), "fonte", fonte);
+            Ligar(Componente<AvisosDeItens>(partida), "fonte", fonte);
+            var pausa = Componente<PausaDaPartida>(partida);
+            Ligar(pausa, "fonte", fonte);
+            Ligar(pausa, "acaoPausar", AcaoPausar());
         }
 
         private static T Componente<T>(GameObject objeto) where T : Component =>
@@ -607,6 +696,7 @@ namespace ColetorDeCristais.Ferramentas
             Lista("vaos", new[] { planta.Vao });
             Lista("areasSemItensNovos", planta.AreasSemItensNovos);
             Gravar(serializado.FindProperty("areaDosItensNovos"), planta.AreaDosItensNovos);
+            Gravar(serializado.FindProperty("limitesDaCamera"), planta.LimitesDaCamera);
             serializado.FindProperty("folgaDosItensNovos").floatValue = PlantaDoMercadinho.FolgaDosItensNovos;
             Lista("areasForaDoFimAntecipado", planta.AreasForaDoFimAntecipado);
             serializado.ApplyModifiedPropertiesWithoutUndo();

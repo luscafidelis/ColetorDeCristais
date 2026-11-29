@@ -91,6 +91,9 @@ MonoBehaviour:
     tamanho: {x: 15, y: 4}
   - centro: {x: -9.5, y: 3.5}
     tamanho: {x: 3, y: 3}
+  limitesDaCamera:
+    centro: {x: 0, y: -2}
+    tamanho: {x: 23.2, y: 23.2}
   velocidadeDosCarrinhos: 2
   produtos:
   - {fileID: 8107996872110256798, guid: 04ddab2f22123e048a7f210384275a7b, type: 3}

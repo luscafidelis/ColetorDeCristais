@@ -10,7 +10,7 @@ namespace ColetorDeCristais.Movimento
     /// </summary>
     /// <remarks>
     /// Convenção de eixos: a entrada 2D (x, y) vira um deslocamento no plano do chão (x, z).
-    /// Entrada "para cima" (y positivo) move para +Z, que é a direção em que a câmera fixa olha.
+    /// Entrada "para cima" (y positivo) move para +Z, que é a direção em que a câmera olha.
     /// </remarks>
     public static class CalculadoraDeMovimento
     {

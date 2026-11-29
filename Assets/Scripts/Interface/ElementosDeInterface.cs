@@ -3,9 +3,48 @@ using UnityEngine;
 
 namespace ColetorDeCristais.Interface
 {
-    /// <summary>Peças de uGUI criadas em código para a tela de ofertas. Nada aqui recebe cliques por padrão.</summary>
+    /// <summary>
+    /// Peças de uGUI criadas em código para as telas de ofertas e de pausa e para os cartazes. Nada aqui recebe cliques
+    /// por padrão.
+    /// </summary>
     internal static class ElementosDeInterface
     {
+        /// <summary>A fonte pedida ou, se ela faltar, a da HUD.</summary>
+        public static Font FonteOuPadrao(Font fonte) =>
+            fonte != null ? fonte : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+
+        /// <summary>
+        /// Adiciona ao objeto um Canvas em <c>Screen Space - Camera</c>, que aparece nas capturas da câmera, com 1080
+        /// unidades de altura.
+        /// </summary>
+        /// <param name="objeto">O objeto da tela.</param>
+        /// <param name="ordem">Ordem de desenho (a HUD usa 0).</param>
+        public static void ConfigurarCanvas(GameObject objeto, int ordem)
+        {
+            var canvas = objeto.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceCamera;
+            canvas.worldCamera = Camera.main;
+            canvas.planeDistance = 1f;
+            canvas.sortingOrder = ordem;
+            var escalador = objeto.AddComponent<UnityEngine.UI.CanvasScaler>();
+            escalador.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            escalador.referenceResolution = new Vector2(1920f, MedidasDosCartazes.AlturaDaTela);
+            escalador.matchWidthOrHeight = 1f;
+        }
+
+        /// <summary>Escurece o jogo e cria a faixa do título no topo da tela.</summary>
+        /// <param name="tela">A tela (o retângulo do Canvas).</param>
+        /// <param name="fonte">Fonte do título.</param>
+        /// <returns>O texto do título, vazio.</returns>
+        public static UnityEngine.UI.Text CriarFundoETitulo(Transform tela, Font fonte)
+        {
+            CriarImagem(tela, "Veu", CoresDoCartaz.VeuDoJogo, -10f);
+            // Cobre o contador e o cronômetro da HUD, que ficariam misturados com o título.
+            Area(tela, "FundoDoTitulo", -10f, MedidasDosCartazes.AlturaDoTitulo + 10f, -10f)
+                .gameObject.AddComponent<UnityEngine.UI.Image>().color = CoresDoCartaz.Preto;
+            return ConfigurarTexto(Area(tela, "Titulo", 30f, 110f, 40f).gameObject, fonte, 88, 48, CoresDoCartaz.Fundo, 5f);
+        }
+
         /// <summary>Um retângulo vazio, centrado no pai.</summary>
         public static RectTransform CriarRetangulo(Transform pai, string nome)
         {

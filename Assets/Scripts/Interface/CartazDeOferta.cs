@@ -7,12 +7,14 @@ using UnityEngine.EventSystems;
 namespace ColetorDeCristais.Interface
 {
     /// <summary>
-    /// Um cartaz da tela de ofertas: faixa, nome, imagem, preço em reais, efeito, observação e tecla. Criado em código por
-    /// <see cref="Criar"/> e reaproveitado a cada escolha.
+    /// O cartaz de um item: faixa, nome, imagem e preço em reais. Embaixo do preço, ele muda com o <see cref="ModoDoCartaz"/>.
+    /// Na tela de ofertas (<see cref="Criar"/>), mostra o efeito, a observação e a tecla, e pode ser escolhido. Na tela de
+    /// pausa, mostra o efeito e a observação e, no cartaz lateral, a dica e o lembrete da pausa
+    /// (<see cref="CriarParaLeitura"/>). Criado em código e reaproveitado.
     /// </summary>
     /// <remarks>
     /// <list type="bullet">
-    /// <item>O cartaz selecionado cresce, inclina e ganha uma borda branca; os outros escurecem.</item>
+    /// <item>Na tela de ofertas, o cartaz selecionado cresce, inclina e ganha uma borda branca; os outros escurecem.</item>
     /// <item>O clique, o mouse em cima e a seleção por teclado ou controle viram eventos para o
     /// <see cref="PainelDeEscolha"/>, que decide o que fazer.</item>
     /// <item>Os textos longos quebram linha e diminuem até um tamanho mínimo, sem sair da área deles.</item>
@@ -31,9 +33,9 @@ namespace ColetorDeCristais.Interface
         private UnityEngine.UI.Text _unidade;
         private UnityEngine.UI.Text _explicacao;
         private UnityEngine.UI.Text _observacao;
-        private UnityEngine.UI.Text _tecla;
+        private UnityEngine.UI.Text _dica;
 
-        /// <summary>O botão do cartaz (seleção e clique).</summary>
+        /// <summary>O botão do cartaz (seleção e clique). Nulo nos cartazes só de leitura.</summary>
         public UnityEngine.UI.Button Botao { get; private set; }
 
         /// <summary>O cartaz foi clicado ou confirmado.</summary>
@@ -52,24 +54,64 @@ namespace ColetorDeCristais.Interface
         /// <summary>Símbolo da moeda, ao lado do preço (fixo: o preço do asset só tem o número).</summary>
         public const string TextoDaMoeda = "R$";
 
-        /// <summary>Cria um cartaz vazio.</summary>
+        /// <summary>Lembrete do cartaz lateral: o botão que mostra os detalhes.</summary>
+        public const string TextoDoLembrete = "Esc ou Start: detalhes";
+
+        /// <summary>Cria um cartaz vazio para a tela de ofertas.</summary>
         /// <param name="pai">Onde ele fica.</param>
         /// <param name="fonte">Fonte dos textos.</param>
         /// <param name="indice">Posição na fileira, a partir de zero (nome do objeto e tecla).</param>
         public static CartazDeOferta Criar(Transform pai, Font fonte, int indice)
         {
-            var raiz = ElementosDeInterface.CriarRetangulo(pai, $"Cartaz_{indice + 1}");
-            raiz.sizeDelta = new Vector2(MedidasDosCartazes.Largura, MedidasDosCartazes.Altura);
-            var cartaz = raiz.gameObject.AddComponent<CartazDeOferta>();
-            cartaz.Montar(raiz, fonte, indice);
+            var cartaz = CriarVazio(pai, $"Cartaz_{indice + 1}", MedidasDosCartazes.Altura);
+            var raiz = (RectTransform)cartaz.transform;
+            cartaz._borda = ElementosDeInterface.CriarImagem(raiz, "Borda", CoresDoCartaz.Branco, -MedidasDosCartazes.Borda).rectTransform;
+            var moldura = cartaz.MontarParteComum(raiz, fonte);
+            cartaz.MontarEfeito(raiz, fonte);
+            cartaz.MontarEscolha(raiz, fonte, moldura, indice);
             return cartaz;
         }
 
-        private void Montar(RectTransform raiz, Font fonte, int indice)
+        /// <summary>Cria um cartaz vazio que não pode ser escolhido nem recebe cliques.</summary>
+        /// <param name="pai">Onde ele fica.</param>
+        /// <param name="fonte">Fonte dos textos.</param>
+        /// <param name="modo"><see cref="ModoDoCartaz.Detalhes"/> ou <see cref="ModoDoCartaz.Aviso"/>.</param>
+        /// <exception cref="ArgumentException">Se o modo for <see cref="ModoDoCartaz.Oferta"/>.</exception>
+        public static CartazDeOferta CriarParaLeitura(Transform pai, Font fonte, ModoDoCartaz modo)
         {
-            _borda = ElementosDeInterface.CriarImagem(raiz, "Borda", CoresDoCartaz.Branco, -MedidasDosCartazes.Borda).rectTransform;
+            if (modo == ModoDoCartaz.Oferta)
+            {
+                throw new ArgumentException("O cartaz da tela de ofertas é criado por Criar.", nameof(modo));
+            }
+
+            var aviso = modo == ModoDoCartaz.Aviso;
+            var cartaz = CriarVazio(pai, aviso ? "CartazDeAviso" : "CartazDeDetalhes",
+                aviso ? MedidasDosCartazes.AlturaDoAviso : MedidasDosCartazes.AlturaDosDetalhes);
+            var raiz = (RectTransform)cartaz.transform;
+            cartaz.MontarParteComum(raiz, fonte);
+            if (aviso)
+            {
+                cartaz.MontarDica(raiz, fonte);
+            }
+            else
+            {
+                cartaz.MontarEfeito(raiz, fonte);
+            }
+
+            return cartaz;
+        }
+
+        private static CartazDeOferta CriarVazio(Transform pai, string nome, float altura)
+        {
+            var raiz = ElementosDeInterface.CriarRetangulo(pai, nome);
+            raiz.sizeDelta = new Vector2(MedidasDosCartazes.Largura, altura);
+            return raiz.gameObject.AddComponent<CartazDeOferta>();
+        }
+
+        // Da faixa até o preço. Devolve a moldura.
+        private UnityEngine.UI.Image MontarParteComum(RectTransform raiz, Font fonte)
+        {
             var moldura = ElementosDeInterface.CriarImagem(raiz, "Moldura", CoresDoCartaz.Vermelho, 0f);
-            moldura.raycastTarget = true; // a área de clique do cartaz inteiro
             ElementosDeInterface.CriarImagem(raiz, "Fundo", CoresDoCartaz.Fundo, 12f);
 
             var faixa = ElementosDeInterface.Area(raiz, "Faixa", 0f, 170f, 0f);
@@ -100,17 +142,35 @@ namespace ColetorDeCristais.Interface
             _unidade = Texto(raiz, "Unidade", fonte, 466f, 50f, 36, CoresDoCartaz.Vermelho, 0f);
             _unidade.rectTransform.offsetMin = new Vector2(MedidasDosCartazes.Largura - 106f, _unidade.rectTransform.offsetMin.y);
             _unidade.alignment = TextAnchor.LowerLeft;
+            return moldura;
+        }
 
+        private void MontarEfeito(RectTransform raiz, Font fonte)
+        {
             _explicacao = Texto(raiz, "Explicacao", fonte, 532f, 84f, 40, CoresDoCartaz.Preto, 0f);
 
-            var creme = ElementosDeInterface.Area(raiz, "FundoDaObservacao", 618f, 84f, 20f);
-            var desenhoDoCreme = creme.gameObject.AddComponent<UnityEngine.UI.Image>();
-            desenhoDoCreme.color = CoresDoCartaz.Creme;
-            desenhoDoCreme.raycastTarget = false;
+            CriarFundoCreme(raiz, "FundoDaObservacao", 618f, 84f);
             _observacao = Texto(raiz, "Observacao", fonte, 622f, 76f, 30, CoresDoCartaz.Preto, 0f);
+        }
 
-            _tecla = Texto(raiz, "Tecla", fonte, 704f, 42f, 36, CoresDoCartaz.Preto, 0f);
-            _tecla.text = TextoDaTecla(indice);
+        private void MontarDica(RectTransform raiz, Font fonte)
+        {
+            _dica = Texto(raiz, "Dica", fonte, 532f, 104f, 36, CoresDoCartaz.Preto, 0f);
+            CriarFundoCreme(raiz, "FundoDoLembrete", 640f, 42f);
+            Texto(raiz, "Lembrete", fonte, 642f, 38f, 28, CoresDoCartaz.Preto, 0f).text = TextoDoLembrete;
+        }
+
+        private static void CriarFundoCreme(Transform raiz, string nome, float topo, float altura)
+        {
+            var desenho = ElementosDeInterface.Area(raiz, nome, topo, altura, 20f).gameObject.AddComponent<UnityEngine.UI.Image>();
+            desenho.color = CoresDoCartaz.Creme;
+            desenho.raycastTarget = false;
+        }
+
+        private void MontarEscolha(RectTransform raiz, Font fonte, UnityEngine.UI.Image moldura, int indice)
+        {
+            moldura.raycastTarget = true; // a área de clique do cartaz inteiro
+            Texto(raiz, "Tecla", fonte, 704f, 42f, 36, CoresDoCartaz.Preto, 0f).text = TextoDaTecla(indice);
 
             _veu = ElementosDeInterface.CriarImagem(raiz, "Veu", CoresDoCartaz.Veu, 0f).rectTransform;
 
@@ -136,11 +196,18 @@ namespace ColetorDeCristais.Interface
             _imagem.enabled = opcao.Imagem != null;
             _preco.text = opcao.Preco;
             _unidade.text = opcao.Unidade;
-            _explicacao.text = opcao.Explicacao;
-            _observacao.text = opcao.Observacao;
+            if (_dica != null)
+            {
+                _dica.text = opcao.Dica;
+            }
+            else
+            {
+                _explicacao.text = opcao.Explicacao;
+                _observacao.text = opcao.Observacao;
+            }
         }
 
-        /// <summary>Mostra o cartaz como selecionado ou não.</summary>
+        /// <summary>Mostra o cartaz como selecionado ou não (só os da tela de ofertas).</summary>
         public void MostrarSelecao(bool selecionado)
         {
             _borda.gameObject.SetActive(selecionado);

@@ -4,7 +4,7 @@ using UnityEngine;
 namespace ColetorDeCristais.Nivel
 {
     /// <summary>
-    /// Valores de um nível (o vão, os carrinhos, o segredo das prateleiras e onde não entram itens novos),
+    /// Valores de um nível (o vão, os limites da câmera, os carrinhos, o segredo das prateleiras e onde entram itens novos),
     /// guardados como asset (ScriptableObject) e ajustáveis no Inspector.
     /// Crie pelo menu <i>Assets &gt; Create &gt; Coletor de Cristais &gt; Definição de Nível</i>.
     /// </summary>
@@ -39,6 +39,10 @@ namespace ColetorDeCristais.Nivel
         [Tooltip("Áreas cujos itens não contam para o fim antecipado da onda (ex.: a área bônus). Só valem com " +
                  "'Encerrar Ao Coletar Tudo' ligado na DefinicaoPartida.")]
         [SerializeField] private List<Retangulo> areasForaDoFimAntecipado = new List<Retangulo>();
+
+        [Header("Câmera")]
+        [Tooltip("Retângulo com o mapa inteiro, com as paredes: a câmera que segue o jogador mostra o mínimo possível fora dele.")]
+        [SerializeField] private Retangulo limitesDaCamera;
 
         [Header("Carrinhos")]
         [Tooltip("Velocidade dos carrinhos no vai e vem, em m/s.")]
@@ -103,6 +107,9 @@ namespace ColetorDeCristais.Nivel
 
         /// <summary>Áreas cujos itens não contam para o fim antecipado da onda.</summary>
         public IReadOnlyList<Retangulo> AreasForaDoFimAntecipado => areasForaDoFimAntecipado;
+
+        /// <summary>Retângulo com o mapa inteiro, com as paredes: os limites da câmera que segue o jogador.</summary>
+        public Retangulo LimitesDaCamera => limitesDaCamera;
 
         /// <summary>Velocidade dos carrinhos.</summary>
         public float VelocidadeDosCarrinhos => velocidadeDosCarrinhos;

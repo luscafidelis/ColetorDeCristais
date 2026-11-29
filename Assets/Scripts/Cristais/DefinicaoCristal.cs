@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using ColetorDeCristais.Evolucao;
 using UnityEngine;
 
 namespace ColetorDeCristais.Cristais
@@ -27,6 +28,9 @@ namespace ColetorDeCristais.Cristais
         [Min(0)]
         [SerializeField] private int experiencia;
 
+        [Tooltip("Cartaz que explica o item na primeira coleta e na tela de pausa. Vazio: o item não é explicado.")]
+        [SerializeField] private OpcaoDeEvolucao cartaz;
+
         /// <summary>Identificador único do tipo de cristal.</summary>
         public string Identificador => identificador;
 
@@ -41,5 +45,10 @@ namespace ColetorDeCristais.Cristais
 
         /// <summary>Pontos de experiência por coleta (zero ou mais).</summary>
         public int Experiencia => Mathf.Max(0, experiencia);
+
+        /// <summary>
+        /// Cartaz que explica o item (nulo: sem explicação). Pode ser o mesmo da oferta do item ou um só de aviso.
+        /// </summary>
+        public OpcaoDeEvolucao Cartaz => cartaz;
     }
 }

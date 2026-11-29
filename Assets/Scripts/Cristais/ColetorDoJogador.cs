@@ -15,6 +15,12 @@ namespace ColetorDeCristais.Cristais
         public ContadorDeColeta Contador { get; } = new ContadorDeColeta();
 
         /// <summary>
+        /// Um item foi coletado, depois da contagem, da experiência e dos efeitos. Um erro em quem escuta vai para o
+        /// Console e não interrompe a coleta.
+        /// </summary>
+        public event Action<DefinicaoCristal> Coletado;
+
+        /// <summary>
         /// Registra a coleta de um cristal, dá a experiência dele (se o jogador tiver
         /// <see cref="ExperienciaDoJogador"/>) e aplica os efeitos. Chamado pelo <see cref="CristalColetavel"/>.
         /// </summary>
@@ -36,6 +42,14 @@ namespace ColetorDeCristais.Cristais
             }
 
             AplicarEfeitos(definicao.Efeitos);
+            try
+            {
+                Coletado?.Invoke(definicao);
+            }
+            catch (Exception excecao)
+            {
+                Debug.LogException(excecao, this);
+            }
         }
 
         /// <summary>

@@ -19,6 +19,7 @@ namespace ColetorDeCristais.Evolucao
     /// coletas do passo de física.</item>
     /// <item>A pausa (<see cref="PausaDoJogo"/>) não desliga os controles do jogador. O botão da investida fica
     /// bloqueado durante a escolha e só volta no quadro seguinte ao fechamento, para confirmar não disparar nada.</item>
+    /// <item>Com a pausa do jogador aberta (<see cref="PausaDaPartida"/>), nenhuma escolha abre.</item>
     /// <item>No quadro em que a pausa começa, ainda passa tempo. Por isso, a partida também confere
     /// <see cref="SegurandoAPartida"/>: uma escolha pendente vem antes do fim da onda. A derrota vem antes da
     /// escolha e fecha o painel.</item>
@@ -41,8 +42,14 @@ namespace ColetorDeCristais.Evolucao
         private ExperienciaDoJogador _experiencia;
         private ColetorDoJogador _coletor;
         private InvestidaDoJogador _investida;
+        private PausaDaPartida _pausaDoJogador;
         private PainelDeEscolha _painel;
         private int _quadroDoFechamento = -1;
+
+        /// <summary>
+        /// Uma oferta foi escolhida, depois dos efeitos. Um erro em quem escuta vai para o Console, e o jogo continua.
+        /// </summary>
+        public event Action<OpcaoDeEvolucao> OfertaAplicada;
 
         /// <summary>As opções na tela (vazia sem uma escolha aberta).</summary>
         public IReadOnlyList<OpcaoDeEvolucao> Opcoes => _opcoes;
@@ -56,6 +63,12 @@ namespace ColetorDeCristais.Evolucao
         /// <summary>Indica se há uma escolha pendente, que precisa vir antes do tempo e do fim da onda.</summary>
         public bool SegurandoAPartida => isActiveAndEnabled && _painel != null && Progresso.EscolhasPendentes > 0;
 
+        /// <summary>
+        /// Indica se há uma escolha na tela, pendente ou fechada neste quadro: nada mais pode pausar o jogo. Volta a ser
+        /// falso no quadro seguinte ao fechamento, junto com o botão do Bote.
+        /// </summary>
+        public bool Ocupada => Aberta || SegurandoAPartida || _quadroDoFechamento >= 0;
+
         private ProgressoDeExperiencia Progresso => _experiencia.Progresso;
 
         private bool EmOnda => _partida.Ciclo != null && _partida.Ciclo.EmOnda;
@@ -63,6 +76,7 @@ namespace ColetorDeCristais.Evolucao
         private void Awake()
         {
             _partida = GetComponent<ControladorDaPartida>();
+            _pausaDoJogador = GetComponent<PausaDaPartida>();
             var jogador = _partida.Jogador;
             if (jogador != null)
             {
@@ -119,7 +133,7 @@ namespace ColetorDeCristais.Evolucao
                 LiberarEntrada();
             }
 
-            if (EmOnda && SegurandoAPartida)
+            if (EmOnda && SegurandoAPartida && (_pausaDoJogador == null || !_pausaDoJogador.Aberta))
             {
                 AbrirProxima();
             }
@@ -152,6 +166,7 @@ namespace ColetorDeCristais.Evolucao
             {
                 Debug.Log($"Oferta escolhida: {escolhida.Nome}.", this);
                 _coletor.AplicarEfeitos(escolhida.Efeitos);
+                OfertaAplicada?.Invoke(escolhida);
             }
             catch (Exception excecao)
             {
@@ -240,7 +255,7 @@ namespace ColetorDeCristais.Evolucao
             _quadroDoFechamento = -1;
             if (_investida != null)
             {
-                _investida.EntradaBloqueada = true;
+                _investida.BloquearEntrada(this);
             }
         }
 
@@ -249,7 +264,7 @@ namespace ColetorDeCristais.Evolucao
             _quadroDoFechamento = -1;
             if (_investida != null)
             {
-                _investida.EntradaBloqueada = false;
+                _investida.LiberarEntrada(this);
             }
         }
     }

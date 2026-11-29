@@ -74,8 +74,24 @@ namespace ColetorDeCristais.Testes.Habilidades
         public void EntradaBloqueada_NaoCancelaAInvestida()
         {
             Assert.IsTrue(_investida.TentarIniciar());
-            _investida.EntradaBloqueada = true;
+            _investida.BloquearEntrada(this);
             Assert.IsTrue(_investida.EmInvestida);
+        }
+
+        [Test]
+        public void EntradaBloqueada_AteTodosQueBloquearamLiberarem()
+        {
+            var tela = new object();
+            var outra = new object();
+            _investida.BloquearEntrada(tela);
+            _investida.BloquearEntrada(tela);
+            _investida.BloquearEntrada(outra);
+            _investida.LiberarEntrada(tela);
+            Assert.IsTrue(_investida.EntradaBloqueada, "a outra tela ainda bloqueia");
+            _investida.LiberarEntrada(tela);
+            Assert.IsTrue(_investida.EntradaBloqueada, "liberar de novo não tira o bloqueio da outra");
+            _investida.LiberarEntrada(outra);
+            Assert.IsFalse(_investida.EntradaBloqueada);
         }
 
         [Test]

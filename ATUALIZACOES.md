@@ -543,7 +543,7 @@ O ritmo dos níveis com esses pontos e o teclado, o mouse e o controle de verdad
 - **Itens novos:** `DefinicaoNivel` tem *Area Dos Itens Novos* e *Folga Dos Itens Novos*. O quadrado usado na Arena, de -8 a 8 m, incluiria pontos atrás da parede do fundo do Mercadinho. Sem área própria no nível, o quadrado continua valendo, com o mesmo resultado para a mesma semente. As áreas onde a carne estragada pode cair não mudaram.
 - **Tentativas:** na área do nível, o sorteio tenta 1.000 posições por item, em vez de 100. Com 100, às vezes faltava lugar para um item da onda 3, mesmo com espaço livre.
 - **Fim da onda:** a nova `RegraDeQueda.SeguraOFimDaOnda` segura a onda durante um Bote ou com o Carniça sobre o vão, só em níveis com vão. A posição também conta porque, no último quadro do Bote, ele já terminou, mas a queda só é conferida depois. O `CicloDaPartida.Atualizar` ganhou o parâmetro opcional `segurarOFim`, e o fim antecipado segue a mesma regra.
-- O fim antecipado e o contador "Comida" continuam no código, desligados. Nenhuma cena usa o `PartidaTutorial`, só um teste.
+- O fim antecipado e o contador "Comida" continuam no código, desligados. Nenhuma cena usa o `PartidaTutorial`, só testes.
 
 **Validação:** 762 testes EditMode passando, 28 deles novos. Eles conferem a ordem e os GUIDs das cenas no build, o asset de nível igual à planta, as áreas e a folga dos itens novos e o espaço para os itens das ondas 2 e 3 sem coletar nada. Também conferem o fim da onda durante um Bote: a travessia, a queda na mesma onda, o fim antecipado, uma oferta aberta, a derrota durante a espera e a partida sem nível, como na Arena.
 
@@ -561,6 +561,82 @@ O fim da onda durante um Bote também foi testado em Play Mode, pela CLI, a 60 q
 - Nenhum erro ou aviso apareceu no Console.
 
 O teclado, o mouse e o controle de verdade, uma partida completa no tempo normal e o equilíbrio das 3 ondas ainda não foram conferidos.
+
+---
+
+## 23. Cartaz de item novo, pausa e cartazes nas paredes
+
+**Para quem joga:** no Mercadinho, o jogo agora explica **cada item novo**. Na primeira coleta de cada tipo na partida, o **cartaz dele aparece à direita**, sem parar o jogo, com uma dica do efeito. Ele fica 5 s, ou 2,5 s se houver outro esperando. **Esc** ou **Start** pausa a onda e mostra o **efeito completo** e **todos os itens obtidos**, do chão e das ofertas, com as quantidades. O mesmo botão volta ao jogo. Um Bote sobre o vão também para e depois continua. A lata, a garrafa, o biscoito, o tomate, o picolé, o cristal e a carne estragada ganharam cartazes, que servem só de aviso e nunca são oferecidos.
+
+As duas paredes do fundo ganharam **7 cartazes de oferta**, só com a faixa, a imagem e o preço. A Arena não muda.
+
+![O cartaz lateral da Coxa, com a dica, e os 7 cartazes nas paredes do Mercadinho](docs/atualizacoes/cartaz-de-item-novo.png)
+
+![A tela de pausa, com 8 itens e o cartaz completo da Coxa](docs/atualizacoes/pausa-com-itens.png)
+
+**Por dentro:**
+- **Cartazes:** a `DefinicaoCristal` ganhou `cartaz`, ligado nos 14 itens, e a `OpcaoDeEvolucao`, `dica`. Os 7 cartazes novos são `OpcaoDeEvolucao` sem efeitos e fora da lista de ofertas.
+- **Avisos:** `HistoricoDeItens` e `FilaDeAvisos` (C# puro) têm as regras, e o `AvisosDeItens` as liga ao jogo pelos novos eventos `ColetorDoJogador.Coletado` e `EscolhaDeEvolucao.OfertaAplicada`. Um erro em quem escuta vai para o Console e não interrompe a coleta nem a escolha.
+- **Pausa:** a `PausaDaPartida` usa a nova ação `Player/Pausar` e a mesma `PausaDoJogo` das ofertas, sem desligar os componentes do jogador. A pausa não abre com uma oferta aberta ou pendente, e nenhuma oferta abre durante a pausa. Ela segura o tempo e o fim da onda, e o botão usado para passar do chefe não pausa a onda seguinte.
+- **Bote:** o bloqueio do botão agora é separado por tela (`BloquearEntrada` e `LiberarEntrada`), e uma tela não libera o bloqueio da outra.
+- **Interface:** o `CartazDeOferta` tem três modos: oferta, detalhes e aviso. A criação do Canvas, do título e do `EventSystem` virou código comum às telas de ofertas e de pausa.
+- **Paredes:** o `CartazDeParede` usa um Canvas no mundo, sem colisão, e lê a imagem e o preço do asset da oferta. O desenho só aparece em Play Mode. As posições ficam na planta, e o montador cria os cartazes. Se faltar uma oferta, a fonte ou a ação de pausa, ele avisa e não muda a cena.
+- **Imagens:** são 7 novas, feitas com modelos e prefabs que já estavam no projeto. As 19 agora usam mipmaps.
+- **Testes:** o assembly de testes passou a referenciar `Unity.InputSystem`.
+
+**Validação:** 870 testes EditMode passando, 108 deles novos. Eles conferem o histórico, a fila, as medidas, a grade, os dados e os textos dos cartazes (inclusive os caracteres da fonte e se os textos cabem), os eventos, a pausa, a ligação na cena e a posição dos cartazes das paredes, sem colisão e sem sobrepor peças.
+
+Em Play Mode, pela CLI, com os carrinhos desligados e o Carniça posicionado por código. Os itens coletados eram os da cena, menos a carne estragada do teste da pausa, registrada por código. As ofertas foram escolhidas por código, e o Start e o direcional vieram de um controle virtual:
+- **Cartaz lateral:** com uma oferta aberta, ele sumiu, e o tempo dele e o da onda pararam. Depois, ele continuou de onde parou. Com outro esperando, ficou 2,5 s; o último ficou 5 s. Um peixe repetido só aumentou a quantidade.
+- **Pausa:** o Start abriu a tela no item do cartaz lateral, e o tempo da onda e o do cartaz pararam. O direcional trocou o item. O Start voltou ao jogo, o cartaz lido saiu e o próximo apareceu. O botão do Bote voltou um quadro depois.
+- **Bote sobre o vão:** a 60 quadros por segundo de jogo, a pausa segurou o Carniça sobre o vão por 2 s. Depois, o Bote terminou do outro lado, sem queda.
+- **Ondas:** com o tempo adiantado, o chefe escondeu o cartaz, e a pausa não abriu. O Start usado para passar do chefe não pausou a onda 2, e o cartaz continuou de onde parou. Uma derrota provocada por código durante a pausa fechou a tela e voltou à velocidade normal. Depois de recomeçar, o histórico só tinha a carne inicial.
+- **Arena:** sem cartaz e sem pausa. O Start não fez nada, e a coleta continuou funcionando. A cena não mudou.
+- **Tela:** em 1920×1080, dá para ler a faixa, as imagens e os preços das paredes na captura. Nas imagens geradas, o cartaz lateral não cobre o mapa em 16:9 e 16:10. Em 4:3, ele cobre até 54 px do piso (103 px contando a parede). A tela de pausa coube em 16:9 e 16:10, com 8 itens, e em 4:3, com os 19, parte deles adicionada por código.
+- Nenhum erro ou aviso apareceu no Console. As capturas acima são da câmera do jogo, em 1920×1080.
+
+Ainda não foram conferidos: o Esc e as outras teclas, o mouse e o controle de verdade, o analógico, o ritmo dos cartazes numa partida normal e uma partida completa no tempo normal.
+
+---
+
+## 24. Câmera que segue o Carniça no Mercadinho
+
+**Para quem joga:** no Mercadinho, a câmera agora fica mais perto e **segue o Carniça**. Ela para perto das paredes, **se afasta quando ele cresce** e, na vez do chefe, **vai até ele** e depois volta. O lado de fora virou um **fundo escuro liso**. Parte dos carrinhos, dos itens e do vão fica fora da tela. A cor do fundo é **provisória**. A Arena não muda.
+
+Os cartazes mantêm o tamanho. Com a câmera mais perto, os das paredes aparecem maiores, e o lateral cobre parte do mapa. Na captura com o Carniça no fundo do mercado, os da parede norte ficaram cortados no alto da tela, só com o preço à vista.
+
+![O começo da partida com a câmera mais perto: o Carniça entre os balcões de ofertas e o cartaz lateral da Carne crua por cima do mapa](docs/atualizacoes/camera-inicio.png)
+
+![O Carniça no tamanho 1, com a câmera mais longe, e o fundo escuro fora das paredes](docs/atualizacoes/camera-tamanho-1.png)
+
+![Na vez do chefe da onda 1, a câmera está nele, e o texto do meio da tela passa por cima dele](docs/atualizacoes/camera-no-chefe.png)
+
+**Por dentro:**
+- **Contas:** novo sistema `Enquadramento`, em C# puro, sem Cinemachine. `EnquadramentoDaCamera` calcula quanto do chão aparece em cada linha da tela. A ordem de prioridade é: manter o Carniça na área segura, mostrar o mínimo do lado de fora e deixar o Carniça no centro. `ZoomDaCamera` calcula a distância, e `SeguidorDaCamera`, o movimento.
+- **Cena:** `CameraDoJogador` fica na `Main Camera` do Mercadinho e roda no `LateUpdate`, com o tempo do jogo. Os valores ficam em `Assets/Dados/Camera/Mercadinho`.
+- **Limites:** a planta calcula os limites, com as paredes, e o montador os grava no novo campo `limitesDaCamera` do asset de nível. Sem o asset da câmera, o montador avisa e não muda nada. Com valores inválidos, ele para com um erro antes de mudar a cena. Na cena, só a `Main Camera` mudou.
+- **Chefe:** a `ApresentacaoDoChefe` agora dá acesso ao objeto do chefe, só para leitura.
+
+**Validação:** 965 testes EditMode passando, 95 deles novos. Eles conferem:
+- o chão visível, comparado com a projeção de uma `Camera` da Unity;
+- o Carniça na área segura numa grade de pontos por todo o piso, em 16:9, 16:10 e 4:3 e com seis distâncias, sem saltos da câmera;
+- os limites, o zoom, a suavidade em taxas de quadros diferentes e um ponto na velocidade de um Bote;
+- a ida até o chefe e a volta, a vitória, a derrota, a queda no vão e a pausa;
+- os valores inválidos, as peças que faltam e a ligação nas duas cenas.
+
+Em Play Mode, pela CLI, com os carrinhos desligados, um controle virtual e o Carniça posicionado por código em parte dos testes. O Bote, a pausa, as escolhas de ofertas, a passagem do chefe e a derrota foram iniciados por código, e o tempo da onda foi adiantado:
+- **Área segura:** em todos os quadros conferidos, o Carniça ficou na área segura: andando, em 6 pontos junto das bordas e num Bote sobre o vão. Na queda, a câmera não desceu.
+- **Zoom:** a câmera foi de 8,2 m (tamanho 0,5) para 9,7 m nos tamanhos 1 e 2 e voltou a 7,8 m nos tamanhos 1/3 e 0,1.
+- **Pausa e oferta:** a câmera parou durante 1,5 s reais e depois continuou.
+- **Chefe:** nas 3 ondas, a câmera foi até ele em 0,59 s, ficou lá e voltou em 0,58 a 0,59 s. Na vitória, voltou para o Carniça; na derrota, continuou nele. Depois de cada recomeço, o Carniça e a câmera estavam no começo da partida.
+- **Interface:** a posição do cronômetro na tela variou só cerca de 0,00001 da largura ou da altura. Nas capturas, a HUD e o cartaz lateral ficaram na frente dos cartazes das paredes. No nordeste, o cronômetro ficou por cima de um cartaz e difícil de ler.
+- **Lado de fora:** medido nas imagens em 16:9, sem a interface. Com a distância inicial, o fundo ocupou 1,7% da tela no ponto de partida, 1,9% no nordeste, 2,1% no fundo e 15,8% no pior ponto, na entrada chanfrada. No tamanho 1, no ponto de partida, ocupou 2,6%. Nos piores pontos dos outros formatos, foram 15,7% em 16:10 e 16,8% em 4:3. O pior ponto de cada formato veio de uma simulação só com o piso, sem as paredes, nos lugares onde o Carniça cabe.
+- **Arena:** o Carniça andou, e a câmera continuou parada, com a mesma posição, lente e céu. A cena não mudou.
+- Nenhum erro ou aviso apareceu no Console. As capturas acima são da câmera do jogo, em 1920×1080, com os carrinhos ligados e o tamanho do Carniça ajustado por código. Na primeira, ele está com 1/3, mas no jogo a carne do ponto de partida já o faz crescer para 0,5.
+
+Com a câmera mais perto, aparecem duas falhas que a cena já tinha: as bordas do vão têm riscos, e o piso junto das paredes chanfradas tem buracos e pontas para fora. Elas não foram corrigidas.
+
+Ainda não foram conferidos: o movimento da câmera com o teclado e o controle de verdade, o ritmo e a dificuldade com parte do mapa fora da tela e uma partida completa no tempo normal.
 
 ---
 

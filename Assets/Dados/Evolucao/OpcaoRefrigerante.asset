@@ -17,6 +17,7 @@ MonoBehaviour:
   unidade: LATA
   explicacao: Segure o Bote e solte para ir mais longe
   observacao: 'Carga cheia em 1 s: +50%. Com mais latas, +67%, +75%...'
+  dica: "Cheio de g\xE1s! Segure o Bote antes de soltar"
   imagem: {fileID: 21300000, guid: e5e7fe08191cc6647bb650e1a57f060b, type: 3}
   efeitos:
   - {fileID: 11400000, guid: 3fae2a8a86ea37e4fa0a907a86563565, type: 2}

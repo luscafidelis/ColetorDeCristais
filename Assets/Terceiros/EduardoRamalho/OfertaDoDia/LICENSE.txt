@@ -17,4 +17,4 @@ Pendência antes de publicar o jogo ou abrir o repositório:
 Uso neste projeto:
 - Arquivo original, sem modificação, conversão nem redução. Importado na Unity como fonte dinâmica.
 - Estilo normal, sem negrito artificial. As sombras dos textos são efeitos da interface e não mudam a fonte.
-- Usada só na tela de ofertas.
+- Usada na tela de ofertas, no cartaz lateral, na tela de pausa e nos cartazes das paredes.

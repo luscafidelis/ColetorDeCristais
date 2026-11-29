@@ -25,7 +25,8 @@ namespace ColetorDeCristais.Partida
     /// <item>Com <see cref="DefinicaoPartida.EncerrarAoColetarTudo"/>, a onda acaba mais cedo quando não
     /// falta nenhum item que conta (<see cref="RegraDoFimAntecipado"/>; as áreas fora da contagem vêm do <i>Nivel</i>).</item>
     /// <item>Com uma escolha de evolução pendente (<see cref="EscolhaDeEvolucao"/>, opcional, no mesmo objeto), o tempo
-    /// não passa e a onda não acaba. A derrota não espera a escolha.</item>
+    /// não passa e a onda não acaba. A derrota não espera a escolha. O mesmo vale para a pausa do jogador
+    /// (<see cref="PausaDaPartida"/>, opcional, no mesmo objeto).</item>
     /// <item>Num <i>Nivel</i> com vão, a onda não acaba no meio de um Bote nem com o jogador sobre o vão, tanto pelo tempo
     /// quanto pelo fim antecipado (<see cref="RegraDeQueda.SeguraOFimDaOnda"/>). Se o tempo acabar, ele fica em zero, e o
     /// jogo continua até o Bote terminar. Parar o jogador no meio do salto o deixaria sobre o vão, e ele cairia no começo
@@ -55,6 +56,7 @@ namespace ColetorDeCristais.Partida
         private Behaviour[] _controlesDoJogador = Array.Empty<Behaviour>();
         private InvestidaDoJogador _investida;
         private EscolhaDeEvolucao _escolha;
+        private PausaDaPartida _pausa;
         private IDisposable _escutaDeTecla;
         private float _esperaRestante;
         private readonly List<Vector2> _itensQueFaltam = new List<Vector2>();
@@ -108,6 +110,7 @@ namespace ColetorDeCristais.Partida
                 jogador.GetComponent<BarreiraDoJogador>(),
             };
             _escolha = GetComponent<EscolhaDeEvolucao>();
+            _pausa = GetComponent<PausaDaPartida>();
         }
 
         private void OnDisable() => PararDeEscutar();
@@ -116,9 +119,9 @@ namespace ColetorDeCristais.Partida
         {
             if (Ciclo.EmOnda)
             {
-                // No quadro em que a pausa da escolha começa, ainda passa tempo: a escolha vem antes do fim da onda.
+                // No quadro em que a escolha ou a pausa abre, ainda passa tempo: as duas vêm antes do fim da onda.
                 // A contagem continua, para a HUD não mostrar um item que acabou de ser coletado.
-                if (_escolha != null && _escolha.SegurandoAPartida)
+                if ((_escolha != null && _escolha.SegurandoAPartida) || (_pausa != null && _pausa.Aberta))
                 {
                     if (definicao.EncerrarAoColetarTudo)
                     {

@@ -53,6 +53,7 @@ namespace ColetorDeCristais.Habilidades
         private Vector3 _normalDaBatida;
         private Collider _colisorDaBatida;
         private readonly HashSet<Collider> _ondeRicocheteou = new HashSet<Collider>();
+        private readonly HashSet<object> _bloqueios = new HashSet<object>();
 
         /// <summary>Estado da habilidade (liberada, em andamento, recarga).</summary>
         public Investida Investida { get; } = new Investida();
@@ -72,8 +73,19 @@ namespace ColetorDeCristais.Habilidades
         /// <summary>Quantos itens de carga o personagem tem (base 0). Com 1 ou mais, o botão carrega a investida.</summary>
         public Atributo ItensDeCarga { get; } = new Atributo(0f, valorMinimo: 0f);
 
-        /// <summary>Ignora o botão, sem cancelar a investida em andamento nem a carga (ex.: jogo pausado).</summary>
-        public bool EntradaBloqueada { get; set; }
+        /// <summary>
+        /// Indica se o botão é ignorado, sem cancelar a investida em andamento nem a carga (ex.: jogo pausado). Vale
+        /// enquanto alguém que chamou <see cref="BloquearEntrada"/> ainda não tiver liberado.
+        /// </summary>
+        public bool EntradaBloqueada => _bloqueios.Count > 0;
+
+        /// <summary>Passa a ignorar o botão. Cada tela tem o próprio bloqueio: uma não libera o da outra.</summary>
+        /// <param name="origem">Quem bloqueia (o mesmo objeto precisa liberar). Bloquear de novo não muda nada.</param>
+        public void BloquearEntrada(object origem) => _bloqueios.Add(origem);
+
+        /// <summary>Tira o bloqueio de quem chamou <see cref="BloquearEntrada"/>. Sem bloqueio, não muda nada.</summary>
+        /// <param name="origem">Quem bloqueou.</param>
+        public void LiberarEntrada(object origem) => _bloqueios.Remove(origem);
 
         /// <summary>Indica se o personagem está no meio de uma investida.</summary>
         public bool EmInvestida => Investida.EmAndamento;

@@ -17,6 +17,7 @@ MonoBehaviour:
   unidade: KG
   explicacao: Velocidade +0,2 m/s e recarga do Bote -0,25 s
   observacao: "Permanente, at\xE9 0,5 s. Recarga vale tamb\xE9m para a barreira"
+  dica: "Fresquinho! Pernas mais r\xE1pidas e Bote pronto mais cedo"
   imagem: {fileID: 21300000, guid: c0e4236cff744de4db8fae5180da78a0, type: 3}
   efeitos:
   - {fileID: 11400000, guid: 21a15ecb7b8e8c04b8c5337c69ddc1de, type: 2}

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using ColetorDeCristais.Interface;
 using ColetorDeCristais.Nivel;
 using UnityEngine;
 
@@ -54,6 +55,9 @@ namespace ColetorDeCristais.Ferramentas
 
         /// <summary>Metade da largura da entrada.</summary>
         public const float MetadeDaEntrada = 3.5f;
+
+        /// <summary>Espessura das paredes de fora, para o lado de fora do mercado.</summary>
+        public const float EspessuraDaParede = 0.6f;
 
         /// <summary>Onde o vão começa, a oeste; entre a parede oeste e aqui, uma parede com a porta fechada.</summary>
         public const float XDoInicioDoVao = -8f;
@@ -117,6 +121,13 @@ namespace ColetorDeCristais.Ferramentas
         private const float XDoMeioDosPaes = -5.3f;
         private const float ZDoTopoDasGondolasDaDireita = -0.5f;
         private const float FolgaDoCarrinho = 0.3f;
+
+        // Trechos de parede com cartazes, em x. O da parede nordeste vai de perto do fundo até perto da parede leste. O da
+        // parede norte fica à esquerda das geladeiras, com uma folga.
+        private const float XDoInicioDosCartazesDoNordeste = 4.5f;
+        private const float XDoFimDosCartazesDoNordeste = 10.5f;
+        private const float XDoInicioDosCartazesDoNorte = -10.5f;
+        private const float XDoFimDosCartazesDoNorte = -5.3f;
 
         private readonly List<Retangulo> _gondolasDaEsquerda = new List<Retangulo>();
         private readonly List<Retangulo> _gondolasDaDireita = new List<Retangulo>();
@@ -331,7 +342,15 @@ namespace ColetorDeCristais.Ferramentas
                 new Vector2(-MetadeDaEntrada, ZDaEntrada),
                 new Vector2(-MetadeDaLargura, ZDaFrenteNasLaterais),
             };
+
+            CartazesDaParedeNordeste = Cartazes(XDoInicioDosCartazesDoNordeste, XDoFimDosCartazesDoNordeste, 4, ZDoFimDoVao);
+            CartazesDaParedeNorte = Cartazes(XDoInicioDosCartazesDoNorte, XDoFimDosCartazesDoNorte, 3, ZDaParedeNorte);
         }
+
+        // O meio da base de cada cartaz, à frente de uma parede voltada para o sul.
+        private static Vector2[] Cartazes(float inicio, float fim, int quantidade, float zDaParede) =>
+            MedidasDoCartazDeParede.Espalhar(inicio, fim, quantidade)
+                .Select(x => new Vector2(x, zDaParede - MedidasDoCartazDeParede.Avanco)).ToArray();
 
         /// <summary>
         /// Largura dos corredores entre as peças. O central (<see cref="LarguraDoCorredorCentral"/>) e o do hortifrúti
@@ -344,6 +363,11 @@ namespace ColetorDeCristais.Ferramentas
 
         /// <summary>Contorno das paredes externas, no sentido horário a partir do canto noroeste.</summary>
         public IReadOnlyList<Vector2> Contorno { get; }
+
+        /// <summary>Limites da câmera: o retângulo que contém o mercado, com a espessura das paredes.</summary>
+        public Retangulo LimitesDaCamera => Retangulo.PelosCantos(
+            new Vector2(Contorno.Min(p => p.x) - EspessuraDaParede, Contorno.Min(p => p.y) - EspessuraDaParede),
+            new Vector2(Contorno.Max(p => p.x) + EspessuraDaParede, Contorno.Max(p => p.y) + EspessuraDaParede));
 
         /// <summary>
         /// Hortifrúti: uma fileira de bancadas de verduras na parede oeste, das geladeiras até a parede diagonal da
@@ -392,6 +416,15 @@ namespace ColetorDeCristais.Ferramentas
 
         /// <summary>A prateleira de bebidas na parede leste, ao lado das gôndolas da direita.</summary>
         public Retangulo PrateleiraDaParede { get; }
+
+        /// <summary>
+        /// Os cartazes da parede nordeste, na borda norte do vão, de oeste para leste: o meio da base de cada um. As
+        /// medidas e a inclinação ficam em <see cref="MedidasDoCartazDeParede"/>.
+        /// </summary>
+        public IReadOnlyList<Vector2> CartazesDaParedeNordeste { get; }
+
+        /// <summary>Os cartazes da parede norte do fundo, à esquerda das geladeiras, como os da parede nordeste.</summary>
+        public IReadOnlyList<Vector2> CartazesDaParedeNorte { get; }
 
         /// <summary>O vão, da parede da porta fechada até a parede leste.</summary>
         public Retangulo Vao { get; }

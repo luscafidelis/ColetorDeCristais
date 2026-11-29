@@ -18,3 +18,4 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 5f84fce4845734d46af48f629163e344, type: 2}
   atracaoDoIma: 1
   experiencia: 2
+  cartaz: {fileID: 11400000, guid: ec5b98f6db9ab9540958d9548c9533ee, type: 2}

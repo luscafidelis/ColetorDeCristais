@@ -1,11 +1,8 @@
 using System;
 using System.Collections.Generic;
 using ColetorDeCristais.Evolucao;
-using ColetorDeCristais.Tema;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
-using UnityEngine.InputSystem.UI;
 
 namespace ColetorDeCristais.Interface
 {
@@ -17,7 +14,7 @@ namespace ColetorDeCristais.Interface
     /// <list type="bullet">
     /// <item>Canvas de uGUI em <c>Screen Space - Camera</c>, acima da HUD, então aparece nas capturas da câmera.</item>
     /// <item>O mouse, as setas, o WASD, o Enter e o controle passam pelo <c>EventSystem</c>, com as ações do mapa
-    /// <c>UI</c> do projeto. Se a cena não tiver um <c>EventSystem</c>, o painel cria. As teclas 1, 2, 3... são lidas
+    /// <c>UI</c> do projeto (<see cref="SistemaDeEventos"/>). As teclas 1, 2, 3... são lidas
     /// à parte.</item>
     /// <item>Nos primeiros instantes (<see cref="MedidasDosCartazes.EsperaDeEntrada"/>, em tempo real, porque o jogo
     /// está pausado), nenhum comando vale, para não escolher sem querer.</item>
@@ -75,27 +72,13 @@ namespace ColetorDeCristais.Interface
 
         private void Montar(Font fonte)
         {
-            _fonte = fonte != null ? fonte : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-
-            var canvas = gameObject.AddComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceCamera;
-            canvas.worldCamera = Camera.main;
-            canvas.planeDistance = 1f;
-            canvas.sortingOrder = OrdemNaFrenteDaHud;
-            var escalador = gameObject.AddComponent<UnityEngine.UI.CanvasScaler>();
-            escalador.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            escalador.referenceResolution = new Vector2(1920f, 1080f);
-            escalador.matchWidthOrHeight = 1f;
+            _fonte = ElementosDeInterface.FonteOuPadrao(fonte);
+            ElementosDeInterface.ConfigurarCanvas(gameObject, OrdemNaFrenteDaHud);
             gameObject.AddComponent<UnityEngine.UI.GraphicRaycaster>();
             _grupo = gameObject.AddComponent<CanvasGroup>();
             _tela = (RectTransform)transform;
 
-            ElementosDeInterface.CriarImagem(_tela, "Veu", CoresDoCartaz.VeuDoJogo, -10f);
-            // Cobre o contador e o cronômetro da HUD, que ficariam misturados com o título.
-            ElementosDeInterface.Area(_tela, "FundoDoTitulo", -10f, MedidasDosCartazes.AlturaDoTitulo + 10f, -10f)
-                .gameObject.AddComponent<UnityEngine.UI.Image>().color = CoresDoCartaz.Preto;
-            var areaDoTitulo = ElementosDeInterface.Area(_tela, "Titulo", 30f, 110f, 40f);
-            _titulo = ElementosDeInterface.ConfigurarTexto(areaDoTitulo.gameObject, _fonte, 88, 48, CoresDoCartaz.Fundo, 5f);
+            _titulo = ElementosDeInterface.CriarFundoETitulo(_tela, _fonte);
             _fileira = ElementosDeInterface.CriarRetangulo(_tela, "Cartazes");
             _fileira.anchoredPosition = new Vector2(0f, MedidasDosCartazes.PosicaoY);
             _fileira.sizeDelta = Vector2.zero;
@@ -137,7 +120,7 @@ namespace ColetorDeCristais.Interface
             _grupo.interactable = false;
             _grupo.blocksRaycasts = false;
             gameObject.SetActive(true);
-            GarantirEventSystem();
+            SistemaDeEventos.Garantir(transform.parent);
             Destacar(0);
         }
 
@@ -149,13 +132,7 @@ namespace ColetorDeCristais.Interface
                 return;
             }
 
-            var sistema = EventSystem.current;
-            if (sistema != null && sistema.currentSelectedGameObject != null
-                && sistema.currentSelectedGameObject.transform.IsChildOf(transform))
-            {
-                sistema.SetSelectedGameObject(null);
-            }
-
+            SistemaDeEventos.Soltar(transform);
             gameObject.SetActive(false);
         }
 
@@ -198,12 +175,7 @@ namespace ColetorDeCristais.Interface
             }
 
             // Mantém o EventSystem no cartaz destacado, mesmo depois de um clique fora dos cartazes.
-            var sistema = EventSystem.current;
-            var destacado = _cartazes[Selecionado].gameObject;
-            if (sistema != null && sistema.currentSelectedGameObject != destacado && !sistema.alreadySelecting)
-            {
-                sistema.SetSelectedGameObject(destacado);
-            }
+            SistemaDeEventos.Selecionar(_cartazes[Selecionado].gameObject);
 
             var teclado = Keyboard.current;
             for (var i = 0; teclado != null && i < _quantidade && i < _teclas.Length; i++)
@@ -258,24 +230,5 @@ namespace ColetorDeCristais.Interface
             }
         }
 
-        private void GarantirEventSystem()
-        {
-            // Fora do Play Mode (testes), nenhum comando chega e o EventSystem não é necessário.
-            if (!Application.isPlaying || FindAnyObjectByType<EventSystem>() != null)
-            {
-                return;
-            }
-
-            var objeto = new GameObject("EventSystem");
-            objeto.transform.SetParent(transform.parent, false);
-            objeto.AddComponent<EventSystem>();
-            var modulo = objeto.AddComponent<InputSystemUIInputModule>();
-            modulo.deselectOnBackgroundClick = false;
-            // O módulo começa com as ações padrão do pacote; trocar o asset aponta para as de mesmo nome do projeto.
-            if (InputSystem.actions != null)
-            {
-                modulo.actionsAsset = InputSystem.actions;
-            }
-        }
     }
 }

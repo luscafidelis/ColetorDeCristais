@@ -28,6 +28,12 @@ namespace ColetorDeCristais.Interface
         /// <summary>Altura de um cartaz.</summary>
         public const float Altura = 760f;
 
+        /// <summary>Altura do cartaz da tela de pausa: o mesmo cartaz, sem a tecla.</summary>
+        public const float AlturaDosDetalhes = 724f;
+
+        /// <summary>Altura do cartaz lateral de item novo.</summary>
+        public const float AlturaDoAviso = 704f;
+
         /// <summary>Espaço entre os cartazes.</summary>
         public const float Espaco = 45f;
 

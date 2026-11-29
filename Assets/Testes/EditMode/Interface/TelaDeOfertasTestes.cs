@@ -225,7 +225,7 @@ namespace ColetorDeCristais.Testes.Interface
                 painel.Mostrar(99, new[] { opcao });
                 foreach (var texto in painel.GetComponentInChildren<CartazDeOferta>().GetComponentsInChildren<UnityEngine.UI.Text>())
                 {
-                    if (!Cabe(texto))
+                    if (!AjusteDoTexto.Cabe(texto))
                     {
                         naoCabem.Add($"{opcao.Nome}/{texto.name}: \"{texto.text}\"");
                     }
@@ -274,22 +274,6 @@ namespace ColetorDeCristais.Testes.Interface
                 Assert.LessOrEqual(largura + moeda.rectTransform.offsetMax.x, preco.rectTransform.offsetMin.x, "moeda e preço");
                 Assert.LessOrEqual(largura + preco.rectTransform.offsetMax.x, unidade.offsetMin.x, "preço e unidade");
             }
-        }
-
-        // Cabe se, no menor tamanho permitido, a altura com as quebras de linha e a palavra mais larga couberem na área.
-        private static bool Cabe(UnityEngine.UI.Text texto)
-        {
-            var area = ((RectTransform)texto.transform).rect.size;
-            var ajuste = texto.GetGenerationSettings(area);
-            ajuste.scaleFactor = 1f;
-            ajuste.resizeTextForBestFit = false;
-            ajuste.fontSize = texto.resizeTextMinSize;
-            ajuste.verticalOverflow = VerticalWrapMode.Overflow;
-            var gerador = new TextGenerator();
-            var altura = gerador.GetPreferredHeight(texto.text, ajuste);
-            ajuste.horizontalOverflow = HorizontalWrapMode.Overflow;
-            var palavra = texto.text.Split(' ', '\n').Max(parte => gerador.GetPreferredWidth(parte, ajuste));
-            return altura <= area.y && palavra <= area.x;
         }
 
         [Test]

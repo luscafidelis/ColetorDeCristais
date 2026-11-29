@@ -23,6 +23,9 @@ namespace ColetorDeCristais.Partida
 
         private ControladorDaPartida _controlador;
 
+        /// <summary>O objeto do chefe na cena (nulo se faltar). Fica desligado fora da vez dele.</summary>
+        public GameObject Chefe => chefe;
+
         /// <summary>Indica se o chefe aparece: só na vez de um chefe (da onda ou da arena).</summary>
         /// <param name="ciclo">Estado da partida (nulo: a partida não funciona, e o chefe não aparece).</param>
         public static bool DeveAparecer(CicloDaPartida ciclo) => ciclo != null && ciclo.EmChefe;
