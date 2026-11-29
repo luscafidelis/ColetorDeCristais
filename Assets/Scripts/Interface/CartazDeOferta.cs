@@ -7,7 +7,7 @@ using UnityEngine.EventSystems;
 namespace ColetorDeCristais.Interface
 {
     /// <summary>
-    /// Um cartaz da tela de ofertas: faixa, nome, imagem, preço, efeito, observação e tecla. Criado em código por
+    /// Um cartaz da tela de ofertas: faixa, nome, imagem, preço em reais, efeito, observação e tecla. Criado em código por
     /// <see cref="Criar"/> e reaproveitado a cada escolha.
     /// </summary>
     /// <remarks>
@@ -49,6 +49,9 @@ namespace ColetorDeCristais.Interface
         /// <summary>Texto fixo da faixa.</summary>
         public const string TextoDaFaixa = "OFERTA";
 
+        /// <summary>Símbolo da moeda, ao lado do preço (fixo: o preço do asset só tem o número).</summary>
+        public const string TextoDaMoeda = "R$";
+
         /// <summary>Cria um cartaz vazio.</summary>
         /// <param name="pai">Onde ele fica.</param>
         /// <param name="fonte">Fonte dos textos.</param>
@@ -83,8 +86,14 @@ namespace ColetorDeCristais.Interface
             _imagem.preserveAspect = true;
             _imagem.raycastTarget = false;
 
-            // O preço ocupa a esquerda, e a unidade, o canto de baixo à direita dele.
+            // O preço fica no meio, com a moeda no alto, à esquerda, e a unidade embaixo, à direita.
+            var moeda = Texto(raiz, "Moeda", fonte, 408f, 54f, 44, CoresDoCartaz.Vermelho, 0f);
+            moeda.rectTransform.offsetMin = new Vector2(20f, moeda.rectTransform.offsetMin.y);
+            moeda.rectTransform.offsetMax = new Vector2(68f - MedidasDosCartazes.Largura, moeda.rectTransform.offsetMax.y);
+            moeda.alignment = TextAnchor.UpperLeft;
+            moeda.text = TextoDaMoeda;
             _preco = Texto(raiz, "Preco", fonte, 400f, 130f, 140, CoresDoCartaz.Vermelho, 5f);
+            _preco.rectTransform.offsetMin = new Vector2(68f, _preco.rectTransform.offsetMin.y);
             _preco.rectTransform.offsetMax = new Vector2(-110f, _preco.rectTransform.offsetMax.y);
             _preco.alignment = TextAnchor.MiddleRight;
             _preco.resizeTextMinSize = 100;

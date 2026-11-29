@@ -16,3 +16,4 @@ MonoBehaviour:
   nomeExibicao: "Cristal de Experi\xEAncia"
   efeitos: []
   atracaoDoIma: 0
+  experiencia: 1

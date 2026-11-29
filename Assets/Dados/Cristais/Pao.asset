@@ -17,4 +17,4 @@ MonoBehaviour:
   efeitos:
   - {fileID: 11400000, guid: 5f84fce4845734d46af48f629163e344, type: 2}
   atracaoDoIma: 1
-  experiencia: 1
+  experiencia: 2

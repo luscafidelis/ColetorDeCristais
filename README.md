@@ -21,7 +21,7 @@ Arena 3D com câmera fixa elevada. O Carniça anda pela arena e come os itens de
 
 A partida é em ondas: o objetivo é sobreviver até o tempo da onda acabar; aí vem o chefe da onda, que precisa ser derrotado para passar para a próxima. Cada partida tem 3 ondas, e a última termina no chefe. O Carniça perde tamanho nas batidas e perde a partida se ficar pequeno demais.
 
-O jogo começa no **Mercadinho** (arena 0), que serve de tutorial: corredores entre prateleiras, carrinhos de compras que empurram o personagem e um vão que só se atravessa com o Bote. Cair no vão é fim de jogo. Os itens derrubados com o Bote dão **experiência**: a cada nível, o jogo para e o jogador escolhe 1 de 3 **ofertas de mercado** (ver "Experiência e evolução").
+O jogo começa no **Mercadinho** (arena 0), que serve de tutorial: corredores entre prateleiras, carrinhos de compras que empurram o personagem e um vão que só se atravessa com o Bote. Cair no vão é fim de jogo. Os itens coletados, menos a carne estragada, dão **experiência**: a cada nível, o jogo para e o jogador escolhe 1 de 3 **ofertas de mercado** (ver "Experiência e evolução").
 
 Plataforma: Windows. Sem monetização.
 
@@ -36,8 +36,8 @@ Plataforma: Windows. Sem monetização.
   - O café libera o Bote (a investida), um avanço rápido com recarga de 5 s (4,375 m na velocidade base), durante o qual o Carniça estica para a frente. O primeiro café já dá 1 ricochete, e cada café a mais dobra: 1, 2, 4, 8...
   - O refrigerante permite segurar o botão para carregar o Bote: com a carga cheia (1 s), ele vai 50% mais longe, e mais com outros refrigerantes.
   - A rosquinha libera o Faro (o ímã), que puxa os itens próximos até o Carniça (os cristais de experiência, pequenos losangos ciano, de mais longe e mais rápido).
-  - Os cristais de experiência só contam: apesar do nome, não dão experiência.
-- **Experiência e ofertas (Mercadinho e mapa de teste):** cada produto derrubado que é coletado dá 1 ponto. Aos 3, 9, 27, 81... pontos, o Carniça sobe de nível, o jogo para e o jogador escolhe 1 de 3 ofertas, entre 12 itens. O progresso vale por uma partida. A Arena não tem experiência nem ofertas.
+  - Os cristais de experiência não têm outro efeito: só dão 1 ponto, nos mapas com experiência.
+- **Experiência e ofertas (Mercadinho e mapa de teste):** cada cristal coletado dá 1 ponto, e cada comida, café, rosquinha ou produto derrubado, 2. A carne estragada não dá pontos. Aos 3, 9, 27, 81... pontos, o Carniça sobe de nível, o jogo para e o jogador escolhe 1 de 3 ofertas, entre 12 itens. O progresso vale por uma partida. A Arena não tem experiência nem ofertas.
 - **Barreira de gelo:** o sorvete, que só existe nas ofertas, bloqueia batidas e deixa lentos os carrinhos próximos.
 - **Partida:** 3 ondas de 120 s, com cronômetro regressivo no topo da tela; a cada nova onda entram itens novos em posições sorteadas. Os chefes e os inimigos ainda não existem: na vez de um chefe, qualquer tecla conta como vitória sobre ele.
 - **Tamanho como vida:** só se perde caindo no vão do Mercadinho ou ficando pequeno demais. A batida de um carrinho joga o Carniça para trás e o encolhe 1/6, e abaixo de 1/16 é derrota. Cada batida que não derrota tem 33% de chance de derrubar uma carne estragada, que cai em arco no chão (nunca num vão) e devolve +1/12 de tamanho.
@@ -279,7 +279,7 @@ Os valores concretos de cada atributo e item (base, bônus, limites, durações 
 | Cor do cartaz | Valor | Uso |
 |---|---|---|
 | Fundo | #FFD21F | Fundo do cartaz e título |
-| Vermelho | #D81E1E | Moldura, faixa e preço |
+| Vermelho | #D81E1E | Moldura, faixa, "R$", preço e unidade |
 | Creme | #FFF3D6 | Fundo da observação |
 | Preto | #1A120E | Nome, efeito, sombras e faixa atrás do título |
 | Branco | #FFFFFF | Texto da faixa e borda do cartaz selecionado |
@@ -355,17 +355,17 @@ As posições do café, da rosquinha e dos cristais de experiência são provis�
 
 | Item | Definição | Efeito | Ímã | Exp. |
 |---|---|---|---|---|
-| Coxa | `Coxa` (`coxa`) | **Velocidade:** +30% por 5 s; quando esse efeito acaba, +0,3 m/s permanente. Pegar outra coxa durante o efeito soma mais 30% e reinicia os 5 s, e os +0,3 m/s de cada coxa entram juntos no fim. Na velocidade base (3,5 m/s): 4,55 m/s por 5 s e depois 3,8 m/s; duas coxas seguidas: 5,6 m/s e depois 4,1 m/s. | Reduzida | 0 |
-| Café | `Cafe` (`cafe`) | **Libera a investida** até o fim da partida e dá **1 ricochete**. Cada café a mais dobra os ricochetes: 2, 4, 8... (ver "Investida"). | Nenhuma | 0 |
-| Rosquinha | `Rosquinha` (`rosquinha`) | **Libera o ímã** até o fim da partida (ver "Ímã"). Pegar outra rosquinha não muda nada. | Nenhuma | 0 |
-| Carne crua | `Carne` (`carne`) | **Tamanho:** +1/6 permanente, sem limite (ver "Corpo e tamanho"). No tamanho inicial (1/3), uma carne leva a 1/2 e duas, a 2/3. | Reduzida | 0 |
+| Coxa | `Coxa` (`coxa`) | **Velocidade:** +30% por 5 s; quando esse efeito acaba, +0,3 m/s permanente. Pegar outra coxa durante o efeito soma mais 30% e reinicia os 5 s, e os +0,3 m/s de cada coxa entram juntos no fim. Na velocidade base (3,5 m/s): 4,55 m/s por 5 s e depois 3,8 m/s; duas coxas seguidas: 5,6 m/s e depois 4,1 m/s. | Reduzida | 2 |
+| Café | `Cafe` (`cafe`) | **Libera a investida** até o fim da partida e dá **1 ricochete**. Cada café a mais dobra os ricochetes: 2, 4, 8... (ver "Investida"). | Nenhuma | 2 |
+| Rosquinha | `Rosquinha` (`rosquinha`) | **Libera o ímã** até o fim da partida (ver "Ímã"). Pegar outra rosquinha não muda nada. | Nenhuma | 2 |
+| Carne crua | `Carne` (`carne`) | **Tamanho:** +1/6 permanente, sem limite (ver "Corpo e tamanho"). No tamanho inicial (1/3), uma carne leva a 1/2 e duas, a 2/3. | Reduzida | 2 |
 | Carne estragada | `CarneEstragada` (`carne-estragada`) | **Tamanho:** +1/12 permanente, metade da carne crua. Não fica no mapa: pode cair do Carniça quando ele leva dano (ver "Corpo e tamanho"). Verde-acinzentada. | Reduzida | 0 |
-| Peixe | `Peixe` (`peixe`) | **Velocidade** +0,2 m/s e **recarga da investida** -0,25 s, permanentes. A recarga da barreira de gelo também diminui 0,25 s. | Reduzida | 0 |
-| Refrigerante | `Refrigerante` (`refrigerante`) | Permite **carregar a investida** (ver "Investida"). Não fica no mapa: cai das peças do Mercadinho e do mapa de teste. | Reduzida | 1 |
-| Pão | `Pao` (`pao`) | **Tamanho:** +1/8 permanente. Cai das bancadas de pães do mapa de teste. | Reduzida | 1 |
-| Lata, garrafa, biscoito | `Lata`, `Garrafa`, `Biscoito` | Sem efeito próprio; dão experiência. Não ficam no mapa: caem das peças do Mercadinho e do mapa de teste (ver "Mercadinho (arena 0)" e "Mercadinho de teste"). | Reduzida | 1 |
-| Tomate, picolé | `Tomate` (`tomate`), `Picole` (`picole`) | Sem efeito próprio; dão experiência. Caem das verduras e dos freezers do mapa de teste (ver "Mercadinho de teste"). | Reduzida | 1 |
-| Cristal de experiência | `Experiencia` (`experiencia`) | Nenhum (só conta). Apesar do nome, não dá experiência. | Completa | 0 |
+| Peixe | `Peixe` (`peixe`) | **Velocidade** +0,2 m/s e **recarga da investida** -0,25 s, permanentes. A recarga da barreira de gelo também diminui 0,25 s. | Reduzida | 2 |
+| Refrigerante | `Refrigerante` (`refrigerante`) | Permite **carregar a investida** (ver "Investida"). Não fica no mapa: cai das peças do Mercadinho e do mapa de teste. | Reduzida | 2 |
+| Pão | `Pao` (`pao`) | **Tamanho:** +1/8 permanente. Cai das bancadas de pães do mapa de teste. | Reduzida | 2 |
+| Lata, garrafa, biscoito | `Lata`, `Garrafa`, `Biscoito` | Sem efeito próprio; dão experiência. Não ficam no mapa: caem das peças do Mercadinho e do mapa de teste (ver "Mercadinho (arena 0)" e "Mercadinho de teste"). | Reduzida | 2 |
+| Tomate, picolé | `Tomate` (`tomate`), `Picole` (`picole`) | Sem efeito próprio; dão experiência. Caem das verduras e dos freezers do mapa de teste (ver "Mercadinho de teste"). | Reduzida | 2 |
+| Cristal de experiência | `Experiencia` (`experiencia`) | Sem efeito próprio; dá experiência. | Completa | 1 |
 
 Os valores da coxa ficam no asset `Assets/Dados/Cristais/Efeitos/VelocidadeCoxa` e podem ser ajustados no Inspector.
 
@@ -428,7 +428,7 @@ Ao apertar Play, o item do centro é coletado logo de cara e o Console mostra "C
 10. **Níveis de atração:** em `CristalBase`, `Peixe` e `Coxa`, *Atracao Do Ima* `Reduzida`; em `Cafe`, `Nenhuma`.
 11. **Pão, tomate e picolé:** as definições `Pao`, `Tomate` e `Picole` (identificadores `pao`, `tomate` e `picole`, *Atracao Do Ima* `Reduzida`) e as variantes `Produto_Pao`, `Produto_Tomate` e `Produto_Picole`, como os outros produtos, com os modelos `loaf` (×1,38), `tomato` (×4,71) e `popsicle` (×1,63) do Food Kit.
 12. **Peixe:** a definição `Peixe` (*Identificador* `peixe`, *Nome Exibicao* `Peixe`, *Atracao Do Ima* `Reduzida`), com os efeitos `VelocidadePeixe` e `RecargaPeixe`; `Comida_Peixe` aponta para ela.
-13. **Efeitos e experiência dos outros itens:** `RicocheteCafe` no `Cafe`, depois do `LiberarInvestida`; `CargaRefrigerante` no `Refrigerante`; `EfeitoTamanhoPao` (+1/8) no `Pao`. *Experiencia* 1 em `Lata`, `Refrigerante`, `Garrafa`, `Biscoito`, `Pao`, `Tomate` e `Picole`.
+13. **Efeitos e experiência dos outros itens:** `RicocheteCafe` no `Cafe`, depois do `LiberarInvestida`; `CargaRefrigerante` no `Refrigerante`; `EfeitoTamanhoPao` (+1/8) no `Pao`. *Experiencia* 1 em `Experiencia`, 0 em `CarneEstragada` e `CristalBase` e 2 em todas as outras definições.
 
 ## Corpo e tamanho
 **Como funciona no jogo:** o Carniça tem um **tamanho**, que multiplica a escala do modelo (1 = o modelo original, cerca de 2 m de largura). Ele começa a partida com **1/3** (cerca de 0,67 m) e cada **carne crua** soma **+1/6**, sem limite. O **pão** soma **+1/8**. O **bacon**, que só existe nas ofertas, soma **+1/3**, mas tira 20% da velocidade. O desenho e a colisão crescem juntos e os pés continuam no chão. O tamanho, sozinho, não muda a velocidade, a investida nem o ímã. Por isso, ele não muda a distância do pulo sobre o vão. O bacon diminui essa distância porque também tira velocidade (ver "Mercadinho (arena 0)").
@@ -621,9 +621,10 @@ Os valores ficam nos assets `Assets/Dados/Partida/Partida` (Arena) e `PartidaTut
 ## Experiência e evolução
 **Como funciona no jogo:** vale no Mercadinho e no mapa de teste. A Arena não tem barra nem ofertas, mas os efeitos dos itens do chão valem lá.
 
-![A tela de ofertas no Mercadinho: três cartazes de mercado amarelos e vermelhos (Pimenta, Chocolate e Peixe), com o do meio selecionado, e a barra de experiência em 3/9](docs/atualizacoes/escolha-de-item.png)
+![A tela de ofertas no Mercadinho: três cartazes de mercado amarelos e vermelhos, com preços em reais (Coxa, Sorvete e Bacon), o da esquerda selecionado e a barra de experiência em 3/9](docs/atualizacoes/ofertas-em-reais.png)
 
-- **Pontos:** cada produto derrubado (lata, refrigerante, garrafa, biscoito, pão, tomate ou picolé) dá **1 ponto** quando é **coletado**. Só derrubar não basta. Os outros itens não dão pontos, inclusive a carne estragada e os cristais de experiência.
+- **Pontos:** cada cristal de experiência **coletado** dá **1 ponto**. Carne crua, coxa, peixe, café, rosquinha e os produtos derrubados (lata, refrigerante, garrafa, biscoito, pão, tomate e picolé) dão **2 pontos** cada. Só derrubar não basta. A **carne estragada** não dá pontos.
+- **Antes do café:** a carne do ponto de partida já deixa a barra em 2/3, e dá para subir de nível sem o Bote. As ofertas que melhoram o Bote podem ser escolhidas antes e passam a valer quando ele é liberado. Até lá, apertar o botão não faz nada, mesmo com um Refrigerante.
 - **Níveis:** o Carniça começa no nível 1. As metas são totais acumulados: **3, 9, 27, 81...** (cada uma é 3 vezes a anterior). A barra vai de 3/3 para 3/9, de 9/9 para 9/27 e assim por diante, então cada nível novo começa com 1/3 dela cheio. Os pontos que passam da meta continuam valendo, e mais de um nível de uma vez gera escolhas em fila.
 - **Ofertas:** a cada nível, o jogo para e mostra **3 ofertas diferentes**, sorteadas com a mesma chance. É preciso escolher 1: não dá para pular nem trocar. Os itens podem repetir em outras escolhas e acumulam, com estas exceções:
   - a Rosquinha só aparece com o Faro bloqueado, e o Queijo, só com ele liberado;
@@ -648,11 +649,11 @@ Os valores ficam nos assets `Assets/Dados/Partida/Partida` (Arena) e `PartidaTut
 | Sorvete | 20,00 BOLA | Barreira de gelo: +1 bloqueio (ver "Corpo e tamanho") | `BarreiraSorvete` |
 | Refrigerante | 0,99 LATA | Permite carregar o Bote, e cada um aumenta a carga máxima (ver "Investida") | `CargaRefrigerante` |
 
-Só o efeito temporário da Coxa acaba antes do fim da partida. Os preços são de brincadeira: não há dinheiro no jogo. Pão, Café, Peixe e Refrigerante usam os mesmos efeitos na oferta e no chão, assim como a Carne, a Coxa e a Rosquinha. Pimenta, Chocolate, Queijo, Bacon e Sorvete só existem nas ofertas.
+Só o efeito temporário da Coxa acaba antes do fim da partida. Os preços são em reais, mas de brincadeira: não há dinheiro no jogo. Pão, Café, Peixe e Refrigerante usam os mesmos efeitos na oferta e no chão, assim como a Carne, a Coxa e a Rosquinha. Pimenta, Chocolate, Queijo, Bacon e Sorvete só existem nas ofertas.
 
 **Tela de ofertas:**
 - **Título:** "Nível N! Escolha sua oferta", numa faixa escura de lado a lado, para não se misturar com a HUD.
-- **Cartaz:** desenho original, feito com formas criadas no código. Tem uma faixa vermelha com ponta ("OFERTA"), o nome, a imagem, o preço bem grande, o efeito, uma observação e a tecla, como "(1)" (a fonte não tem colchetes).
+- **Cartaz:** desenho original, feito com formas criadas no código. Tem uma faixa vermelha com ponta ("OFERTA"), o nome, a imagem, o preço bem grande (com "R$" menor no alto, à esquerda, e a unidade embaixo, à direita), o efeito, uma observação e a tecla, como "(1)" (a fonte não tem colchetes).
 - **Seleção:** o cartaz selecionado fica 6% maior, inclinado 2° e com borda branca. Os outros ficam mais escuros, então a seleção não depende só da cor.
 - **Tamanho:** a fileira fica entre o título e o nível da HUD, com cerca de 92% do tamanho em 16:9, 16:10 e 4:3. Os textos podem quebrar linha ou diminuir até 24 unidades (cerca de 22 com a escala).
 
@@ -679,7 +680,7 @@ Só o efeito temporário da Coxa acaba antes do fim da partida. Os preços são 
 **Como criar uma oferta:**
 1. Crie ou escolha os assets de efeito em `Assets/Dados/Cristais/Efeitos/`.
 2. Gere a imagem, fora do Play Mode: `ColetorDeCristais.Ferramentas.GeradorDeIcones.Gerar("Assets/Terceiros/Kenney/FoodKit/<modelo>.fbx", "<Nome>", 35f, 30f)`. Ajuste os dois ângulos até o item ficar fácil de reconhecer.
-3. Em `Assets/Dados/Evolucao`, crie uma `OpcaoDeEvolucao` pelo menu *Create > Coletor de Cristais > Evolução > Opção* e preencha os textos, a imagem e os efeitos. Use o hífen (`-`) nos valores negativos.
+3. Em `Assets/Dados/Evolucao`, crie uma `OpcaoDeEvolucao` pelo menu *Create > Coletor de Cristais > Evolução > Opção* e preencha os textos, a imagem e os efeitos. No preço, escreva só o número (ex.: `6,66`): o cartaz já mostra o "R$". Use o hífen (`-`) nos valores negativos.
 4. Adicione a opção à lista do asset `Evolucao`, atualize a tabela acima e a lista esperada em `ItensDaEvolucaoTestes`, e rode os testes. Eles conferem os caracteres e se os textos cabem no cartaz.
 
 **Como foi montado na Editor:** no Mercadinho, o `Jogador` tem `Experiencia Do Jogador` (*Definicao* `Evolucao`) e `Barreira Do Jogador` (*Definicao* `Barreira`), e a `Partida` tem `Escolha De Evolucao` (*Fonte* `Oferta-do-Dia`). No mapa de teste, o `MontadorDoMercadinhoTeste` adiciona e configura os mesmos componentes.
@@ -729,7 +730,7 @@ O tamanho do Carniça não aparece na HUD.
   - as **30 prateleiras** sorteiam entre lata, refrigerante, garrafa e biscoito;
   - os **8 freezers** do açougue, entre refrigerante e garrafa.
 
-  O produto sai do alto da peça, na frente do personagem, e cai em arco (sobe 0,3 m e desce em 0,4 s) até o chão, a 0,8 m da face batida e 1,5 m para um lado sorteado, longe o bastante para não ser coletado na hora. Durante a queda, ele não pode ser coletado nem puxado pelo ímã. Coletado, ele conta e dá 1 ponto de experiência. O refrigerante também permite carregar o Bote. Todos têm ímã reduzido.
+  O produto sai do alto da peça, na frente do personagem, e cai em arco (sobe 0,3 m e desce em 0,4 s) até o chão, a 0,8 m da face batida e 1,5 m para um lado sorteado, longe o bastante para não ser coletado na hora. Durante a queda, ele não pode ser coletado nem puxado pelo ímã. Coletado, ele conta e dá 2 pontos de experiência. O refrigerante também permite carregar o Bote. Todos têm ímã reduzido.
 - **Onde o produto cai:** só num **lugar livre**, isto é, fora do vão, com espaço em volta (0,4 m) e sem nada sólido na linha reta até o personagem. Assim, ele não cai em outra peça nem atrás de uma parede. Se o lugar sorteado não servir, o jogo tenta o outro lado e depois distâncias menores para os lados (1,2 e 0,9 m). Se nenhum servir, **não cai nada e a peça continua disponível**. O personagem e os carrinhos não atrapalham a escolha. Uma investida que desliza ao longo de uma fileira ou ricocheteia pode derrubar um produto de cada peça em que encosta. Com mais ricochetes, ela pode derrubar mais itens e coletar os que estiverem no caminho.
 
 Os valores ficam no asset `Assets/Dados/Nivel/Mercadinho` e podem ser ajustados no Inspector.
@@ -762,7 +763,7 @@ Os valores ficam no asset `Assets/Dados/Nivel/Mercadinho` e podem ser ajustados 
 
 **Como foi montado na Editor:**
 1. **Valores:** `PartidaTutorial` é uma cópia de `Partida` com *Quantidade De Ondas* 1. Em `Assets/Dados/Nivel`, *Create > Coletor de Cristais > Definição de Nível* (`Mercadinho`), com os valores acima.
-2. **Produtos:** assets `DefinicaoCristal` `Lata`, `Refrigerante`, `Garrafa` e `Biscoito` (*Experiencia* 1, ímã `Reduzida`; só o `Refrigerante` tem efeito, o `CargaRefrigerante`) e Prefab Variants de `Cristal` com `can`, `soda-can`, `soda-bottle` e `cookie` do Food Kit, na mesma receita das comidas (maior dimensão 0,8 m).
+2. **Produtos:** assets `DefinicaoCristal` `Lata`, `Refrigerante`, `Garrafa` e `Biscoito` (*Experiencia* 2, ímã `Reduzida`; só o `Refrigerante` tem efeito, o `CargaRefrigerante`) e Prefab Variants de `Cristal` com `can`, `soda-can`, `soda-bottle` e `cookie` do Food Kit, na mesma receita das comidas (maior dimensão 0,8 m).
 3. **Cena:** `Mercadinho.unity` é uma cópia da `Arena.unity`. O objeto `Arena` virou `Mercado` (o nome do objeto na cena continua o mesmo), com o visual `MercadoVisualKenney` (sem as 60 placas de piso de z = 4 a 7). Na raiz, um objeto `Nivel` com `Controlador Do Nivel` (*Definicao* `Mercadinho`, *Jogador*, *Partida* e *Grupo De Itens* `Cristais`) e os filhos:
    - `Vao`: o fosso, com cubos sem colisão e o material `Vao`: fundo em y = -6 e quatro paredes;
    - `Acougue`: 8 peças vizinhas junto da parede sul, `Freezer_1` a `Freezer_8` (x de -7 a 7, de 2 em 2 m, z = -9,52). Cada uma tem `Box Collider` de 2 × 1,8 × 0,96 m, `Prateleira Secreta` (*Produtos*: `Produto_Refrigerante` e `Produto_Garrafa`) e um `freezers-standing` (×2) dentro;

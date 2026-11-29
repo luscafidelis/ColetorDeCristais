@@ -504,6 +504,30 @@ O teclado, o mouse e o controle de verdade, o ritmo das escolhas, o equilíbrio 
 
 ---
 
+## 21. Novos valores de experiência e preços em reais
+
+**Para quem joga:** no Mercadinho e no mapa de teste, os itens que já ficam no mapa também dão experiência. Cada **cristal** dá **1 ponto**. **Carne crua, coxa, peixe, café e rosquinha** dão **2 pontos** cada, e os **produtos derrubados** passam de 1 para **2**. A carne estragada continua sem dar pontos. A carne do ponto de partida já deixa a barra em 2/3, e dá para subir de nível antes de pegar o café. Os preços dos cartazes agora têm **R$**.
+
+![A tela de ofertas no Mercadinho, com preços em reais: Coxa (selecionada), Sorvete e Bacon, e a barra de experiência em 3/9](docs/atualizacoes/ofertas-em-reais.png)
+
+**Por dentro:**
+- *Experiencia* é 1 no cristal (`Experiencia`), 0 na `CarneEstragada` e na `CristalBase` (a definição padrão do prefab base) e 2 nas outras `DefinicaoCristal`.
+- O "R$" é um texto fixo do `CartazDeOferta`, no alto, à esquerda do preço. As `OpcaoDeEvolucao` continuam só com o número. A área do preço ficou mais estreita, então alguns preços diminuem um pouco para caber.
+- As cenas não mudam. A Arena continua sem experiência nem ofertas.
+
+**Validação:** 734 testes EditMode passando, 3 deles novos: o "R$" não fica sobre o preço, e o preço não fica sobre a unidade; a Rosquinha que completa um nível já sai das ofertas; e o Refrigerante escolhido antes do café não libera o Bote. Os testes da experiência de cada item, da coleta (com pontos que passam da meta) e dos caracteres da fonte foram atualizados.
+
+Em Play Mode, pela CLI, com o Carniça posicionado por código e os carrinhos desligados:
+- **Mercadinho:** a carne do início deixou a barra em 2/3. O cristal deu 1 ponto, e coxa, peixe, café, rosquinha e uma garrafa derrubada por um Bote deram 2 cada. As escolhas abriram em 3/9, antes do café, e em 9/27. Numa partida com 1 ponto por item, a carne estragada, derrubada por código, foi coletada e não deu pontos (o valor dela não mudou), e a Rosquinha não apareceu na escolha feita com o Faro liberado.
+- **Refrigerante antes do café:** na mesma partida com 1 ponto por item, com um controle virtual, segurar o botão não carregou nem prendeu o Carniça. Depois do café, o Bote carregou normalmente.
+- **Mapa de teste:** a carne do início e um cristal levaram a 3/9, e a rosquinha e mais 4 cristais, a 9/27. As duas escolhas abriram. Nesse mapa, os outros itens não foram coletados com os valores novos.
+- **Tela:** os 12 cartazes foram conferidos com o "R$" em 16:9. Em 16:10 e 4:3, o "R$" ainda não foi conferido. A captura acima é da câmera do jogo.
+- O Console ficou sem erros nem avisos nesses testes.
+
+O ritmo dos níveis com esses pontos e o teclado, o mouse e o controle de verdade ainda não foram conferidos.
+
+---
+
 ## Como registrar uma nova atualização
 1. Acrescente uma seção no fim, com o próximo número, seguindo o mesmo formato: **Para quem joga**, **Por dentro** e **Validação**, com o número de testes passando.
 2. Não registre aqui planejamento, cronograma ou dados pessoais (veja a regra no `CLAUDE.md`).

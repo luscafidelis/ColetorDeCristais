@@ -190,7 +190,7 @@ namespace ColetorDeCristais.Testes.Interface
         public void Fonte_TemTodosOsCaracteresDaTela()
         {
             var caracteres = CaracteresDaFonte.Ler(File.ReadAllBytes(CaminhoDaFonte));
-            var textos = new List<string> { CartazDeOferta.TextoDaFaixa, PainelDeEscolha.TextoDoTitulo(1234567890) };
+            var textos = new List<string> { CartazDeOferta.TextoDaFaixa, CartazDeOferta.TextoDaMoeda, PainelDeEscolha.TextoDoTitulo(1234567890) };
             textos.AddRange(Enumerable.Range(0, 5).Select(CartazDeOferta.TextoDaTecla));
             foreach (var opcao in Opcoes())
             {
@@ -252,6 +252,28 @@ namespace ColetorDeCristais.Testes.Interface
             var faixa = (RectTransform)cartaz.transform.Find("Faixa");
             var nome = (RectTransform)cartaz.transform.Find("Nome");
             Assert.GreaterOrEqual(-nome.offsetMax.y, -faixa.offsetMin.y + 10f, "espaço para o acento");
+        }
+
+        [Test]
+        public void Preco_ComAMoedaAoLadoSemSobreposicao()
+        {
+            var painel = CriarPainel();
+            foreach (var opcao in Opcoes())
+            {
+                painel.Mostrar(2, new[] { opcao });
+                var cartaz = (RectTransform)painel.GetComponentInChildren<CartazDeOferta>().transform;
+                var moeda = cartaz.Find("Moeda").GetComponent<UnityEngine.UI.Text>();
+                var preco = cartaz.Find("Preco").GetComponent<UnityEngine.UI.Text>();
+                var unidade = (RectTransform)cartaz.Find("Unidade");
+                Assert.AreEqual("R$", moeda.text);
+                Assert.AreEqual(opcao.Preco, preco.text);
+                Assert.IsTrue(opcao.Preco.All(letra => char.IsDigit(letra) || letra == ','), $"só o número: {opcao.Preco}");
+
+                var largura = cartaz.rect.width;
+                Assert.Greater(moeda.rectTransform.rect.width, 0f);
+                Assert.LessOrEqual(largura + moeda.rectTransform.offsetMax.x, preco.rectTransform.offsetMin.x, "moeda e preço");
+                Assert.LessOrEqual(largura + preco.rectTransform.offsetMax.x, unidade.offsetMin.x, "preço e unidade");
+            }
         }
 
         // Cabe se, no menor tamanho permitido, a altura com as quebras de linha e a palavra mais larga couberem na área.

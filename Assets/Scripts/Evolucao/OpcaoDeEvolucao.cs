@@ -19,7 +19,7 @@ namespace ColetorDeCristais.Evolucao
         [Tooltip("Nome do item no cartaz.")]
         [SerializeField] private string nome = "Item";
 
-        [Tooltip("Preço de brincadeira, o maior texto do cartaz (ex.: 6,66). Não custa nada.")]
+        [Tooltip("Preço de brincadeira, o maior texto do cartaz (ex.: 6,66). Só o número: o cartaz já mostra o R$. Não custa nada.")]
         [SerializeField] private string preco = "0,00";
 
         [Tooltip("Unidade do preço (ex.: KG, UN).")]
@@ -42,7 +42,7 @@ namespace ColetorDeCristais.Evolucao
         /// <summary>Nome do item.</summary>
         public string Nome => nome;
 
-        /// <summary>Preço de brincadeira.</summary>
+        /// <summary>Preço de brincadeira, só o número: o cartaz põe o R$.</summary>
         public string Preco => preco;
 
         /// <summary>Unidade do preço.</summary>

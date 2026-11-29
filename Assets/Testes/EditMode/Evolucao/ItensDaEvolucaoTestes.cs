@@ -63,28 +63,53 @@ namespace ColetorDeCristais.Testes.Evolucao
         // ---------- Experiência
 
         [Test]
-        public void Experiencia_SoOsSeteItensDerrubadosDaoUmPonto()
+        public void Experiencia_CristalUm_OutrosItensDois_CarneEstragadaEDefinicaoPadraoZero()
         {
-            var comPonto = new HashSet<string> { "Lata", "Refrigerante", "Garrafa", "Biscoito", "Pao", "Tomate", "Picole" };
+            var excecoes = new Dictionary<string, int> { { "Experiencia", 1 }, { "CarneEstragada", 0 }, { "CristalBase", 0 } };
             var itens = AssetDatabase.FindAssets("t:DefinicaoCristal", new[] { "Assets/Dados/Cristais" })
                 .Select(AssetDatabase.GUIDToAssetPath).Select(AssetDatabase.LoadAssetAtPath<DefinicaoCristal>).ToArray();
             Assert.AreEqual(15, itens.Length, "14 itens e a definição padrão");
             foreach (var item in itens)
             {
-                Assert.AreEqual(comPonto.Contains(item.name) ? 1 : 0, item.Experiencia, item.name);
+                Assert.AreEqual(excecoes.TryGetValue(item.name, out var pontos) ? pontos : 2, item.Experiencia, item.name);
             }
         }
 
         [Test]
-        public void Coleta_DaOPontoUmaVezEContaAColeta()
+        public void Coleta_DaOsPontosUmaVezEContaAColeta()
         {
             _coletor.Registrar(Item("Lata"));
-            Assert.AreEqual(1, _experiencia.Progresso.Pontos);
+            Assert.AreEqual(2, _experiencia.Progresso.Pontos);
             Assert.AreEqual(1, _coletor.Contador.Total);
             _coletor.Registrar(Item("CarneEstragada"));
+            Assert.AreEqual(2, _experiencia.Progresso.Pontos);
+            Assert.AreEqual(2, _coletor.Contador.Total);
+            _coletor.Registrar(Item("Garrafa"));
+            Assert.AreEqual(4, _experiencia.Progresso.Pontos, "o ponto que passa da meta de 3 continua valendo");
+            Assert.AreEqual(1, _experiencia.Progresso.EscolhasPendentes);
+            Assert.AreEqual(9, _experiencia.Progresso.Meta);
+        }
+
+        [Test]
+        public void Coleta_RosquinhaQueCompletaONivel_JaSaiDasOfertas()
+        {
             _coletor.Registrar(Item("Experiencia"));
-            Assert.AreEqual(1, _experiencia.Progresso.Pontos);
-            Assert.AreEqual(3, _coletor.Contador.Total);
+            Assert.AreEqual(0, _experiencia.Progresso.EscolhasPendentes);
+            _coletor.Registrar(Item("Rosquinha"));
+            Assert.AreEqual(1, _experiencia.Progresso.EscolhasPendentes);
+            CollectionAssert.DoesNotContain(Disponiveis(), "Rosquinha");
+            CollectionAssert.Contains(Disponiveis(), "Queijo");
+        }
+
+        [Test]
+        public void Refrigerante_AntesDoCafe_GuardaACargaSemLiberarOBote()
+        {
+            Escolher("Refrigerante");
+            Assert.AreEqual(1f, _investida.ItensDeCarga.ValorFinal, Tolerancia);
+            Assert.IsFalse(_investida.Investida.Pronta, "sem o Bote, apertar o botão não começa a carga");
+            Escolher("Cafe");
+            Assert.IsTrue(_investida.Investida.Pronta);
+            Assert.AreEqual(1f, _investida.ItensDeCarga.ValorFinal, Tolerancia);
         }
 
         [Test]
