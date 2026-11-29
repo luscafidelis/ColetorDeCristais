@@ -15,12 +15,23 @@ namespace ColetorDeCristais.Habilidades
     /// <item>A recarga começa junto com a investida (ela já conta durante o avanço).</item>
     /// <item><see cref="Atualizar"/> avança o tempo e devolve o deslocamento do quadro. O último quadro
     /// usa só o tempo que faltava, então a distância total é exatamente velocidade × duração.</item>
+    /// <item>Com ricochetes, uma batida (<see cref="TentarRicochetear"/>) reflete a direção como num espelho e recomeça
+    /// a duração inteira, sem mexer na recarga. Uma batida no último trecho do avanço também vale.</item>
     /// </list>
-    /// Quem aplica o deslocamento (o <c>CharacterController</c>) decide as colisões: uma parede para o avanço.
+    /// Quem aplica o deslocamento (o <c>CharacterController</c>) decide as colisões: sem ricochetes, uma parede para o avanço.
     /// </remarks>
     public class Investida
     {
+        // Menor parte da velocidade que precisa ir contra a superfície para ricochetear (cerca de 6 graus): quem só
+        // raspa numa parede continua deslizando por ela, sem gastar um ricochete.
+        private const float IncidenciaMinima = 0.1f;
+
+        // Acima disto, a superfície é mais chão ou rampa do que parede.
+        private const float NormalVerticalMaxima = 0.7f;
+
         private float _tempoRestante;
+        private float _duracao;
+        private bool _avancouNoUltimoPasso;
         private Vector3 _velocidade;
 
         /// <summary>Indica se a habilidade já foi liberada.</summary>
@@ -41,6 +52,9 @@ namespace ColetorDeCristais.Habilidades
         /// <summary>Velocidade da investida atual (direção × m/s); zero fora de uma investida.</summary>
         public Vector3 Velocidade => EmAndamento ? _velocidade : Vector3.zero;
 
+        /// <summary>Quantos ricochetes a investida atual ainda tem.</summary>
+        public int RicochetesRestantes { get; private set; }
+
         /// <summary>Libera a habilidade. Chamar de novo não muda nada.</summary>
         public void Liberar() => Liberada = true;
 
@@ -50,10 +64,17 @@ namespace ColetorDeCristais.Habilidades
         /// <param name="direcao">Direção horizontal do avanço (y é ignorado; não precisa estar normalizada).</param>
         /// <param name="velocidadeDeMovimento">Velocidade normal do personagem agora, em m/s.</param>
         /// <param name="parametros">Multiplicador, duração e recarga.</param>
+        /// <param name="ricochetes">Quantas vezes esta investida pode ricochetear (zero ou mais).</param>
         /// <returns><c>true</c> se a investida começou.</returns>
-        /// <exception cref="ArgumentException">Se a direção ou a velocidade não forem finitas.</exception>
-        public bool TentarIniciar(Vector3 direcao, float velocidadeDeMovimento, ParametrosDeInvestida parametros)
+        /// <exception cref="ArgumentException">Se a direção ou a velocidade não forem finitas, ou se os ricochetes
+        /// forem negativos.</exception>
+        public bool TentarIniciar(Vector3 direcao, float velocidadeDeMovimento, ParametrosDeInvestida parametros, int ricochetes = 0)
         {
+            if (ricochetes < 0)
+            {
+                throw new ArgumentException("Os ricochetes não podem ser negativos.", nameof(ricochetes));
+            }
+
             if (!Finito(direcao.x) || !Finito(direcao.y) || !Finito(direcao.z))
             {
                 throw new ArgumentException("A direção precisa ser finita.", nameof(direcao));
@@ -71,7 +92,10 @@ namespace ColetorDeCristais.Habilidades
             }
 
             _velocidade = horizontal.normalized * (velocidadeDeMovimento * parametros.MultiplicadorDeVelocidade);
-            _tempoRestante = parametros.Duracao;
+            _duracao = parametros.Duracao;
+            _tempoRestante = _duracao;
+            _avancouNoUltimoPasso = false;
+            RicochetesRestantes = ricochetes;
             RecargaRestante = parametros.Recarga;
             RecargaTotal = parametros.Recarga;
             return true;
@@ -82,7 +106,46 @@ namespace ColetorDeCristais.Habilidades
         /// O resto do avanço é descartado; a recarga continua, porque a investida já foi usada.
         /// Sem efeito fora de uma investida.
         /// </summary>
-        public void Cancelar() => _tempoRestante = 0f;
+        public void Cancelar()
+        {
+            _tempoRestante = 0f;
+            _avancouNoUltimoPasso = false;
+            RicochetesRestantes = 0;
+        }
+
+        /// <summary>
+        /// Tenta ricochetear numa superfície: reflete a direção como num espelho, só na horizontal, e recomeça a
+        /// duração inteira. Vale durante a investida e para a batida do último trecho dela.
+        /// </summary>
+        /// <param name="normal">Para onde a superfície aponta (para fora do obstáculo).</param>
+        /// <returns><c>true</c> se ricocheteou; <c>false</c> sem ricochetes, fora de uma investida, no chão, se afastando
+        /// da superfície ou só raspando nela.</returns>
+        /// <exception cref="ArgumentException">Se a normal não for finita.</exception>
+        public bool TentarRicochetear(Vector3 normal)
+        {
+            if (!Finito(normal.x) || !Finito(normal.y) || !Finito(normal.z))
+            {
+                throw new ArgumentException("A normal precisa ser finita.", nameof(normal));
+            }
+
+            var horizontal = new Vector3(normal.x, 0f, normal.z);
+            if (RicochetesRestantes <= 0 || (!EmAndamento && !_avancouNoUltimoPasso)
+                || Mathf.Abs(normal.y) > NormalVerticalMaxima || horizontal.sqrMagnitude < 1e-8f)
+            {
+                return false;
+            }
+
+            horizontal.Normalize();
+            if (Vector3.Dot(_velocidade.normalized, horizontal) > -IncidenciaMinima)
+            {
+                return false;
+            }
+
+            _velocidade = Vector3.Reflect(_velocidade, horizontal);
+            _tempoRestante = _duracao;
+            RicochetesRestantes--;
+            return true;
+        }
 
         /// <summary>Avança o tempo da investida e da recarga.</summary>
         /// <param name="deltaTempo">Segundos desde o último quadro (zero ou mais).</param>
@@ -96,6 +159,7 @@ namespace ColetorDeCristais.Habilidades
             }
 
             RecargaRestante = Mathf.Max(0f, RecargaRestante - deltaTempo);
+            _avancouNoUltimoPasso = EmAndamento && deltaTempo > 0f;
             if (!EmAndamento)
             {
                 return Vector3.zero;

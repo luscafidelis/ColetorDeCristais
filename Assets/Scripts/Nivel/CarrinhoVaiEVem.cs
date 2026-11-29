@@ -15,6 +15,10 @@ namespace ColetorDeCristais.Nivel
     /// (as paredes e prateleiras seguram o personagem) e só depois anda.</item>
     /// <item>Quando empurra (bateu de frente), também dá a batida no <see cref="ColetorDeCristais.Corpo.CorpoDoJogador"/>:
     /// dano, tranco na direção do movimento do carrinho e invulnerabilidade. Encostar de lado não faz nada.</item>
+    /// <item>Se a investida ricocheteou neste carrinho, ele não dá a batida até ela acabar (mas continua empurrando). Se
+    /// o carrinho alcançar primeiro o personagem que vinha contra ele, isso também conta como ricochete.</item>
+    /// <item>Perto da <see cref="ColetorDeCristais.Corpo.BarreiraDoJogador"/>, o tempo dele passa mais devagar: ele fica
+    /// lento sem pular de posição.</item>
     /// <item>A base é um retângulo alinhado aos eixos: o carrinho não gira.</item>
     /// </list>
     /// </remarks>
@@ -29,6 +33,7 @@ namespace ColetorDeCristais.Nivel
         [SerializeField] private float fase;
 
         private ControladorDoNivel _nivel;
+        private Collider _colisor;
         private Vector3 _inicio;
         private Vector3 _fim;
         private Vector2 _tamanhoDaBase;
@@ -47,7 +52,8 @@ namespace ColetorDeCristais.Nivel
 
             _inicio = transform.position;
             _fim = _inicio + pontoDeVolta;
-            var limites = GetComponent<BoxCollider>().bounds;
+            _colisor = GetComponent<BoxCollider>();
+            var limites = _colisor.bounds;
             _tamanhoDaBase = new Vector2(limites.size.x, limites.size.z);
             _deslocamentoDaBase = new Vector2(limites.center.x - _inicio.x, limites.center.z - _inicio.z);
             transform.position = VaiEVem.Posicao(_inicio, _fim, _nivel.Definicao.VelocidadeDosCarrinhos, 0f, fase);
@@ -60,13 +66,28 @@ namespace ColetorDeCristais.Nivel
                 return;
             }
 
-            _tempo += Time.deltaTime;
+            _tempo += Time.deltaTime * FatorDaBarreira();
             var anterior = transform.position;
             var nova = VaiEVem.Posicao(_inicio, _fim, _nivel.Definicao.VelocidadeDosCarrinhos, _tempo, fase);
             // Empurra antes de andar: se o carrinho entrasse no personagem primeiro, o CharacterController
             // resolveria a sobreposição subindo em cima dele (e, sem gravidade, ficaria lá em cima).
             Empurrar(new Vector2(nova.x - anterior.x, nova.z - anterior.z), new Vector2(nova.x, nova.z));
             transform.position = nova;
+        }
+
+        // Quanto a barreira do jogador muda a velocidade, pela distância do centro dele até a base do carrinho.
+        private float FatorDaBarreira()
+        {
+            var barreira = _nivel.BarreiraDoJogador;
+            if (barreira == null)
+            {
+                return 1f;
+            }
+
+            var posicao = new Vector2(transform.position.x, transform.position.z);
+            var jogador = barreira.transform.position;
+            var baseDoCarrinho = new Retangulo(posicao + _deslocamentoDaBase, _tamanhoDaBase);
+            return barreira.FatorDeVelocidade(baseDoCarrinho.DistanciaAte(new Vector2(jogador.x, jogador.z)));
         }
 
         private void Empurrar(Vector2 movimento, Vector2 posicao)
@@ -92,6 +113,14 @@ namespace ColetorDeCristais.Nivel
             }
 
             controle.Move(new Vector3(empurrao.x, 0f, empurrao.y));
+            // Um ricochete neste carrinho, na batida da investida ou agora, troca a batida pelo desvio.
+            var investida = _nivel.InvestidaDoJogador;
+            if (investida != null && (investida.RicocheteouEm(_colisor)
+                    || investida.TentarRicochetear(new Vector3(movimento.x, 0f, movimento.y), _colisor)))
+            {
+                return;
+            }
+
             // Bateu de frente: o personagem leva dano e é jogado para trás, na direção em que o carrinho anda.
             // O empurrão continua a cada quadro, para o carrinho nunca entrar no personagem.
             var corpo = _nivel.CorpoDoJogador;

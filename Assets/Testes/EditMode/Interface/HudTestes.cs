@@ -105,5 +105,14 @@ namespace ColetorDeCristais.Testes.Interface
             StringAssert.Contains("qualquer tecla para recomeçar", HudDaPartida.TextoDaMensagem(EstadoDaPartida.Vitoria, 3, true));
             StringAssert.Contains("qualquer tecla para vencê-lo", HudDaPartida.TextoDaMensagem(EstadoDaPartida.ChefeDaOnda, 1, true));
         }
+
+        // --- Barra de experiência ---
+
+        [Test]
+        public void BarraDeExperiencia_Textos()
+        {
+            Assert.AreEqual("Nível 2", HudDaPartida.TextoDoNivel(2));
+            Assert.AreEqual("3/9", HudDaPartida.TextoDosPontos(3, 9));
+        }
     }
 }

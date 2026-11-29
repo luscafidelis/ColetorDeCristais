@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a4edb89ebf444a4d94d040e059a88d0, type: 3}
+  m_Name: OpcaoPeixe
+  m_EditorClassIdentifier: ColetorDeCristais::ColetorDeCristais.Evolucao.OpcaoDeEvolucao
+  nome: Peixe
+  preco: 0,25
+  unidade: KG
+  explicacao: Velocidade +0,2 m/s e recarga do Bote -0,25 s
+  observacao: "Permanente, at\xE9 0,5 s. Recarga vale tamb\xE9m para a barreira"
+  imagem: {fileID: 21300000, guid: c0e4236cff744de4db8fae5180da78a0, type: 3}
+  efeitos:
+  - {fileID: 11400000, guid: 21a15ecb7b8e8c04b8c5337c69ddc1de, type: 2}
+  - {fileID: 11400000, guid: fa5316b7c786ff046a588d98ffc5c71d, type: 2}

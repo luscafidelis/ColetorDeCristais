@@ -23,6 +23,10 @@ namespace ColetorDeCristais.Cristais
         [Tooltip("Quanto o ímã do jogador puxa este cristal: Completa, Reduzida ou Nenhuma (valores na DefinicaoIma).")]
         [SerializeField] private AtracaoDoIma atracaoDoIma = AtracaoDoIma.Completa;
 
+        [Tooltip("Pontos de experiência por coleta. Zero não dá experiência.")]
+        [Min(0)]
+        [SerializeField] private int experiencia;
+
         /// <summary>Identificador único do tipo de cristal.</summary>
         public string Identificador => identificador;
 
@@ -34,5 +38,8 @@ namespace ColetorDeCristais.Cristais
 
         /// <summary>Quanto o ímã do jogador puxa este cristal.</summary>
         public AtracaoDoIma AtracaoDoIma => atracaoDoIma;
+
+        /// <summary>Pontos de experiência por coleta (zero ou mais).</summary>
+        public int Experiencia => Mathf.Max(0, experiencia);
     }
 }

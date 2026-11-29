@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1a82e0c661e99ee4b8d164b69901c64e, type: 3}
+  m_Name: Evolucao
+  m_EditorClassIdentifier: ColetorDeCristais::ColetorDeCristais.Evolucao.DefinicaoEvolucao
+  primeiraMeta: 3
+  fator: 3
+  opcoesPorEscolha: 3
+  opcoes:
+  - {fileID: 11400000, guid: 32304674a5873074ab2ed21a4899df04, type: 2}
+  - {fileID: 11400000, guid: 41fe6b5b77212fc4ebe74bbbe4eef7af, type: 2}
+  - {fileID: 11400000, guid: 64e68a901f6cc5a41a77ba12f947a954, type: 2}
+  - {fileID: 11400000, guid: 6ca3a1ead60e4e2408d4b9b5caa1fb40, type: 2}
+  - {fileID: 11400000, guid: 7f9ed0704c2068e46b5bb257a27cbb42, type: 2}
+  - {fileID: 11400000, guid: dce002c60ae8b6047a6ab8998e2cc1a4, type: 2}
+  - {fileID: 11400000, guid: ec5b98f6db9ab9540958d9548c9533ee, type: 2}
+  - {fileID: 11400000, guid: 0ddd3c255e3725c4ea4c09385272717b, type: 2}
+  - {fileID: 11400000, guid: e669f6f553215bd49bcd1ae6c07c482f, type: 2}
+  - {fileID: 11400000, guid: 8c757b10f9bc53b458e9a86b92a80d39, type: 2}
+  - {fileID: 11400000, guid: 5dfc73c493bed80478346ae248c50f34, type: 2}
+  - {fileID: 11400000, guid: 6733ec3691662cf4cb47251102038011, type: 2}

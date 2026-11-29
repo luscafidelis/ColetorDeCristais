@@ -24,5 +24,12 @@ namespace ColetorDeCristais.Cristais
             ima.Liberar();
             Debug.Log($"{name}: ímã liberado.", coletor);
         }
+
+        /// <summary>Só pode ser oferecido com o ímã ainda bloqueado.</summary>
+        public override bool PodeSerOferecido(ColetorDoJogador coletor)
+        {
+            var ima = coletor != null ? coletor.GetComponent<ImaDoJogador>() : null;
+            return ima != null && !ima.Ima.Liberada;
+        }
     }
 }

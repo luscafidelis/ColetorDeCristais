@@ -1,5 +1,7 @@
 #if UNITY_EDITOR
 using System.Collections.Generic;
+using ColetorDeCristais.Corpo;
+using ColetorDeCristais.Evolucao;
 using ColetorDeCristais.Nivel;
 using ColetorDeCristais.Partida;
 using UnityEditor;
@@ -16,7 +18,8 @@ namespace ColetorDeCristais.Ferramentas
     /// <para>Na primeira vez, copia a cena <c>Mercadinho</c> e o asset de nível <c>Mercadinho</c> (os originais não
     /// mudam: o montador nunca grava neles). Depois, refaz as paredes, o piso, o fosso do vão, as peças, os carrinhos,
     /// os itens, a posição do jogador, a do chefe e a câmera, e grava a <see cref="DefinicaoNivel"/>
-    /// <c>MercadinhoTeste</c> com o vão e as áreas.</para>
+    /// <c>MercadinhoTeste</c> com o vão e as áreas. A experiência, as ofertas e a barreira de gelo também são ligadas
+    /// aqui, sem duplicar os componentes nas próximas montagens.</para>
     /// <para>As fileiras que derrubam itens viram uma peça por modelo, cada uma com a colisão, a
     /// <see cref="PrateleiraSecreta"/> e a lista de itens dela (<see cref="ItensDasPecas"/>). As gôndolas usam a lista do
     /// nível, e os caixas, os chicletes e os displays não derrubam nada.</para>
@@ -36,6 +39,9 @@ namespace ColetorDeCristais.Ferramentas
         private const string NivelOriginal = "Assets/Dados/Nivel/Mercadinho.asset";
         private const string PastaDosPrefabs = "Assets/Prefabs/";
         private const string PastaDoKit = "Assets/Terceiros/Kenney/MiniShop/";
+        private const string CaminhoDaEvolucao = "Assets/Dados/Evolucao/Evolucao.asset";
+        private const string CaminhoDaBarreira = "Assets/Dados/Corpo/Barreira.asset";
+        private const string CaminhoDaFonte = "Assets/Terceiros/EduardoRamalho/OfertaDoDia/Oferta-do-Dia.ttf";
         private const float EspessuraDaParede = 0.6f;
         private const float AlturaDosItens = 0.8f;
 
@@ -105,6 +111,7 @@ namespace ColetorDeCristais.Ferramentas
             MontarCarrinhos(planta, Filho(nivel, "Carrinhos"));
             MontarItens(planta, itens);
             PosicionarJogadorChefeECamera(planta);
+            ConfigurarEvolucao();
             GravarNivel(planta, definicao);
 
             Ligar(nivel.GetComponent<ControladorDoNivel>(), "definicao", definicao);
@@ -563,6 +570,18 @@ namespace ColetorDeCristais.Ferramentas
             camera.position = new Vector3(0f, 20.5f, -15.4f);
             camera.rotation = Quaternion.Euler(60f, 0f, 0f);
         }
+
+        // Experiência e barreira no jogador e ofertas na partida. Reaproveita os componentes que já existirem.
+        private static void ConfigurarEvolucao()
+        {
+            var jogador = Achar("Jogador");
+            Ligar(Componente<ExperienciaDoJogador>(jogador), "definicao", AssetDatabase.LoadAssetAtPath<DefinicaoEvolucao>(CaminhoDaEvolucao));
+            Ligar(Componente<BarreiraDoJogador>(jogador), "definicao", AssetDatabase.LoadAssetAtPath<DefinicaoBarreira>(CaminhoDaBarreira));
+            Ligar(Componente<EscolhaDeEvolucao>(Achar("Partida")), "fonte", AssetDatabase.LoadAssetAtPath<Font>(CaminhoDaFonte));
+        }
+
+        private static T Componente<T>(GameObject objeto) where T : Component =>
+            objeto.TryGetComponent<T>(out var componente) ? componente : objeto.AddComponent<T>();
 
         private static void GravarNivel(PlantaDoMercadinhoTeste planta, DefinicaoNivel definicao)
         {

@@ -131,6 +131,7 @@ GameObject:
   - component: {fileID: 26875648}
   - component: {fileID: 26875647}
   - component: {fileID: 26875650}
+  - component: {fileID: 26875651}
   m_Layer: 0
   m_Name: Partida
   m_TagString: Untagged
@@ -156,6 +157,8 @@ MonoBehaviour:
   tamanhoDoIcone: 120
   corDaInvestida: {r: 0.5568628, g: 0.23137255, b: 0.23137255, a: 1}
   corDoIma: {r: 0.41960785, g: 0.47843137, b: 0.22745098, a: 1}
+  tamanhoDaBarra: {x: 560, y: 40}
+  corDaExperiencia: {r: 0.41960785, g: 0.47843137, b: 0.22745098, a: 1}
 --- !u!114 &26875648
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -200,6 +203,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: ColetorDeCristais::ColetorDeCristais.Partida.ApresentacaoDoChefe
   chefe: {fileID: 1437055368}
+--- !u!114 &26875651
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 26875646}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: acafd3f4dad667e408245001c22796d8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ColetorDeCristais::ColetorDeCristais.Evolucao.EscolhaDeEvolucao
+  fonte: {fileID: 12800000, guid: f38264c893ad6bf4d90483f220a983d4, type: 3}
 --- !u!1001 &33880260
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -9621,6 +9637,8 @@ GameObject:
   - component: {fileID: 2136594517}
   - component: {fileID: 2136594518}
   - component: {fileID: 2136594519}
+  - component: {fileID: 2136594521}
+  - component: {fileID: 2136594520}
   m_Layer: 0
   m_Name: Jogador
   m_TagString: Player
@@ -9809,6 +9827,32 @@ MonoBehaviour:
   definicao: {fileID: 11400000, guid: b2f07dd35d30b75408d991032e415f90, type: 2}
   partida: {fileID: 26875648}
   grupoDeItens: {fileID: 67245933}
+--- !u!114 &2136594520
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2136594509}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6fdde51414092740bb8ab2c10b61c45, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ColetorDeCristais::ColetorDeCristais.Corpo.BarreiraDoJogador
+  definicao: {fileID: 11400000, guid: daa80f43d9a5d154cb6d4433c4493800, type: 2}
+--- !u!114 &2136594521
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2136594509}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 08b21f15a47e4e049a1f110ee7c0bd6a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ColetorDeCristais::ColetorDeCristais.Evolucao.ExperienciaDoJogador
+  definicao: {fileID: 11400000, guid: 32349ce2a2f1b7747b283b8fb3021437, type: 2}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

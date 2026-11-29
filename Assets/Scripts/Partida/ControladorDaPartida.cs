@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using ColetorDeCristais.Corpo;
 using ColetorDeCristais.Cristais;
+using ColetorDeCristais.Evolucao;
 using ColetorDeCristais.Habilidades;
 using ColetorDeCristais.Movimento;
 using ColetorDeCristais.Nivel;
@@ -18,11 +19,13 @@ namespace ColetorDeCristais.Partida
     /// </summary>
     /// <remarks>
     /// <list type="bullet">
-    /// <item>Fora de uma onda (chefe, vitória, derrota), desliga o movimento, a investida, o ímã, a coleta e o corpo
-    /// (tranco e pisca-pisca) do jogador.
+    /// <item>Fora de uma onda (chefe, vitória, derrota), desliga o movimento, a investida, o ímã, a coleta, o corpo
+    /// (tranco e pisca-pisca) e a barreira do jogador.
     /// Os efeitos temporários também param, porque perdem tempo no <see cref="MovimentoDoJogador"/>.</item>
     /// <item>Com <see cref="DefinicaoPartida.EncerrarAoColetarTudo"/> (no tutorial), a onda acaba mais cedo quando não
     /// falta nenhum item que conta (<see cref="RegraDoFimAntecipado"/>; as áreas fora da contagem vêm do <i>Nivel</i>).</item>
+    /// <item>Com uma escolha de evolução pendente (<see cref="EscolhaDeEvolucao"/>, opcional, no mesmo objeto), o tempo
+    /// não passa e a onda não acaba. A derrota não espera a escolha.</item>
     /// <item>Os chefes ainda não lutam (no Mercadinho, o visual aparece pelo <see cref="ApresentacaoDoChefe"/>): na vez de
     /// um chefe, qualquer tecla conta como chefe derrotado.</item>
     /// <item>Depois do fim (vitória ou derrota), qualquer tecla recarrega a cena.</item>
@@ -34,7 +37,7 @@ namespace ColetorDeCristais.Partida
         [Tooltip("Valores da partida (asset DefinicaoPartida).")]
         [SerializeField] private DefinicaoPartida definicao;
 
-        [Tooltip("O jogador (objeto com MovimentoDoJogador, InvestidaDoJogador, ImaDoJogador, ColetorDoJogador e CorpoDoJogador).")]
+        [Tooltip("O jogador (objeto com MovimentoDoJogador, InvestidaDoJogador, ImaDoJogador, ColetorDoJogador e CorpoDoJogador; opcionais: BarreiraDoJogador e ExperienciaDoJogador).")]
         [SerializeField] private GameObject jogador;
 
         [Tooltip("Pai dos itens novos de cada onda (o objeto Cristais da cena).")]
@@ -45,6 +48,7 @@ namespace ColetorDeCristais.Partida
 
         private readonly System.Random _sorteio = new System.Random();
         private Behaviour[] _controlesDoJogador = Array.Empty<Behaviour>();
+        private EscolhaDeEvolucao _escolha;
         private IDisposable _escutaDeTecla;
         private float _esperaRestante;
         private readonly List<Vector2> _itensQueFaltam = new List<Vector2>();
@@ -94,7 +98,9 @@ namespace ColetorDeCristais.Partida
                 jogador.GetComponent<ImaDoJogador>(),
                 jogador.GetComponent<ColetorDoJogador>(),
                 jogador.GetComponent<CorpoDoJogador>(),
+                jogador.GetComponent<BarreiraDoJogador>(),
             };
+            _escolha = GetComponent<EscolhaDeEvolucao>();
         }
 
         private void OnDisable() => PararDeEscutar();
@@ -103,6 +109,18 @@ namespace ColetorDeCristais.Partida
         {
             if (Ciclo.EmOnda)
             {
+                // No quadro em que a pausa da escolha começa, ainda passa tempo: a escolha vem antes do fim da onda.
+                // A contagem continua, para a HUD não mostrar um item que acabou de ser coletado.
+                if (_escolha != null && _escolha.SegurandoAPartida)
+                {
+                    if (definicao.EncerrarAoColetarTudo)
+                    {
+                        TudoColetado();
+                    }
+
+                    return;
+                }
+
                 if (Ciclo.Atualizar(Time.deltaTime) || (definicao.EncerrarAoColetarTudo && TudoColetado() && Ciclo.EncerrarOnda()))
                 {
                     EntrarEmEspera();

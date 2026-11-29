@@ -1,0 +1,20 @@
+Oferta do Dia (fonte)
+Autor: Eduardo Luiz Ramalho Sobreira
+Origem: https://fontesk.com/oferta-do-dia-font/
+Termos originais: "Read me -Terms.pdf", nesta pasta. Este arquivo é só um resumo; valem os termos do autor.
+
+Resumo dos termos:
+- Uso permitido em trabalhos pessoais e comerciais.
+- Não é permitido vender a fonte.
+- Não é permitido modificar a fonte sem autorização do autor.
+- As informações dentro da fonte dizem "All rights reserved" e pedem, se possível, crédito ao autor e uma cópia
+  do trabalho.
+
+Pendência antes de publicar o jogo ou abrir o repositório:
+- Os termos não dizem se o arquivo da fonte pode ser incluído num jogo ou num repositório, e a própria fonte traz a
+  marcação fsType 4 (incorporação limitada a visualização e impressão). Confirme com o autor, por escrito.
+
+Uso neste projeto:
+- Arquivo original, sem modificação, conversão nem redução. Importado na Unity como fonte dinâmica.
+- Estilo normal, sem negrito artificial. As sombras dos textos são efeitos da interface e não mudam a fonte.
+- Usada só na tela de ofertas.

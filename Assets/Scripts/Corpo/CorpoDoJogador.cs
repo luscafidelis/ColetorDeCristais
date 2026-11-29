@@ -1,6 +1,7 @@
 using System;
 using ColetorDeCristais.Atributos;
 using ColetorDeCristais.Cristais;
+using ColetorDeCristais.Habilidades;
 using ColetorDeCristais.Partida;
 using UnityEngine;
 
@@ -21,6 +22,9 @@ namespace ColetorDeCristais.Corpo
     /// <item>Uma batida (<see cref="ReceberBatida"/>) encolhe, joga o personagem para trás com
     /// <c>CharacterController.Move</c> (as paredes seguram) e o deixa piscando, sem novo dano, por um tempo.
     /// Abaixo do tamanho mínimo, chama <see cref="ControladorDaPartida.DerrotarJogador"/>.</item>
+    /// <item>Com um bloqueio pronto na <see cref="BarreiraDoJogador"/> (opcional), a batida não causa dano, não dá tranco
+    /// e não derruba carne estragada: só gasta o bloqueio e deixa o personagem invulnerável.</item>
+    /// <item>Toda batida que não é ignorada, mesmo bloqueada, cancela a carga da investida.</item>
     /// <item>Uma batida que não derrota tem uma chance (<see cref="DefinicaoCorpo.ChanceDeCarneEstragada"/>) de derrubar
     /// uma carne estragada, que sobe e cai (<see cref="QuedaDoItem"/>) no ponto da batida, enquanto o personagem é
     /// jogado para longe. Sobre um vão ou uma área sem itens novos do nível, não cai nada.</item>
@@ -45,6 +49,8 @@ namespace ColetorDeCristais.Corpo
         private readonly DanoNoCorpo _dano = new DanoNoCorpo();
         private readonly System.Random _sorteio = new System.Random();
         private CharacterController _controlador;
+        private BarreiraDoJogador _barreira;
+        private InvestidaDoJogador _investida;
         private Renderer[] _desenhos = Array.Empty<Renderer>();
         private bool _visivel = true;
         private float _alturaNaEscalaUm;
@@ -65,6 +71,8 @@ namespace ColetorDeCristais.Corpo
         private void Awake()
         {
             _controlador = GetComponent<CharacterController>();
+            _barreira = GetComponent<BarreiraDoJogador>();
+            _investida = GetComponent<InvestidaDoJogador>();
             // Só os desenhos que já aparecem: o pisca-pisca não pode ligar um que estava desligado de propósito.
             _desenhos = Array.FindAll(GetComponentsInChildren<Renderer>(true), desenho => desenho.enabled);
             if (definicao == null)
@@ -88,8 +96,9 @@ namespace ColetorDeCristais.Corpo
         }
 
         /// <summary>
-        /// Recebe uma batida (ex.: de um carrinho). Invulnerável, não acontece nada. Senão, encolhe, é jogado na
-        /// direção dada e fica invulnerável; abaixo do tamanho mínimo, é derrotado.
+        /// Recebe uma batida (ex.: de um carrinho). Invulnerável, não acontece nada. Com um bloqueio pronto, só gasta o
+        /// bloqueio e fica invulnerável. Senão, encolhe, é jogado na direção dada e fica invulnerável; abaixo do
+        /// tamanho mínimo, é derrotado.
         /// </summary>
         /// <param name="direcao">Para onde o personagem é jogado, no chão (x = X, y = Z do mundo).</param>
         /// <returns>O que a batida fez.</returns>
@@ -111,10 +120,16 @@ namespace ColetorDeCristais.Corpo
                 return ResultadoDaBatida.Ignorada;
             }
 
-            var resultado = _dano.ReceberBatida(Tamanho, direcao, parametros);
+            var resultado = _dano.ReceberBatida(Tamanho, direcao, parametros,
+                _barreira != null ? _barreira.TentarBloquear : (Func<bool>)null);
             if (resultado == ResultadoDaBatida.Ignorada)
             {
                 return resultado;
+            }
+
+            if (_investida != null)
+            {
+                _investida.CancelarCarga();
             }
 
             Debug.Log($"{name}: batida, tamanho {Tamanho.ValorFinal:0.###} ({resultado}).", this);
@@ -125,7 +140,7 @@ namespace ColetorDeCristais.Corpo
                     partida.DerrotarJogador();
                 }
             }
-            else if (SorteioDeDrop.Sorteou(definicao.ChanceDeCarneEstragada, _sorteio.NextDouble()))
+            else if (resultado == ResultadoDaBatida.Dano && SorteioDeDrop.Sorteou(definicao.ChanceDeCarneEstragada, _sorteio.NextDouble()))
             {
                 DerrubarCarneEstragada();
             }

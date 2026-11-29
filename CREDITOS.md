@@ -6,12 +6,13 @@ Todos os assets de terceiros usados no jogo, com criador, licença e origem. Est
 
 | Pacote | Versão | Criador | Licença | Origem | No projeto | Usado em |
 |---|---|---|---|---|---|---|
-| Food Kit | 2.0 | Kenney ([www.kenney.nl](https://www.kenney.nl)) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | [kenney.nl/assets/food-kit](https://kenney.nl/assets/food-kit) | `Assets/Terceiros/Kenney/FoodKit/` | Itens coletáveis: `meat-raw` (carne), `fish` (peixe), `whole-ham` (coxa), `cup-coffee` (café), `donut` (rosquinha); produtos que caem das peças do Mercadinho e do mapa de teste: `can` (lata), `soda-can` (refrigerante), `soda-bottle` (garrafa), `cookie` (biscoito); só no mapa de teste: `loaf` (pão), `tomato` (tomate), `popsicle` (picolé) |
+| Food Kit | 2.0 | Kenney ([www.kenney.nl](https://www.kenney.nl)) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | [kenney.nl/assets/food-kit](https://kenney.nl/assets/food-kit) | `Assets/Terceiros/Kenney/FoodKit/` | Itens coletáveis: `meat-raw` (carne), `fish` (peixe), `whole-ham` (coxa), `cup-coffee` (café), `donut` (rosquinha); produtos que caem das peças do Mercadinho e do mapa de teste: `can` (lata), `soda-can` (refrigerante), `soda-bottle` (garrafa), `cookie` (biscoito); só no mapa de teste: `loaf` (pão), `tomato` (tomate), `popsicle` (picolé). Imagens dos cartazes de oferta, em `Assets/Icones/`, geradas a partir de `meat-raw`, `whole-ham`, `pepper` (pimenta), `chocolate`, `donut`, `cheese-cut` (queijo), `loaf`, `cup-coffee`, `bacon`, `fish`, `ice-cream` (sorvete) e `soda-can` |
 | Mini Shop | 2.1 | Kenney ([www.kenney.nl](https://www.kenney.nl)) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | [kenney.nl/assets/mini-shop](https://kenney.nl/assets/mini-shop) | `Assets/Terceiros/Kenney/MiniShop/` | Piso (`floor`), paredes (`wall`) e colunas dos cantos (`column`) da Arena e do Mercadinho; no Mercadinho, prateleiras (`shelf-boxes`, `shelf-bags`), freezers do açougue (`freezers-standing`) e carrinhos (`shopping-cart`) |
 | Cronenberg Monster Creature | — | Joppe Monnens | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [Sketchfab](https://sketchfab.com/3d-models/cronenberg-monster-creature-joppe-monnens-b469c9fe16f84845941bffaae9a06b00) | `Assets/Terceiros/JoppeMonnens/CronenbergMonster/` | Visual do jogador (o Carniça; nos arquivos, "montrengo"), com modificações: texturas em 1K, mapas metálico e rugosidade combinados para o URP, materiais recriados (com tinta bordô e menos brilho), escala e animação procedural |
 | Meat Monstrosity | — | Lu1X-F34 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [Sketchfab](https://sketchfab.com/3d-models/meat-monstrosity-f83d6945d94f4a849f8a514bc5ca987b) | `Assets/Terceiros/Lu1X-F34/MeatMonstrosity/` | Visual do chefe do Mercadinho, com modificações: materiais recriados para o URP (com tinta bordô e menos brilho) e escala |
+| Oferta do Dia (fonte) | Não informada (o arquivo só registra a revisão 1.0) | Eduardo Luiz Ramalho Sobreira | Termos próprios do autor (`Read me -Terms.pdf`, resumo no `LICENSE.txt` da pasta) | [fontesk.com](https://fontesk.com/oferta-do-dia-font/) | `Assets/Terceiros/EduardoRamalho/OfertaDoDia/` | Textos da tela de ofertas, sem modificação do arquivo |
 
-Cada pasta traz o arquivo de licença do pacote (o `License.txt` original da Kenney, ou um `LICENSE.txt` com a atribuição quando o pacote não traz um).
+Cada pasta traz o arquivo de licença do pacote (o `License.txt` original da Kenney, ou um `LICENSE.txt` com a atribuição quando o pacote não traz um). A da fonte traz o PDF original dos termos e um `LICENSE.txt` com o resumo.
 
 **Licenças e obrigação de crédito:**
 - **CC0 1.0** (Kenney): domínio público, não exige crédito. O registro mantém a origem de cada asset.
@@ -20,6 +21,11 @@ Cada pasta traz o arquivo de licença do pacote (o `License.txt` original da Ken
   > "Cronenberg Monster Creature" (https://sketchfab.com/3d-models/cronenberg-monster-creature-joppe-monnens-b469c9fe16f84845941bffaae9a06b00) by Joppe Monnens, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Modified.
 
   > "Meat Monstrosity" (https://sketchfab.com/3d-models/meat-monstrosity-f83d6945d94f4a849f8a514bc5ca987b) by Lu1X-F34, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Modified.
+- **Oferta do Dia** (Eduardo Luiz Ramalho Sobreira): os termos permitem uso **pessoal e comercial**, mas não permitem **vender** a fonte nem **modificá-la** sem autorização. A página de origem informa "Free for commercial use" e credita Eduardo Ramalho. As informações dentro da fonte dizem "All rights reserved" e pedem, se possível, crédito ao autor e uma cópia do trabalho. Texto para a tela de créditos:
+
+  > Fonte "Oferta do Dia", de Eduardo Luiz Ramalho Sobreira (https://fontesk.com/oferta-do-dia-font/).
+
+  **Pendência antes de publicar o jogo ou abrir o repositório:** confirmar com o autor, por escrito, se o arquivo pode ser incluído no jogo e no repositório. Os termos não dizem isso, e a fonte traz a marcação `fsType 4`, que limita a incorporação a visualização e impressão.
 
 ## Como registrar um asset novo
 Ao importar qualquer asset de terceiros (modelo, textura, som, fonte), acrescente uma linha na tabela acima no mesmo conjunto de alterações, com: pacote, versão, criador, licença (com link), página de origem, pasta no projeto e onde é usado. Guarde o arquivo de licença original junto do asset, em `Assets/Terceiros/<Criador>/<Pacote>/`.

@@ -14,5 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: ColetorDeCristais::ColetorDeCristais.Cristais.DefinicaoCristal
   identificador: pao
   nomeExibicao: "P\xE3o"
-  efeitos: []
+  efeitos:
+  - {fileID: 11400000, guid: 5f84fce4845734d46af48f629163e344, type: 2}
   atracaoDoIma: 1
+  experiencia: 1

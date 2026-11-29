@@ -263,10 +263,10 @@ namespace ColetorDeCristais.Testes.Nivel
             Assert.AreEqual(1.5f, Mathf.Abs(nosEixosDaPeca.x), Tolerancia);
         }
 
-        [TestCase("Produto_Pao", "pao", "Pão")]
-        [TestCase("Produto_Tomate", "tomate", "Tomate")]
-        [TestCase("Produto_Picole", "picole", "Picolé")]
-        public void ItensNovos_TemDefinicaoSemEfeito_Atracao_EContorno(string prefab, string identificador, string nome)
+        [TestCase("Produto_Pao", "pao", "Pão", 1)]
+        [TestCase("Produto_Tomate", "tomate", "Tomate", 0)]
+        [TestCase("Produto_Picole", "picole", "Picolé", 0)]
+        public void ItensPorTema_TemDefinicao_Efeitos_Atracao_EContorno(string prefab, string identificador, string nome, int efeitos)
         {
             var item = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Prefabs/{prefab}.prefab");
             Assert.IsNotNull(item, prefab);
@@ -274,7 +274,7 @@ namespace ColetorDeCristais.Testes.Nivel
 
             Assert.AreEqual(identificador, definicao.Identificador);
             Assert.AreEqual(nome, definicao.NomeExibicao);
-            Assert.AreEqual(0, definicao.Efeitos.Count, "sem efeito");
+            Assert.AreEqual(efeitos, definicao.Efeitos.Count, "efeitos");
             Assert.AreEqual(AtracaoDoIma.Reduzida, definicao.AtracaoDoIma);
             Assert.IsNotNull(item.GetComponentInChildren<ColetorDeCristais.Contorno.ContornoDoObjeto>(true), "contorno");
             Assert.IsTrue(item.GetComponent<Collider>().isTrigger);

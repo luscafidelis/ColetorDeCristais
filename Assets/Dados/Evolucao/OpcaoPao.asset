@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a4edb89ebf444a4d94d040e059a88d0, type: 3}
+  m_Name: OpcaoPao
+  m_EditorClassIdentifier: ColetorDeCristais::ColetorDeCristais.Evolucao.OpcaoDeEvolucao
+  nome: "P\xE3o"
+  preco: 1,80
+  unidade: UN
+  explicacao: Tamanho +1/8
+  observacao: Permanente
+  imagem: {fileID: 21300000, guid: 2102acb3c4101c944b66626ac1a35f99, type: 3}
+  efeitos:
+  - {fileID: 11400000, guid: 5f84fce4845734d46af48f629163e344, type: 2}

@@ -21,6 +21,20 @@ namespace ColetorDeCristais.Habilidades
         [Min(0f)]
         [SerializeField] private float recarga = 5f;
 
+        [Tooltip("Menor recarga possível, em segundos, por mais reduções que o personagem tenha.")]
+        [Min(0f)]
+        [SerializeField] private float recargaMinima = 0.5f;
+
+        [Tooltip("Segundos segurando o botão até a carga ficar cheia (só com itens de carga).")]
+        [Min(0f)]
+        [SerializeField] private float tempoDeCarga = 1f;
+
+        /// <summary>Menor recarga possível, em segundos. Nunca é maior que a recarga do asset.</summary>
+        public float RecargaMinima => Mathf.Min(recargaMinima, recarga);
+
+        /// <summary>Segundos segurando o botão até a carga ficar cheia.</summary>
+        public float TempoDeCarga => tempoDeCarga;
+
         /// <summary>Os valores do asset.</summary>
         /// <exception cref="System.ArgumentException">Se algum valor for inválido.</exception>
         public ParametrosDeInvestida Parametros => new ParametrosDeInvestida(multiplicadorDeVelocidade, duracao, recarga);

@@ -14,5 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: ColetorDeCristais::ColetorDeCristais.Cristais.DefinicaoCristal
   identificador: refrigerante
   nomeExibicao: Refrigerante
-  efeitos: []
+  efeitos:
+  - {fileID: 11400000, guid: 3fae2a8a86ea37e4fa0a907a86563565, type: 2}
   atracaoDoIma: 1
+  experiencia: 1

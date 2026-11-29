@@ -5,7 +5,7 @@ namespace ColetorDeCristais.Corpo
 {
     /// <summary>
     /// Dano no corpo, em C# puro: uma batida encolhe o tamanho, dá um tranco e deixa o personagem invulnerável por
-    /// um tempo; abaixo do tamanho mínimo, é derrota.
+    /// um tempo; abaixo do tamanho mínimo, é derrota. Um bloqueio troca o dano e o tranco só pela invulnerabilidade.
     /// </summary>
     public sealed class DanoNoCorpo
     {
@@ -22,8 +22,11 @@ namespace ColetorDeCristais.Corpo
         /// <param name="tamanho">Tamanho do personagem (o atributo do <see cref="CorpoDoJogador"/>).</param>
         /// <param name="direcao">Para onde o personagem é jogado, no chão (x = X, y = Z do mundo).</param>
         /// <param name="parametros">Valores do dano.</param>
+        /// <param name="tentarBloquear">Gasta um bloqueio e devolve <c>true</c> se a batida foi bloqueada (opcional). Só é
+        /// chamado se a batida for causar dano, então a invulnerabilidade não gasta bloqueios.</param>
         /// <exception cref="System.ArgumentNullException">Se o tamanho for nulo.</exception>
-        public ResultadoDaBatida ReceberBatida(Atributo tamanho, Vector2 direcao, ParametrosDeDano parametros)
+        public ResultadoDaBatida ReceberBatida(Atributo tamanho, Vector2 direcao, ParametrosDeDano parametros,
+            System.Func<bool> tentarBloquear = null)
         {
             if (tamanho == null)
             {
@@ -33,6 +36,12 @@ namespace ColetorDeCristais.Corpo
             if (Invulnerabilidade.Ativa)
             {
                 return ResultadoDaBatida.Ignorada;
+            }
+
+            if (tentarBloquear != null && tentarBloquear())
+            {
+                Invulnerabilidade.Iniciar(parametros.TempoDeInvulnerabilidade);
+                return ResultadoDaBatida.Bloqueada;
             }
 
             if (parametros.Dano > 0f)

@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a4edb89ebf444a4d94d040e059a88d0, type: 3}
+  m_Name: OpcaoRefrigerante
+  m_EditorClassIdentifier: ColetorDeCristais::ColetorDeCristais.Evolucao.OpcaoDeEvolucao
+  nome: Refrigerante
+  preco: 0,99
+  unidade: LATA
+  explicacao: Segure o Bote e solte para ir mais longe
+  observacao: 'Carga cheia em 1 s: +50%. Com mais latas, +67%, +75%...'
+  imagem: {fileID: 21300000, guid: e5e7fe08191cc6647bb650e1a57f060b, type: 3}
+  efeitos:
+  - {fileID: 11400000, guid: 3fae2a8a86ea37e4fa0a907a86563565, type: 2}

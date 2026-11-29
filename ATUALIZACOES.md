@@ -444,6 +444,66 @@ O pulo com o Carniça maior e o jogo com teclado, mouse e controle de verdade ai
 
 ---
 
+## 20. Experiência e ofertas
+
+**Para quem joga:** no Mercadinho e no mapa de teste, cada item derrubado e coletado dá 1 ponto de experiência. A carne estragada e os cristais não dão. Aos 3, 9, 27, 81... pontos, o Carniça sobe de nível, o jogo para e aparecem **3 cartazes de oferta de mercado**. É preciso escolher um, com mouse, teclado ou controle, e o efeito vale na hora. O nível e os pontos aparecem embaixo da tela, e o progresso vale por uma partida.
+
+![A tela de ofertas no Mercadinho: três cartazes de mercado amarelos e vermelhos (Pimenta, Chocolate e Peixe), com o do meio selecionado, e a barra de experiência em 3/9](docs/atualizacoes/escolha-de-item.png)
+
+**As 12 ofertas:**
+- **Carne crua:** tamanho +1/6.
+- **Pão:** tamanho +1/8.
+- **Bacon:** tamanho +1/3, mas velocidade -20%.
+- **Coxa:** velocidade +30% por 5 s e depois +0,3 m/s para sempre.
+- **Peixe:** velocidade +0,2 m/s e recarga do Bote -0,25 s.
+- **Pimenta:** recarga do Bote -0,5 s, até o mínimo de 0,5 s.
+- **Chocolate:** distância do Bote +10%.
+- **Café:** o Bote ricocheteia em paredes, peças do mercado e carrinhos. O primeiro café dá 1 ricochete, e cada café a mais dobra. Cada ricochete recomeça a distância inteira.
+- **Refrigerante:** segurar o botão do Bote carrega, e soltar dispara. Com a carga cheia, em 1 s, ele vai 50% mais longe (67% com dois refrigerantes e 75% com três). Durante a carga, o Carniça só gira. Uma batida cancela a carga.
+- **Sorvete:** cria uma barreira de gelo. Cada sorvete dá 1 bloqueio, e volta 1 a cada 20 s. Um bloqueio evita o dano, o tranco e a carne estragada. Enquanto houver um pronto, os carrinhos próximos andam 50% mais devagar. Um anel azul-claro mostra essa distância, que aumenta com mais sorvetes. A pimenta e o peixe também diminuem a recarga da barreira.
+- **Rosquinha:** libera o Faro. Só aparece enquanto ele está bloqueado.
+- **Queijo:** o Faro puxa comidas e produtos de 0,5 m mais longe. Só aparece com o Faro liberado.
+
+**Também no chão:** o café, o peixe, o pão e o refrigerante têm o mesmo efeito quando são coletados. O café e o peixe valem também na **Arena**, que não tem experiência nem ofertas. O café do chão já dá o primeiro ricochete.
+
+**Pausa:** durante a escolha, tudo para e depois continua, até um Bote sobre o vão. Se a onda for acabar no mesmo instante, a escolha vem antes. Se o Carniça perder, a derrota vem antes.
+
+**Por dentro:**
+- Novo sistema `Evolucao` (`Assets/Scripts/Evolucao/`): progresso, sorteio, pausa e escolha. Os pontos de cada item ficam na `DefinicaoCristal`, e cada oferta é um asset `OpcaoDeEvolucao`.
+- As ofertas usam os `EfeitoDeCristal`, e os bônus numéricos usam `Atributo` e `Modificador`. Entram efeitos de ricochete, carga, recarga, duração do Bote, alcance do Faro e barreira.
+- `GatilhoDaInvestida` decide quando o Bote carrega e dispara. `BarreiraDeGelo` controla os bloqueios e a recarga, e os carrinhos leem a lentidão pela `BarreiraDoJogador`.
+- O peixe tem uma definição própria (`Peixe`), em vez de usar a `CristalBase`.
+- A tela é feita por código (`PainelDeEscolha`, `CartazDeOferta` e `FaixaDoCartaz`), com cores próprias (`CoresDoCartaz`) e a fonte **Oferta do Dia**. As imagens vêm dos modelos do Food Kit, pelo `GeradorDeIcones`.
+- A cena `Arena` não muda. Na `Mercadinho`, entraram os componentes da experiência, da escolha e da barreira. No mapa de teste, o montador os configura.
+- **Fonte:** antes de publicar o jogo ou abrir o repositório, ainda é preciso confirmar com o autor se o arquivo pode ser incluído (ver [`CREDITOS.md`](CREDITOS.md)).
+
+**Validação:** 731 testes EditMode passando, 171 deles novos. Eles conferem, entre outras coisas, as metas, o sorteio, quando cada oferta aparece, os efeitos, o ricochete, a carga, a barreira, a pausa, o fim da onda, a derrota, e se os textos dos cartazes cabem e têm todos os caracteres na fonte.
+
+Em Play Mode, pela CLI, com o Carniça posicionado e os Botes iniciados por código (a carga e o teste sobre o vão usaram um controle virtual). Alguns testes desligaram os carrinhos, zeraram a recarga, deram pontos ou aplicaram efeitos por código:
+- **Experiência:** no Mercadinho, 3 Botes nos freezers e 3 coletas levaram a 3/9 e abriram 3 ofertas diferentes. No mapa de teste, a carne estragada e o cristal não deram pontos, e 3 coletas abriram a escolha. A barra também foi conferida em 81/243, com pontos dados por código.
+- **Ofertas:** os efeitos de Carne crua, Pão, Bacon, Coxa, Peixe, Pimenta, Chocolate, Rosquinha, Queijo e Sorvete foram conferidos com escolhas confirmadas no painel, algumas com as ofertas trocadas por código. Os do Café e do Refrigerante foram conferidos fora do painel. A Rosquinha deixou de estar disponível com o Faro liberado, e o Queijo passou a estar. A Pimenta deixou de estar disponível em 0,5 s.
+- **Pausa:** um bônus da Coxa e um item em queda ficaram parados por 7 s reais e depois continuaram. Durante um Bote sobre o vão, uma escolha parou o Bote, o cronômetro, os carrinhos, a recarga e os itens. Depois, ele chegou ao outro lado, sem um segundo Bote.
+- **Fim da onda e derrota:** a escolha veio antes do fim da onda, tanto com o último item quanto com o fim do tempo. A derrota no mesmo quadro não abriu o painel, e a derrota com ele aberto o fechou. Depois de recomeçar, voltaram o nível 1, 0/3 e a velocidade normal do jogo.
+- **Ricochete:** foram 40 Botes no mapa de teste, com os carrinhos desligados. Nenhum caiu no vão nem subiu em peças. O efeito mais forte, com 16 ricochetes, fez um caminho de até 55,7 m. Alguns itens coletados no caminho aumentaram a velocidade. Cada Bote coletou de 0 a 3 itens que dão pontos.
+
+  | Ricochetes | Itens derrubados por Bote |
+  |---|---|
+  | 1 ou 2 | 0 a 3 |
+  | 4 | 0 a 4 |
+  | 8 | 1 a 8 |
+  | 16 | 0 a 10 |
+
+- **Carrinhos:** de frente e sem ricochetes, o Carniça levou a batida. Com 1 ricochete, ele voltou sem levar. Depois do Bote, o carrinho bateu normalmente.
+- **Carga:** com um Chocolate, o Bote andou 4,81 m sem carga e 7,22 m com a carga cheia. Durante a carga, o Carniça girou sem andar. Uma batida sem bloqueio a cancelou, e a recarga não foi gasta. Soltar o botão durante uma escolha a descartou; segurá-lo até o fim a manteve.
+- **Barreira:** o bloqueio evitou o dano e o tranco, e o carrinho continuou empurrando. O carrinho andou a 2 m/s a 2,1 m do Carniça e a 1 m/s a 1,6 m, e voltou a 2 m/s com o bloqueio gasto. O bloqueio voltou depois de 20 s.
+- **Arena:** não apareceram a barra nem o painel. A coleta e o Faro funcionaram. O café deu 1 ricochete, e o Bote voltou da mureta. O peixe mudou a velocidade e a recarga.
+- **Tela:** os cartazes foram conferidos em 16:9, 16:10 e 4:3, com a escala de cada tela aplicada por código. O direcional e o botão Sul de um controle virtual e um clique simulado escolheram uma oferta. A captura acima é da câmera do jogo.
+- O Console ficou sem erros nem avisos nesses testes.
+
+O teclado, o mouse e o controle de verdade, o ritmo das escolhas, o equilíbrio dos itens, o pulo com o Carniça maior e chegar a 27 pontos numa partida normal ainda não foram conferidos.
+
+---
+
 ## Como registrar uma nova atualização
 1. Acrescente uma seção no fim, com o próximo número, seguindo o mesmo formato: **Para quem joga**, **Por dentro** e **Validação**, com o número de testes passando.
 2. Não registre aqui planejamento, cronograma ou dados pessoais (veja a regra no `CLAUDE.md`).

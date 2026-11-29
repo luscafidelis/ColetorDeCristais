@@ -46,6 +46,11 @@ namespace ColetorDeCristais.Movimento
         /// </summary>
         public bool Suspenso { get; set; }
 
+        /// <summary>
+        /// Quando <c>true</c>, o personagem fica parado e só gira para o lado da entrada (ex.: carregando a investida).
+        /// </summary>
+        public bool SoGirar { get; set; }
+
         private void Awake()
         {
             _controlador = GetComponent<CharacterController>();
@@ -84,8 +89,10 @@ namespace ColetorDeCristais.Movimento
 
             var entrada = LerEntrada();
 
-            var deslocamento = CalculadoraDeMovimento.CalcularDeslocamento(entrada, Velocidade.ValorFinal, deltaTempo);
-            _controlador.Move(deslocamento);
+            if (!SoGirar)
+            {
+                _controlador.Move(CalculadoraDeMovimento.CalcularDeslocamento(entrada, Velocidade.ValorFinal, deltaTempo));
+            }
 
             if (CalculadoraDeMovimento.TentarCalcularAnguloAlvo(entrada, out var anguloAlvo))
             {

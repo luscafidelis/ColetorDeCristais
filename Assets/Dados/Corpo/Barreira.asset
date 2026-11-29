@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: afe9e1fac8553c34b83e5f37de7eb208, type: 3}
+  m_Name: Barreira
+  m_EditorClassIdentifier: ColetorDeCristais::ColetorDeCristais.Corpo.DefinicaoBarreira
+  recarga: 20
+  recargaMinima: 0.5
+  raio: 2
+  lentidao: 0.5
+  materialDoAnel: {fileID: 2100000, guid: 0f1ee110986f57344a7295808e611fc7, type: 2}
+  larguraDoAnel: 0.12
+  alturaDoAnel: 0.03

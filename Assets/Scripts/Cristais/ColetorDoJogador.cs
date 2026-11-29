@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using ColetorDeCristais.Evolucao;
 using UnityEngine;
 
 namespace ColetorDeCristais.Cristais
@@ -13,8 +15,8 @@ namespace ColetorDeCristais.Cristais
         public ContadorDeColeta Contador { get; } = new ContadorDeColeta();
 
         /// <summary>
-        /// Registra a coleta de um cristal e aplica os efeitos da definição dele.
-        /// Chamado pelo <see cref="CristalColetavel"/>.
+        /// Registra a coleta de um cristal, dá a experiência dele (se o jogador tiver
+        /// <see cref="ExperienciaDoJogador"/>) e aplica os efeitos. Chamado pelo <see cref="CristalColetavel"/>.
         /// </summary>
         /// <param name="definicao">Definição do cristal coletado.</param>
         public void Registrar(DefinicaoCristal definicao)
@@ -28,7 +30,28 @@ namespace ColetorDeCristais.Cristais
             Contador.Registrar(definicao.Identificador);
             Debug.Log($"Cristal coletado: {definicao.NomeExibicao} ({definicao.Identificador}). Total: {Contador.Total}.", this);
 
-            foreach (var efeito in definicao.Efeitos)
+            if (TryGetComponent<ExperienciaDoJogador>(out var experiencia))
+            {
+                experiencia.Ganhar(definicao.Experiencia);
+            }
+
+            AplicarEfeitos(definicao.Efeitos);
+        }
+
+        /// <summary>
+        /// Aplica efeitos neste jogador, em ordem, sem contar como coleta nem dar experiência. Usado pela coleta e
+        /// pelas ofertas.
+        /// </summary>
+        /// <param name="efeitos">Os efeitos (nulos na lista são ignorados).</param>
+        /// <exception cref="ArgumentNullException">Se a lista for nula.</exception>
+        public void AplicarEfeitos(IReadOnlyList<EfeitoDeCristal> efeitos)
+        {
+            if (efeitos == null)
+            {
+                throw new ArgumentNullException(nameof(efeitos));
+            }
+
+            foreach (var efeito in efeitos)
             {
                 if (efeito == null)
                 {

@@ -44,6 +44,9 @@ namespace ColetorDeCristais.Nivel
         /// <summary>Corpo do jogador (nulo se faltar): recebe as batidas dos carrinhos.</summary>
         public CorpoDoJogador CorpoDoJogador { get; private set; }
 
+        /// <summary>Barreira de gelo do jogador (nula se faltar): deixa os carrinhos próximos lentos.</summary>
+        public BarreiraDoJogador BarreiraDoJogador { get; private set; }
+
         /// <summary>Investida do jogador (nula se faltar).</summary>
         public InvestidaDoJogador InvestidaDoJogador { get; private set; }
 
@@ -71,6 +74,7 @@ namespace ColetorDeCristais.Nivel
             ControleDoJogador = jogador.GetComponent<CharacterController>();
             InvestidaDoJogador = jogador.GetComponent<InvestidaDoJogador>();
             CorpoDoJogador = jogador.GetComponent<CorpoDoJogador>();
+            BarreiraDoJogador = jogador.GetComponent<BarreiraDoJogador>();
         }
 
         private void LateUpdate()
