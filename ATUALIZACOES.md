@@ -640,6 +640,63 @@ Ainda não foram conferidos: o movimento da câmera com o teclado e o controle d
 
 ---
 
+## 25. Cartazes menores e paredes nas bordas do vão
+
+**Para quem joga:** os cartazes ficaram **bem menores** e cobrem menos a tela. O cartaz lateral tem o mesmo tamanho em qualquer tela, com letras maiores em relação a ele. Os das paredes ficam em pé e encostados nelas. Agora são **10** (antes, 7), nas paredes norte e leste do fundo e na nordeste, e um deles está torto. As paredes novas do vão não têm cartazes.
+
+As bordas do vão ganharam **paredes**, abertas só no lugar do pulo. A abertura, a entrada do fundo e a largura do vão não mudam. Um Bote reto passa igual, mas **um Bote na diagonal pode bater nas paredes**. Os freezers da borda foram para trás delas, e a passagem do fundo ficou mais estreita.
+
+Um Carniça grande **não sobe mais nas paredes e nas peças**. A Arena não muda.
+
+![O começo da partida: o cartaz lateral pequeno no canto direito, as paredes novas nas bordas do vão, sem cartazes, e dois cartazes da parede nordeste, parte deles atrás do lateral](docs/atualizacoes/cartazes-menores.png)
+
+![As paredes nas bordas do vão, com colunas nas pontas: a abertura do salão, em frente ao Carniça, e a entrada do fundo. À direita, os cartazes da parede nordeste](docs/atualizacoes/paredes-do-vao.png)
+
+![O fundo do Mercadinho: cinco cartazes na parede norte, o primeiro torto, um menor acima dos freezers da parede leste e, à direita, os da nordeste. As paredes do vão não têm cartazes](docs/atualizacoes/cartazes-do-fundo.png)
+
+**Por dentro:**
+- **Cartaz lateral:** 164 × 282 numa tela de 1080 de altura (antes, até 349 × 598). Ele é montado já nesse tamanho, com organização própria: a dica tem letras de pelo menos 18, em até 4 linhas, e o lembrete, de 15, em uma linha. A conta que dependia da largura da tela saiu. Os cartazes das telas de ofertas e de pausa não mudam.
+- **Cartazes das paredes:** 10, com 0,56 × 1,03 m (antes, 7 com 1,3 × 2,4 m): 5 na parede norte do fundo, 1 na leste e 4 na nordeste. O novo `LugarDoCartaz`, em C# puro, descreve o lugar, o lado, a inclinação e a escala de cada um. O torto sobe para não entrar no chão, e o da parede leste diminui para caber acima dos freezers.
+- **Paredes:** `PlantaDoMercadinho.ParedesDoVao` tem 4 paredes de 0,6 m de espessura, com colunas nas pontas livres. As do sul ficam sobre o vão, com uma base escura até o fundo dele. A colisão tem o comprimento exato, para não estreitar as aberturas.
+- **Freezers:** foram 0,6 m para trás, e a passagem entre eles e as geladeiras do fundo caiu de 2,63 para 2,03 m. O balcão a leste da entrada perdeu o freezer do canto, que não tinha posição conhecida de onde um Bote o alcançasse. São 15 freezers (antes, 16) e **78 peças que derrubam itens** (antes, 79). O primeiro freezer da parede leste (`Acougue_3_Peca_1`) ficou quase todo atrás do outro balcão e quase sempre fora de alcance.
+- **Colisões mais altas:** as das paredes e das peças sólidas agora têm 6 m. Com cerca de 1 m, um Carniça a partir do tamanho 1,25, mais ou menos, subia ao encostar nelas e, sem gravidade, continuava no alto. Essa falha já existia, mas, com a passagem mais estreita, um Carniça no tamanho 2 subia nos freezers e saía do mapa. A aparência e a base das colisões não mudam. `PrateleiraSecreta` ganhou o campo *Altura Da Peca*, para os itens saírem da mesma altura de antes.
+- **Limite de tamanho:** com a passagem de 2,03 m, um Carniça maior que ela não vai para os lados do fundo. Antes, o tamanho 2,25 passava.
+- **Cena:** na primeira montagem, só mudaram as paredes novas com as colunas, as colisões e as bases delas, os freezers, os cartazes e as listas de filhos dos objetos que os contêm. No asset de nível, só os dois balcões de freezers do vão mudaram. Na segunda, para as colisões, só mudaram o tamanho e o centro de 100 caixas e a *Altura Da Peca* de 78 peças. Depois dela, só os cartazes mudaram. A terceira montagem tinha só 4, todos nas paredes do vão. A quarta, que é a atual, só difere da segunda porque não tem esses 4 cartazes, o que também muda a lista de filhos do objeto que contém os cartazes. O asset de nível é o mesmo desde a primeira.
+
+**Validação:** 1011 testes EditMode passando (eram 965). Os novos conferem:
+- o cartaz lateral no canto e acima da HUD em várias larguras de tela, e as 14 dicas e o lembrete com as letras mínimas;
+- os cartazes na frente da parede certa, sem sobrepor peças, colunas ou outros cartazes, e nenhum nas paredes do vão;
+- o cartaz torto acima do chão, o da parede leste entre os freezers e o topo da parede e os valores inválidos;
+- as paredes, as colunas e as aberturas com corredores de 1,8, 2,1 e 2,3 m, e a passagem do fundo;
+- na cena, as paredes iguais à planta, as colisões altas e a altura de onde os itens saem.
+
+Em Play Mode, pela CLI, com um controle virtual e o Carniça posicionado por código. Nos testes de movimento, os carrinhos e a conferência da queda ficaram desligados, e as quedas foram contadas aplicando a `RegraDeQueda` ao ponto final de cada Bote. A queda de verdade só foi testada andando pela abertura. Nos testes com muitos Botes, as ofertas também ficaram desligadas, e os itens que já estavam na cena, escondidos. Nos da interface, as coletas, as escolhas de ofertas, o fim da onda e a derrota foram iniciados por código. Para comparar, as paredes novas foram desligadas e os freezers da borda voltaram ao lugar antigo, só na memória.
+
+Os testes abaixo já tinham as colisões mais altas e são da segunda montagem. Na terceira, o teste das paredes foi refeito, e 7 tamanhos pequenos foram testados. **Nenhum deles foi repetido na montagem atual**, que só difere dessas duas nos cartazes, sem colisão. Nela, rodaram os testes EditMode e foram feitas as capturas:
+- **Subida:** nenhuma, em 10 tamanhos de 0,5 a 2,5, com Botes retos e na diagonal contra paredes antigas e novas, geladeiras, freezers e quinas da entrada. Também nenhuma em 7 tamanhos de 1 a 2, andando contra a parede sul e com 6 Botes seguidos nela e na parede nova a oeste da entrada.
+- **Pulo reto:** nos tamanhos 0,33, 0,5, 1, 1,5 e 2, em vários pontos da abertura e na velocidade base, os resultados e os pontos finais da ida e da volta foram iguais com e sem as paredes. Todos os Botes de volta passaram. Na ida, as falhas também acontecem sem as paredes.
+- **Pulo na diagonal:** 24 comparações de 10 Botes, a 10, 20 e 30°, nos tamanhos 0,5 e 1, sem ricochete e com 1. Só uma piorou: com 1 ricochete, no tamanho 1, a volta a 20° foi de 1 queda para 2. Várias melhoraram.
+- **Paredes:** em nenhum quadro o Carniça ficou dentro de uma parede nova, em Botes nos tamanhos 0,1, 0,5, 1 e 2, sem ricochete e com 1, e andando na entrada em 0,1, 0,5, 1 e 1,5. Alguns Botes na diagonal perto das pontas contornaram a parede pela abertura ou pela entrada.
+- **Passagem do fundo:** do tamanho 1 ao 2, o Carniça andou para os dois lados. Em 2,1, 2,25, 2,4 e 3, não foi para os lados e continuou dentro do mapa. Em 2,4 e 3, ele foi colocado por código na entrada, onde não cabe.
+- **Itens:** em 9 tipos de peça, os itens saíram de 1,00 a 1,70 m, subiram até 1,21 a 1,72 m e pararam a 0,8 m. Os 11 itens do fundo foram coletados, inclusive a rosquinha.
+- **Freezers:** no tamanho 1, 13 dos 15 derrubaram itens, e os 227 itens caíram em lugares bons. O `Acougue_3_Peca_4` já estava fora de alcance. O `Acougue_3_Peca_1` derrubou itens em 5 tamanhos de 0,1667 a 0,4167, mas em nenhum dos 45 Botes de cada tamanho em 0,5, 0,6667 e 1.
+- **Queda:** andando pela abertura, o Carniça caiu e perdeu, e o recomeço funcionou.
+- **Interface e Arena:** os cartazes laterais entraram na fila, trocaram e saíram, e a pausa, as ofertas, a passagem do chefe, a derrota e o recomeço funcionaram como antes. A Arena não tem cartazes nem pausa, e a cena dela não mudou.
+- **Tamanhos pequenos:** na terceira montagem, o Carniça andou os mesmos 2,33 m em 40 quadros nos 7 tamanhos testados, de 0,0833 a 0,3333. Em outro teste, na segunda, batidas de carrinhos o levaram a 0,0833 e a 0,125. Nos dois, ele continuou andando, inclusive depois da pausa e da passagem do chefe, e deu o Bote. Os itens e o Carniça foram posicionados por código, com as ofertas desligadas. Também na segunda montagem do Mercadinho, e na Arena, em 10 tamanhos de 0,0625 a 1 definidos por código, ele também andou, deu o Bote e ricocheteou numa parede, sem erros ou avisos.
+- Nenhum erro ou aviso apareceu no Console nos testes feitos na terceira montagem, nem nas capturas da atual.
+
+**Ao testar por código**, não desligue e religue o `CharacterController` para mudar o Carniça de lugar. Abaixo do tamanho 0,15, a Unity não recria a cápsula, porque o *Step Offset* (0,3) passa da altura dela: o Carniça para de andar, e o Console mostra erros. Isso aconteceu com uma versão anterior dos roteiros de teste, e os resultados abaixo de 0,15 foram refeitos. Mude a posição e chame `Physics.SyncTransforms()`. O jogo não faz esse religamento.
+
+Só antes das colisões mais altas, os freezers foram testados nos tamanhos 0,17, 0,33 e 0,5. Em todos, os itens caíram em lugares bons.
+
+As capturas acima são da câmera do jogo, em 1920×1080, com a posição e o tamanho (0,5) do Carniça ajustados por código. Elas são da montagem atual, e o cartaz lateral também foi conferido nela em 16:10 e 4:3. Nas capturas, o cronômetro não cobre nenhum cartaz das paredes. No começo da partida, o cartaz lateral cobre parte dos cartazes da parede nordeste em 16:9 e 16:10. Em 4:3, não cobre nenhum.
+
+Os riscos nas bordas do vão, uma falha que já existia, continuam.
+
+Ainda não foram conferidos: o pulo, os Botes na diagonal, o fundo mais estreito e os tamanhos pequenos com o teclado e o controle de verdade, a escolha de ofertas com o Carniça pequeno, a leitura dos cartazes durante o jogo e uma partida completa no tempo normal.
+
+---
+
 ## Como registrar uma nova atualização
 1. Acrescente uma seção no fim, com o próximo número, seguindo o mesmo formato: **Para quem joga**, **Por dentro** e **Validação**, com o número de testes passando.
 2. Não registre aqui planejamento, cronograma ou dados pessoais (veja a regra no `CLAUDE.md`).

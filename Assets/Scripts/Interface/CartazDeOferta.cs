@@ -22,7 +22,7 @@ namespace ColetorDeCristais.Interface
     /// </remarks>
     public class CartazDeOferta : MonoBehaviour, IPointerEnterHandler, ISelectHandler
     {
-        /// <summary>Menor tamanho de letra do cartaz, em unidades de referência.</summary>
+        /// <summary>Menor tamanho de letra dos cartazes das telas de ofertas e de pausa, em unidades de referência.</summary>
         public const int TamanhoMinimoDoTexto = 24;
 
         private RectTransform _borda;
@@ -63,7 +63,7 @@ namespace ColetorDeCristais.Interface
         /// <param name="indice">Posição na fileira, a partir de zero (nome do objeto e tecla).</param>
         public static CartazDeOferta Criar(Transform pai, Font fonte, int indice)
         {
-            var cartaz = CriarVazio(pai, $"Cartaz_{indice + 1}", MedidasDosCartazes.Altura);
+            var cartaz = CriarVazio(pai, $"Cartaz_{indice + 1}", MedidasDosCartazes.Largura, MedidasDosCartazes.Altura);
             var raiz = (RectTransform)cartaz.transform;
             cartaz._borda = ElementosDeInterface.CriarImagem(raiz, "Borda", CoresDoCartaz.Branco, -MedidasDosCartazes.Borda).rectTransform;
             var moldura = cartaz.MontarParteComum(raiz, fonte);
@@ -84,49 +84,58 @@ namespace ColetorDeCristais.Interface
                 throw new ArgumentException("O cartaz da tela de ofertas é criado por Criar.", nameof(modo));
             }
 
-            var aviso = modo == ModoDoCartaz.Aviso;
-            var cartaz = CriarVazio(pai, aviso ? "CartazDeAviso" : "CartazDeDetalhes",
-                aviso ? MedidasDosCartazes.AlturaDoAviso : MedidasDosCartazes.AlturaDosDetalhes);
-            var raiz = (RectTransform)cartaz.transform;
-            cartaz.MontarParteComum(raiz, fonte);
-            if (aviso)
+            if (modo == ModoDoCartaz.Aviso)
             {
-                cartaz.MontarDica(raiz, fonte);
-            }
-            else
-            {
-                cartaz.MontarEfeito(raiz, fonte);
+                var lateral = CriarVazio(pai, "CartazDeAviso", MedidasDoAviso.Largura, MedidasDoAviso.Altura);
+                lateral.MontarAviso((RectTransform)lateral.transform, fonte);
+                return lateral;
             }
 
+            var cartaz = CriarVazio(pai, "CartazDeDetalhes", MedidasDosCartazes.Largura, MedidasDosCartazes.AlturaDosDetalhes);
+            var raiz = (RectTransform)cartaz.transform;
+            cartaz.MontarParteComum(raiz, fonte);
+            cartaz.MontarEfeito(raiz, fonte);
             return cartaz;
         }
 
-        private static CartazDeOferta CriarVazio(Transform pai, string nome, float altura)
+        private static CartazDeOferta CriarVazio(Transform pai, string nome, float largura, float altura)
         {
             var raiz = ElementosDeInterface.CriarRetangulo(pai, nome);
-            raiz.sizeDelta = new Vector2(MedidasDosCartazes.Largura, altura);
+            raiz.sizeDelta = new Vector2(largura, altura);
             return raiz.gameObject.AddComponent<CartazDeOferta>();
         }
 
-        // Da faixa até o preço. Devolve a moldura.
-        private UnityEngine.UI.Image MontarParteComum(RectTransform raiz, Font fonte)
+        // A moldura, o fundo e a faixa, sem os textos. Devolve a moldura.
+        private static UnityEngine.UI.Image MontarFundo(RectTransform raiz, float borda, float alturaDaFaixa)
         {
             var moldura = ElementosDeInterface.CriarImagem(raiz, "Moldura", CoresDoCartaz.Vermelho, 0f);
-            ElementosDeInterface.CriarImagem(raiz, "Fundo", CoresDoCartaz.Fundo, 12f);
+            ElementosDeInterface.CriarImagem(raiz, "Fundo", CoresDoCartaz.Fundo, borda);
 
-            var faixa = ElementosDeInterface.Area(raiz, "Faixa", 0f, 170f, 0f);
+            var faixa = ElementosDeInterface.Area(raiz, "Faixa", 0f, alturaDaFaixa, 0f);
             var desenhoDaFaixa = faixa.gameObject.AddComponent<FaixaDoCartaz>();
             desenhoDaFaixa.color = CoresDoCartaz.Vermelho;
             desenhoDaFaixa.raycastTarget = false;
+            return moldura;
+        }
+
+        private void MontarImagem(RectTransform raiz, float topo, float altura, float margemDosLados)
+        {
+            var area = ElementosDeInterface.Area(raiz, "Imagem", topo, altura, margemDosLados);
+            _imagem = area.gameObject.AddComponent<UnityEngine.UI.Image>();
+            _imagem.preserveAspect = true;
+            _imagem.raycastTarget = false;
+        }
+
+        // Da faixa até o preço, nos cartazes das telas de ofertas e de pausa. Devolve a moldura.
+        private UnityEngine.UI.Image MontarParteComum(RectTransform raiz, Font fonte)
+        {
+            var moldura = MontarFundo(raiz, 12f, 170f);
             Texto(raiz, "TextoDaFaixa", fonte, 10f, 110f, 88, CoresDoCartaz.Branco, 4f).text = TextoDaFaixa;
 
             // Abaixo da ponta da faixa, para o acento de "Pão" não encostar nela.
             _nome = Texto(raiz, "Nome", fonte, 182f, 64f, 60, CoresDoCartaz.Preto, 0f);
 
-            var areaDaImagem = ElementosDeInterface.Area(raiz, "Imagem", 248f, 156f, 100f);
-            _imagem = areaDaImagem.gameObject.AddComponent<UnityEngine.UI.Image>();
-            _imagem.preserveAspect = true;
-            _imagem.raycastTarget = false;
+            MontarImagem(raiz, 248f, 156f, 100f);
 
             // O preço fica no meio, com a moeda no alto, à esquerda, e a unidade embaixo, à direita.
             var moeda = Texto(raiz, "Moeda", fonte, 408f, 54f, 44, CoresDoCartaz.Vermelho, 0f);
@@ -149,20 +158,52 @@ namespace ColetorDeCristais.Interface
         {
             _explicacao = Texto(raiz, "Explicacao", fonte, 532f, 84f, 40, CoresDoCartaz.Preto, 0f);
 
-            CriarFundoCreme(raiz, "FundoDaObservacao", 618f, 84f);
+            CriarFundoCreme(raiz, "FundoDaObservacao", 618f, 84f, 20f);
             _observacao = Texto(raiz, "Observacao", fonte, 622f, 76f, 30, CoresDoCartaz.Preto, 0f);
         }
 
-        private void MontarDica(RectTransform raiz, Font fonte)
+        // O cartaz lateral inteiro, com organização própria: a faixa, o nome, a imagem e o preço são menores, em relação
+        // ao cartaz, que nos outros, para sobrar espaço para a dica e o lembrete.
+        private void MontarAviso(RectTransform raiz, Font fonte)
         {
-            _dica = Texto(raiz, "Dica", fonte, 532f, 104f, 36, CoresDoCartaz.Preto, 0f);
-            CriarFundoCreme(raiz, "FundoDoLembrete", 640f, 42f);
-            Texto(raiz, "Lembrete", fonte, 642f, 38f, 28, CoresDoCartaz.Preto, 0f).text = TextoDoLembrete;
+            UnityEngine.UI.Text Criar(string nome, float topo, float altura, float margemDosLados, int tamanho,
+                int tamanhoMinimo, Color cor, float sombra = 0f) =>
+                ElementosDeInterface.ConfigurarTexto(
+                    ElementosDeInterface.Area(raiz, nome, topo, altura, margemDosLados).gameObject, fonte, tamanho,
+                    tamanhoMinimo, cor, sombra);
+
+            MontarFundo(raiz, 5f, 50f);
+            Criar("TextoDaFaixa", 3f, 32f, 8f, 28, 28, CoresDoCartaz.Branco, 2f).text = TextoDaFaixa;
+            _nome = Criar("Nome", 52f, 23f, 8f, 21, 15, CoresDoCartaz.Preto);
+            MontarImagem(raiz, 75f, 44f, 40f);
+
+            // Como nos outros cartazes: a moeda no alto, à esquerda do preço, e a unidade embaixo, à direita.
+            var moeda = Criar("Moeda", 121f, 20f, 0f, 16, 16, CoresDoCartaz.Vermelho);
+            NaLinhaDoPreco(moeda, 8f, 30f, TextAnchor.UpperLeft);
+            moeda.text = TextoDaMoeda;
+            _preco = Criar("Preco", 117f, 43f, 0f, 42, 36, CoresDoCartaz.Vermelho, 2f);
+            NaLinhaDoPreco(_preco, 27f, 120f, TextAnchor.MiddleRight);
+            _unidade = Criar("Unidade", 138f, 20f, 0f, 14, 14, CoresDoCartaz.Vermelho);
+            NaLinhaDoPreco(_unidade, 122f, 157f, TextAnchor.LowerLeft);
+
+            _dica = Criar("Dica", 161f, 88f, 8f, 21, MedidasDoAviso.LetraMinimaDaDica, CoresDoCartaz.Preto);
+            CriarFundoCreme(raiz, "FundoDoLembrete", 252f, 23f, 5f);
+            Criar("Lembrete", 252f, 23f, 5f, MedidasDoAviso.LetraDoLembrete, MedidasDoAviso.LetraDoLembrete,
+                CoresDoCartaz.Preto).text = TextoDoLembrete;
         }
 
-        private static void CriarFundoCreme(Transform raiz, string nome, float topo, float altura)
+        // Um texto da linha do preço do cartaz lateral, que vai do começo ao fim dados, a partir do lado esquerdo.
+        private static void NaLinhaDoPreco(UnityEngine.UI.Text texto, float inicio, float fim, TextAnchor alinhamento)
         {
-            var desenho = ElementosDeInterface.Area(raiz, nome, topo, altura, 20f).gameObject.AddComponent<UnityEngine.UI.Image>();
+            var area = texto.rectTransform;
+            area.offsetMin = new Vector2(inicio, area.offsetMin.y);
+            area.offsetMax = new Vector2(fim - MedidasDoAviso.Largura, area.offsetMax.y);
+            texto.alignment = alinhamento;
+        }
+
+        private static void CriarFundoCreme(Transform raiz, string nome, float topo, float altura, float margemDosLados)
+        {
+            var desenho = ElementosDeInterface.Area(raiz, nome, topo, altura, margemDosLados).gameObject.AddComponent<UnityEngine.UI.Image>();
             desenho.color = CoresDoCartaz.Creme;
             desenho.raycastTarget = false;
         }

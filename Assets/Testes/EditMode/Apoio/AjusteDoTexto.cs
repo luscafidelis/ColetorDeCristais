@@ -24,5 +24,18 @@ namespace ColetorDeCristais.Testes.Apoio
             var palavra = texto.text.Split(' ', '\n').Max(parte => gerador.GetPreferredWidth(parte, ajuste));
             return altura <= area.y && palavra <= area.x;
         }
+
+        /// <summary>Quantas linhas o texto ocupa na largura da área dele, com a menor letra permitida.</summary>
+        public static int Linhas(UnityEngine.UI.Text texto)
+        {
+            var ajuste = texto.GetGenerationSettings(((RectTransform)texto.transform).rect.size);
+            ajuste.scaleFactor = 1f;
+            ajuste.resizeTextForBestFit = false;
+            ajuste.fontSize = texto.resizeTextMinSize;
+            ajuste.verticalOverflow = VerticalWrapMode.Overflow;
+            var gerador = new TextGenerator();
+            gerador.Populate(texto.text, ajuste);
+            return gerador.lineCount;
+        }
     }
 }

@@ -10,6 +10,15 @@ namespace ColetorDeCristais.Testes.Nivel
     /// <summary>Testes de <see cref="EstadoDaPrateleira"/> (o segredo das prateleiras).</summary>
     public class EstadoDaPrateleiraTestes
     {
+        [TestCase(0f, 6f, 1.42f, 1.42f)]
+        [TestCase(0.5f, 6f, 1f, 1.5f)]
+        [TestCase(0f, 2f, 0f, 2f)]
+        [TestCase(0f, 2f, -1f, 2f)]
+        [TestCase(0f, 2f, 3f, 2f)]
+        [TestCase(0f, 2f, float.NaN, 2f)]
+        public void AlturaDaSaida_AltoDaPeca_OuTopoDaColisao(float baseDaColisao, float topo, float alturaDaPeca, float esperada) =>
+            Assert.AreEqual(esperada, EstadoDaPrateleira.AlturaDaSaida(baseDaColisao, topo, alturaDaPeca), 0.0001f);
+
         private const float Tolerancia = 0.0001f;
 
         // Prateleira de 1 m de largura (x) e 2 m de comprimento (z), no lado oeste de um corredor.

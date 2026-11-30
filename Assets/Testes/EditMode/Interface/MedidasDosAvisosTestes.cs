@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using ColetorDeCristais.Ferramentas;
 using ColetorDeCristais.Interface;
 using NUnit.Framework;
 using UnityEngine;
@@ -18,52 +19,45 @@ namespace ColetorDeCristais.Testes.Interface
         // Larguras de tela com 1080 de altura: 16:9, 16:10 e 4:3.
         private static readonly float[] Larguras = { 1920f, 1728f, 1440f };
 
-        private static float BordaEsquerdaDoAviso(float largura) =>
-            largura * 0.5f - MedidasDoAviso.Margem - MedidasDosCartazes.Largura * MedidasDoAviso.Escala(largura);
-
         // --- Cartaz lateral ---
 
-        [TestCase(1920f, 0.85f)]
-        [TestCase(1728f, 0.7f)]
-        [TestCase(1440f, 0.7f)]
-        [TestCase(3440f, 0.85f)]
-        public void Aviso_Escala(float largura, float esperada) =>
-            Assert.AreEqual(esperada, MedidasDoAviso.Escala(largura), Tolerancia);
+        [Test]
+        public void Aviso_40PorCentoDeUmCartaz()
+        {
+            Assert.AreEqual(MedidasDosCartazes.Largura * 0.4f, MedidasDoAviso.Largura, Tolerancia);
+            Assert.AreEqual(282f, MedidasDoAviso.Altura, Tolerancia);
+        }
 
         [TestCase(1920f)]
         [TestCase(1728f)]
-        public void Aviso_16x9E16x10_ForaDoMapa(float largura) =>
-            Assert.GreaterOrEqual(BordaEsquerdaDoAviso(largura), MedidasDoAviso.MetadeDoMapa);
-
-        [Test]
-        public void Aviso_4x3_CobreParteDoMapa_MasNaoOMeioDaTela()
+        [TestCase(1440f)]
+        [TestCase(3440f)]
+        public void Aviso_NoCantoLongeDoMeioDaTelaEDaHudDeBaixo(float largura)
         {
-            Assert.Less(BordaEsquerdaDoAviso(1440f), MedidasDoAviso.MetadeDoMapa);
-            // O contador e o cronômetro da HUD ficam no meio, no topo.
-            Assert.Greater(BordaEsquerdaDoAviso(1440f), 400f);
+            // O contador e o cronômetro da HUD ficam no meio, no topo, até uns 170 para cada lado.
+            Assert.Greater(largura * 0.5f - MedidasDoAviso.Margem - MedidasDoAviso.Largura, 500f);
+            Assert.LessOrEqual(MedidasDoAviso.Topo + MedidasDoAviso.Altura,
+                MedidasDosCartazes.AlturaDaTela - MedidasDosCartazes.AlturaDaHud);
         }
 
         [Test]
-        public void Aviso_AcimaDaHudDeBaixo()
+        public void Aviso_LetrasMinimas()
         {
-            foreach (var largura in Larguras)
-            {
-                var fim = MedidasDoAviso.Topo + MedidasDosCartazes.AlturaDoAviso * MedidasDoAviso.Escala(largura);
-                Assert.LessOrEqual(fim, MedidasDosCartazes.AlturaDaTela - MedidasDosCartazes.AlturaDaHud, $"{largura}");
-            }
+            Assert.GreaterOrEqual(MedidasDoAviso.LetraMinimaDaDica, 18);
+            Assert.GreaterOrEqual(MedidasDoAviso.LetraDoLembrete, 15);
         }
 
         [Test]
         public void Aviso_EntraDeslizandoDeForaDaTela()
         {
-            var fora = MedidasDosCartazes.Largura * 0.85f + MedidasDoAviso.Margem;
-            Assert.AreEqual(fora, MedidasDoAviso.Deslocamento(0f, 0.85f), Tolerancia);
-            Assert.AreEqual(fora, MedidasDoAviso.Deslocamento(-1f, 0.85f), Tolerancia);
-            var meio = MedidasDoAviso.Deslocamento(MedidasDoAviso.DuracaoDaEntrada * 0.5f, 0.85f);
+            var fora = MedidasDoAviso.Largura + MedidasDoAviso.Margem;
+            Assert.AreEqual(fora, MedidasDoAviso.Deslocamento(0f), Tolerancia);
+            Assert.AreEqual(fora, MedidasDoAviso.Deslocamento(-1f), Tolerancia);
+            var meio = MedidasDoAviso.Deslocamento(MedidasDoAviso.DuracaoDaEntrada * 0.5f);
             Assert.Greater(meio, 0f);
             Assert.Less(meio, fora);
-            Assert.AreEqual(0f, MedidasDoAviso.Deslocamento(MedidasDoAviso.DuracaoDaEntrada, 0.85f), Tolerancia);
-            Assert.AreEqual(0f, MedidasDoAviso.Deslocamento(5f, 0.85f), Tolerancia);
+            Assert.AreEqual(0f, MedidasDoAviso.Deslocamento(MedidasDoAviso.DuracaoDaEntrada), Tolerancia);
+            Assert.AreEqual(0f, MedidasDoAviso.Deslocamento(5f), Tolerancia);
         }
 
         // --- Tela de pausa ---
@@ -164,21 +158,69 @@ namespace ColetorDeCristais.Testes.Interface
         [TestCase(float.PositiveInfinity)]
         public void Escalas_LarguraInvalida_Excecao(float largura)
         {
-            Assert.Throws<ArgumentException>(() => MedidasDoAviso.Escala(largura));
             Assert.Throws<ArgumentException>(() => MedidasDaPausa.Escala(largura));
         }
 
         // --- Paredes ---
 
         [Test]
-        public void Parede_OCartazPassaPelaFrenteDaQuinaEDoTopoDaParede()
+        public void Parede_TamanhoNaProporcaoDoDesenho()
         {
-            // Na altura da quina, o avanço menos o que o cartaz já inclinou precisa ser a folga.
-            var angulo = MedidasDoCartazDeParede.Inclinacao * Mathf.Deg2Rad;
-            var acimaDaBase = MedidasDoCartazDeParede.AlturaDaParede - MedidasDoCartazDeParede.AlturaDaBase;
-            Assert.AreEqual(MedidasDoCartazDeParede.Folga,
-                MedidasDoCartazDeParede.Avanco - acimaDaBase * Mathf.Tan(angulo), Tolerancia);
-            Assert.Greater(MedidasDoCartazDeParede.Altura * Mathf.Cos(angulo), acimaDaBase);
+            Assert.AreEqual(0.56f, MedidasDoCartazDeParede.Largura, Tolerancia);
+            Assert.AreEqual(1.034f, MedidasDoCartazDeParede.Altura, Tolerancia);
+            Assert.AreEqual(MedidasDoCartazDeParede.LarguraDoDesenho / MedidasDoCartazDeParede.AlturaDoDesenho,
+                MedidasDoCartazDeParede.Largura / MedidasDoCartazDeParede.Altura, Tolerancia);
+            Assert.Greater(MedidasDoCartazDeParede.DistanciaDaParede, 0f);
+            Assert.Less(MedidasDoCartazDeParede.DistanciaDaParede, PlantaDoMercadinho.FolgaDosItensNovos);
+        }
+
+        [TestCase(0f, 1f, 0.1f)]
+        [TestCase(90f - 1e-3f, 1f, 0.38f)]
+        [TestCase(30f, 1f, 0.24f)]
+        [TestCase(-30f, 1f, 0.24f)]
+        [TestCase(30f, 0.5f, 0.17f)]
+        public void Parede_AlturaDaBase_SobeOQueOCantoDesce(float inclinacao, float escala, float esperada) =>
+            Assert.AreEqual(esperada, MedidasDoCartazDeParede.AlturaDaBase(0.1f, inclinacao, escala), Tolerancia);
+
+        [Test]
+        public void Parede_DeslocamentoDoMeio_ParaOLadoDaInclinacao()
+        {
+            Assert.AreEqual(0f, MedidasDoCartazDeParede.DeslocamentoDoMeio(0f, 1f), Tolerancia);
+            var direita = MedidasDoCartazDeParede.DeslocamentoDoMeio(30f, 1f);
+            Assert.AreEqual(MedidasDoCartazDeParede.Altura * 0.25f, direita, Tolerancia);
+            Assert.AreEqual(-direita, MedidasDoCartazDeParede.DeslocamentoDoMeio(-30f, 1f), Tolerancia);
+            Assert.AreEqual(direita * 0.5f, MedidasDoCartazDeParede.DeslocamentoDoMeio(30f, 0.5f), Tolerancia);
+        }
+
+        [Test]
+        public void Parede_EscalaEntre_SoDiminui()
+        {
+            Assert.AreEqual(1f, MedidasDoCartazDeParede.EscalaEntre(0f, 5f), Tolerancia);
+            Assert.AreEqual(0.5f, MedidasDoCartazDeParede.EscalaEntre(1f, 1f + MedidasDoCartazDeParede.Altura * 0.5f), Tolerancia);
+            Assert.Throws<ArgumentException>(() => MedidasDoCartazDeParede.EscalaEntre(1f, 1f));
+            Assert.Throws<ArgumentException>(() => MedidasDoCartazDeParede.EscalaEntre(1f, 0f));
+            Assert.Throws<ArgumentException>(() => MedidasDoCartazDeParede.EscalaEntre(0f, float.NaN));
+            Assert.Throws<ArgumentException>(() => MedidasDoCartazDeParede.EscalaEntre(0f, float.PositiveInfinity));
+        }
+
+        [TestCase(90f, 1f)]
+        [TestCase(-90f, 1f)]
+        [TestCase(float.NaN, 1f)]
+        [TestCase(0f, 0f)]
+        [TestCase(0f, -1f)]
+        [TestCase(0f, float.NaN)]
+        [TestCase(0f, float.PositiveInfinity)]
+        public void Parede_InclinacaoOuEscalaInvalida_Excecao(float inclinacao, float escala)
+        {
+            Assert.Throws<ArgumentException>(() => MedidasDoCartazDeParede.AlturaDaBase(0f, inclinacao, escala));
+            Assert.Throws<ArgumentException>(() => MedidasDoCartazDeParede.DeslocamentoDoMeio(inclinacao, escala));
+        }
+
+        [Test]
+        public void Parede_AlturaInvalida_Excecao()
+        {
+            Assert.Throws<ArgumentException>(() => MedidasDoCartazDeParede.AlturaDaBase(float.NaN, 0f, 1f));
+            Assert.Throws<ArgumentException>(() => MedidasDoCartazDeParede.AlturaDaBase(float.PositiveInfinity, 0f, 1f));
         }
 
         [Test]
@@ -197,7 +239,7 @@ namespace ColetorDeCristais.Testes.Interface
         public void Parede_Espalhar_ValoresInvalidos_Excecao()
         {
             Assert.Throws<ArgumentException>(() => MedidasDoCartazDeParede.Espalhar(0f, 6f, 0));
-            Assert.Throws<ArgumentException>(() => MedidasDoCartazDeParede.Espalhar(0f, 6f, 5));
+            Assert.Throws<ArgumentException>(() => MedidasDoCartazDeParede.Espalhar(0f, 2f, 4));
             Assert.Throws<ArgumentException>(() => MedidasDoCartazDeParede.Espalhar(6f, 0f, 1));
             Assert.Throws<ArgumentException>(() => MedidasDoCartazDeParede.Espalhar(0f, float.NaN, 1));
         }

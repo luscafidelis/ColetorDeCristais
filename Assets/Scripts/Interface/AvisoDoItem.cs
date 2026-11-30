@@ -12,7 +12,6 @@ namespace ColetorDeCristais.Interface
     {
         private const int OrdemNaFrenteDaHud = 5;
 
-        private RectTransform _tela;
         private OpcaoDeEvolucao _mostrado;
 
         /// <summary>O cartaz.</summary>
@@ -31,9 +30,8 @@ namespace ColetorDeCristais.Interface
             objeto.transform.SetParent(pai, false);
             var aviso = objeto.AddComponent<AvisoDoItem>();
             ElementosDeInterface.ConfigurarCanvas(objeto, OrdemNaFrenteDaHud);
-            aviso._tela = (RectTransform)objeto.transform;
             aviso.Cartaz = CartazDeOferta.CriarParaLeitura(
-                aviso._tela, ElementosDeInterface.FonteOuPadrao(fonte), ModoDoCartaz.Aviso);
+                objeto.transform, ElementosDeInterface.FonteOuPadrao(fonte), ModoDoCartaz.Aviso);
             var retangulo = (RectTransform)aviso.Cartaz.transform;
             retangulo.anchorMin = Vector2.one;
             retangulo.anchorMax = Vector2.one;
@@ -57,13 +55,8 @@ namespace ColetorDeCristais.Interface
                 gameObject.SetActive(true);
             }
 
-            // No primeiro quadro, o Canvas pode ainda não ter o tamanho da tela.
-            var largura = _tela.rect.width;
-            var escala = largura > 0f ? MedidasDoAviso.Escala(largura) : MedidasDoAviso.EscalaMinima;
-            var retangulo = (RectTransform)Cartaz.transform;
-            retangulo.localScale = Vector3.one * escala;
-            retangulo.anchoredPosition = new Vector2(
-                MedidasDoAviso.Deslocamento(tempo, escala) - MedidasDoAviso.Margem, -MedidasDoAviso.Topo);
+            ((RectTransform)Cartaz.transform).anchoredPosition = new Vector2(
+                MedidasDoAviso.Deslocamento(tempo) - MedidasDoAviso.Margem, -MedidasDoAviso.Topo);
         }
 
         /// <summary>Esconde o cartaz.</summary>

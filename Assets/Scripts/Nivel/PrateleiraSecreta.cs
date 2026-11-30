@@ -12,7 +12,7 @@ namespace ColetorDeCristais.Nivel
     /// <list type="bullet">
     /// <item>O produto sai da lista da peça ou, se ela estiver vazia, da lista do <see cref="DefinicaoNivel"/> do
     /// <see cref="ControladorDoNivel"/> no pai. O afastamento e a altura vêm sempre do nível.</item>
-    /// <item>Ele sai do alto da face batida e cai em arco (<see cref="QuedaDoItem"/>) na frente dela, para um lado
+    /// <item>Ele sai do alto da face batida (<c>alturaDaPeca</c>, porque a colisão pode ser mais alta) e cai em arco (<see cref="QuedaDoItem"/>) na frente dela, para um lado
     /// sorteado; só pode ser coletado depois de chegar ao chão.</item>
     /// <item>Só cai num lugar onde dá para pegá-lo: fora dos vãos, sem obstáculo em volta e com linha reta livre até o
     /// personagem. Os carrinhos (que andam), o jogador e os triggers não contam como obstáculo. Se nenhum lugar servir,
@@ -32,6 +32,9 @@ namespace ColetorDeCristais.Nivel
 
         [Tooltip("Produtos que podem cair desta peça; um deles é sorteado. Vazia: usa a lista do nível.")]
         [SerializeField] private GameObject[] produtos = new GameObject[0];
+
+        [Tooltip("Altura da peça, de onde o produto sai (m). Zero: o topo da colisão, que pode ser mais alta que a peça.")]
+        [SerializeField] private float alturaDaPeca;
 
         private readonly EstadoDaPrateleira _estado = new EstadoDaPrateleira();
         private ControladorDoNivel _nivel;
@@ -88,7 +91,9 @@ namespace ColetorDeCristais.Nivel
             var posicao = new Vector3(noChao.x, definicao.AlturaDoProduto, noChao.y);
             // Sai do alto da face batida, na frente do personagem, e cai em arco até o chão.
             var naFace = EstadoDaPrateleira.PosicaoDoProduto(baseDaPeca, giro, noChaoDoPersonagem, 0f, 0f);
-            var inicio = new Vector3(naFace.x, _colisor.bounds.max.y, naFace.y);
+            var limites = _colisor.bounds;
+            var alturaDaSaida = EstadoDaPrateleira.AlturaDaSaida(limites.min.y, limites.max.y, alturaDaPeca);
+            var inicio = new Vector3(naFace.x, alturaDaSaida, naFace.y);
             var produto = Instantiate(opcoes[indice], inicio, Quaternion.identity, _nivel.GrupoDeItens);
             QuedaDoItem.Derrubar(produto, inicio, posicao, definicao.DuracaoDaQuedaDoProduto, definicao.AlturaDoArcoDoProduto);
             return produto;

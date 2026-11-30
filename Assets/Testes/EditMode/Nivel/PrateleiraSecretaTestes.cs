@@ -91,11 +91,13 @@ namespace ColetorDeCristais.Testes.Nivel
             }
         }
 
-        private static void ChamarAwake(MonoBehaviour componente)
+        private static void ChamarAwake(MonoBehaviour componente) => Chamar(componente, "Awake");
+
+        private static void Chamar(MonoBehaviour componente, string nome)
         {
-            var awake = componente.GetType().GetMethod("Awake", BindingFlags.Instance | BindingFlags.NonPublic);
-            Assert.IsNotNull(awake, $"{componente.GetType().Name} sem Awake");
-            awake.Invoke(componente, null);
+            var metodo = componente.GetType().GetMethod(nome, BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsNotNull(metodo, $"{componente.GetType().Name} sem {nome}");
+            metodo.Invoke(componente, null);
         }
 
         /// <summary>Uma caixa apoiada no chão, com a posição em relação ao centro da peça.</summary>
@@ -136,6 +138,35 @@ namespace ColetorDeCristais.Testes.Nivel
             Assert.AreEqual(0.8f, Relativa(item).y, Tolerancia);
             Assert.IsTrue(_peca.Derrubou);
             Assert.IsNull(Bater(), "uma vez só");
+        }
+
+        [TestCase(0f, 6f)]
+        [TestCase(1.42f, 1.42f)]
+        public void ColisaoMaisAltaQueAPeca_OProdutoSaiDoAltoDaPeca(float alturaDaPeca, float esperada)
+        {
+            var colisao = _peca.GetComponent<BoxCollider>();
+            colisao.center = Vector3.up * 2f;
+            colisao.size = new Vector3(2f, 6f, 1f);
+            Physics.SyncTransforms();
+            var daPeca = new SerializedObject(_peca);
+            daPeca.FindProperty("alturaDaPeca").floatValue = alturaDaPeca;
+            daPeca.ApplyModifiedPropertiesWithoutUndo();
+            var valores = new SerializedObject(_definicao);
+            valores.FindProperty("duracaoDaQuedaDoProduto").floatValue = 0.4f;
+            valores.ApplyModifiedPropertiesWithoutUndo();
+
+            var item = Bater();
+            var queda = item.GetComponent<QuedaDoItem>();
+            try
+            {
+                Assert.AreEqual(esperada, Relativa(item).y, Tolerancia);
+                Assert.AreEqual(0.8f, queda.Destino.y - Origem.y, Tolerancia, "o lugar no chão não muda");
+            }
+            finally
+            {
+                // Fora do Play Mode, a Unity não chama o OnDestroy, que tira o item da lista dos que estão caindo.
+                Chamar(queda, "OnDestroy");
+            }
         }
 
         [Test]

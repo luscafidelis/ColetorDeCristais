@@ -67,6 +67,76 @@ namespace ColetorDeCristais.Testes.Nivel
         }
 
         [Test]
+        public void Cena_ParedesDoVaoIguaisAPlanta_ComColisaoExataBasesEColunas()
+        {
+            var planta = new PlantaDoMercadinho();
+            var cena = EditorSceneManager.OpenPreviewScene(MontadorDoMercadinho.CaminhoDaCena);
+            try
+            {
+                var objetos = cena.GetRootGameObjects().SelectMany(raiz => raiz.GetComponentsInChildren<Transform>(true)).ToList();
+                Assert.AreEqual(planta.ParedesDoVao.Count, objetos.Count(objeto => objeto.name.StartsWith("Mureta_Vao_")));
+                for (var i = 0; i < planta.ParedesDoVao.Count; i++)
+                {
+                    var parede = planta.ParedesDoVao[i];
+                    var colisao = objetos.Single(objeto => objeto.name == $"Mureta_Vao_{i + 1}").GetComponent<BoxCollider>();
+                    Assert.IsFalse(colisao.isTrigger);
+                    var tamanho = Vector3.Scale(colisao.size, colisao.transform.lossyScale);
+                    var altura = PlantaDoMercadinho.AlturaDaColisao;
+                    Assert.AreEqual(0f, Vector3.Distance(new Vector3(parede.Tamanho.x, altura, parede.Tamanho.y), tamanho), 1e-3f, $"parede {i}");
+                    var centro = colisao.transform.TransformPoint(colisao.center);
+                    Assert.AreEqual(0f, Vector3.Distance(new Vector3(parede.Centro.x, altura * 0.5f, parede.Centro.y), centro), 1e-3f, $"parede {i}");
+                }
+
+                // Só as do sul ficam sobre o vão.
+                var bases = objetos.Where(objeto => objeto.name.StartsWith("BaseDaParede_")).ToList();
+                CollectionAssert.AreEquivalent(new[] { "BaseDaParede_1", "BaseDaParede_2" }, bases.Select(objeto => objeto.name));
+                Assert.IsTrue(bases.All(objeto => objeto.GetComponent<Collider>() == null));
+
+                foreach (var coluna in planta.ColunasDoVao)
+                {
+                    Assert.AreEqual(1, objetos.Count(objeto => objeto.name == "column" && objeto.parent.name == "Paredes"
+                        && Vector3.Distance(objeto.position, new Vector3(coluna.x, 0f, coluna.y)) < 1e-3f), $"coluna em {coluna}");
+                }
+
+                Assert.AreEqual(78, objetos.Count(objeto => objeto.GetComponent<PrateleiraSecreta>() != null), "peças que derrubam itens");
+            }
+            finally
+            {
+                EditorSceneManager.ClosePreviewScene(cena);
+            }
+        }
+
+        [Test]
+        public void Cena_ParedesEPecasComColisaoAlta_EItensSaindoDoAltoDaPeca()
+        {
+            var cena = EditorSceneManager.OpenPreviewScene(MontadorDoMercadinho.CaminhoDaCena);
+            try
+            {
+                // Menos o chão, baixo, e os carrinhos, que andam.
+                var colisoes = cena.GetRootGameObjects().SelectMany(raiz => raiz.GetComponentsInChildren<BoxCollider>(true))
+                    .Where(colisao => !colisao.isTrigger && colisao.name != "Chao"
+                        && colisao.GetComponentInParent<CarrinhoVaiEVem>(true) == null).ToList();
+                Assert.AreEqual(100, colisoes.Count);
+                foreach (var colisao in colisoes)
+                {
+                    var nome = colisao.name;
+                    Assert.AreEqual(PlantaDoMercadinho.AlturaDaColisao, colisao.size.y * colisao.transform.lossyScale.y, 1e-3f, nome);
+                    var embaixo = colisao.center - Vector3.up * (colisao.size.y * 0.5f);
+                    Assert.AreEqual(0f, colisao.transform.TransformPoint(embaixo).y, 1e-3f, $"{nome}: apoiada no chão");
+                    var peca = colisao.GetComponent<PrateleiraSecreta>();
+                    if (peca != null)
+                    {
+                        Assert.That(new SerializedObject(peca).FindProperty("alturaDaPeca").floatValue, Is.InRange(1f, 1.7f), nome);
+                    }
+                }
+            }
+            finally
+            {
+                EditorSceneManager.ClosePreviewScene(cena);
+            }
+        }
+
+        [Test]
         public void ItensNovos_CabemOsDasOndas2E3_MesmoSemColetarNada()
         {
             // Pior caso: no chão, os itens que a cena já tem e todos os da onda 2.

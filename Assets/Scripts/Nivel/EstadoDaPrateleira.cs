@@ -45,6 +45,13 @@ namespace ColetorDeCristais.Nivel
             return true;
         }
 
+        /// <summary>A altura de onde o produto sai: o alto da peça ou, sem a altura dela, o topo da colisão.</summary>
+        /// <param name="baseDaColisao">Altura da base da colisão no mundo.</param>
+        /// <param name="topoDaColisao">Altura do topo da colisão no mundo.</param>
+        /// <param name="alturaDaPeca">Altura da peça, a partir da base. Com zero ou menos, vale o topo da colisão.</param>
+        public static float AlturaDaSaida(float baseDaColisao, float topoDaColisao, float alturaDaPeca) =>
+            alturaDaPeca > 0f ? Mathf.Min(baseDaColisao + alturaDaPeca, topoDaColisao) : topoDaColisao;
+
         /// <summary>A lista de produtos de uma peça: a dela ou, se estiver vazia (ou nula), a do nível.</summary>
         /// <param name="daPeca">Produtos próprios da peça (pode ser nula).</param>
         /// <param name="doNivel">Produtos do nível, usados pelas peças sem lista própria.</param>

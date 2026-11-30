@@ -24,8 +24,8 @@ namespace ColetorDeCristais.Ferramentas
     /// grava a <see cref="DefinicaoNivel"/> <c>Mercadinho</c> com o vão, as áreas e os limites da câmera. A partida
     /// (3 ondas), a câmera, a experiência, as ofertas, os avisos de itens, a pausa e a barreira de gelo também são ligados
     /// aqui, sem duplicar os componentes nas próximas montagens.</para>
-    /// <para>Os cartazes das paredes (<see cref="CartazDeParede"/>) usam as ofertas de <see cref="OfertasDaParedeNordeste"/>
-    /// e <see cref="OfertasDaParedeNorte"/>, de oeste para leste, e só são desenhados em Play Mode.</para>
+    /// <para>Os cartazes das paredes (<see cref="CartazDeParede"/>) vêm de <see cref="CartazesDasParedes"/>, que liga os
+    /// lugares da planta às ofertas de cada parede. Eles só são desenhados em Play Mode.</para>
     /// <para>As fileiras que derrubam itens viram uma peça por modelo, cada uma com a colisão, a
     /// <see cref="PrateleiraSecreta"/> e a lista de itens dela (<see cref="ItensDasPecas"/>). As gôndolas usam a lista do
     /// nível, e os caixas, os chicletes e os displays não derrubam nada.</para>
@@ -50,8 +50,14 @@ namespace ColetorDeCristais.Ferramentas
         /// <summary>Ofertas dos cartazes da parede nordeste (nomes dos assets), de oeste para leste.</summary>
         public static readonly IReadOnlyList<string> OfertasDaParedeNordeste = new[] { "OpcaoCarne", "OpcaoCoxa", "OpcaoPeixe", "OpcaoPao" };
 
-        /// <summary>Ofertas dos cartazes da parede norte do fundo (nomes dos assets), de oeste para leste.</summary>
-        public static readonly IReadOnlyList<string> OfertasDaParedeNorte = new[] { "OpcaoCafe", "OpcaoRosquinha", "OpcaoRefrigerante" };
+        /// <summary>Ofertas dos cartazes da parede norte do fundo, de oeste para leste.</summary>
+        public static readonly IReadOnlyList<string> OfertasDaParedeNorte = new[]
+        {
+            "OpcaoCafe", "OpcaoRosquinha", "OpcaoRefrigerante", "OpcaoPao", "OpcaoPeixe",
+        };
+
+        /// <summary>Oferta do cartaz da parede leste do fundo.</summary>
+        public static readonly IReadOnlyList<string> OfertasDaParedeLeste = new[] { "OpcaoCarne" };
 
         private const string PastaDosPrefabs = "Assets/Prefabs/";
         private const string PastaDaEvolucao = "Assets/Dados/Evolucao/";
@@ -62,6 +68,7 @@ namespace ColetorDeCristais.Ferramentas
         private const string CaminhoDaFonte = "Assets/Terceiros/EduardoRamalho/OfertaDoDia/Oferta-do-Dia.ttf";
         private const float EspessuraDaParede = PlantaDoMercadinho.EspessuraDaParede;
         private const float AlturaDosItens = 0.8f;
+        private const float AlturaDaGondola = 1.42f;
 
         private static readonly float[] FasesDosCarrinhos = { 0f, 1f / 3f, 0.5f, 2f / 3f, 1f / 6f, 5f / 6f };
 
@@ -129,7 +136,7 @@ namespace ColetorDeCristais.Ferramentas
             }
 
             _ = daCamera.Parametros; // para com erro, antes de mudar a cena, se algum valor for inválido
-            var falta = OfertasDaParedeNordeste.Concat(OfertasDaParedeNorte).FirstOrDefault(nome => Oferta(nome) == null);
+            var falta = CartazesDasParedes(planta).Select(cartaz => cartaz.Oferta).FirstOrDefault(nome => Oferta(nome) == null);
             if (falta != null)
             {
                 return $"Falta a oferta {falta} em {PastaDaEvolucao}; nada mudou.";
@@ -226,6 +233,18 @@ namespace ColetorDeCristais.Ferramentas
             return caixa;
         }
 
+        /// <summary>
+        /// Aumenta a colisão de uma parede ou peça até <see cref="PlantaDoMercadinho.AlturaDaColisao"/>, sem mudar a base
+        /// nem a posição do objeto e dos modelos dentro dele.
+        /// </summary>
+        private static void AumentarColisao(GameObject caixa)
+        {
+            var colisao = caixa.GetComponent<BoxCollider>();
+            var tamanho = colisao.size;
+            colisao.center += Vector3.up * ((PlantaDoMercadinho.AlturaDaColisao - tamanho.y) * 0.5f);
+            colisao.size = new Vector3(tamanho.x, PlantaDoMercadinho.AlturaDaColisao, tamanho.z);
+        }
+
         private static GameObject Prefab(string caminho, Transform pai, string nome, Vector2 ponto)
         {
             var original = AssetDatabase.LoadAssetAtPath<GameObject>(caminho);
@@ -297,6 +316,23 @@ namespace ColetorDeCristais.Ferramentas
             var portaA = new Vector2(-PlantaDoMercadinho.MetadeDaLargura, PlantaDoMercadinho.ZDoInicioDoVao);
             var portaB = new Vector2(PlantaDoMercadinho.XDoInicioDoVao, PlantaDoMercadinho.ZDoInicioDoVao);
             Parede(mercado.transform, paredes, "Mureta_Porta", portaA, portaB, new Vector2(0f, 1f), true);
+
+            // As paredes das bordas do vão, viradas para o sul. A colisão tem o comprimento exato: com a sobra das outras
+            // paredes, ela estreitaria a abertura e a entrada.
+            for (var i = 0; i < planta.ParedesDoVao.Count; i++)
+            {
+                var r = planta.ParedesDoVao[i];
+                var colisao = Caixa($"Mureta_Vao_{i + 1}", mercado.transform, NoMundo(r.Centro, 0.5f),
+                    new Vector3(r.Tamanho.x, 1f, r.Tamanho.y));
+                colisao.isStatic = true;
+                AumentarColisao(colisao);
+                PecasDaParede(paredes, r.Minimo, new Vector2(r.Maximo.x, r.Minimo.y), new Vector2(0f, 1f), false);
+            }
+
+            foreach (var coluna in planta.ColunasDoVao)
+            {
+                Modelo("column", paredes, NoMundo(coluna), 0f, 1f);
+            }
         }
 
         /// <summary>Normal para fora de um lado do contorno (no sentido horário, fora fica à esquerda).</summary>
@@ -313,20 +349,33 @@ namespace ColetorDeCristais.Ferramentas
         private static void Parede(Transform paiDaColisao, Transform paiDoVisual, string nome, Vector2 a, Vector2 b,
             Vector2 paraFora, bool comPorta)
         {
+            var giro = GiroDaParede(paraFora);
+            var meio = (a + b) * 0.5f + paraFora * (EspessuraDaParede * 0.5f);
+            var colisao = Caixa(nome, paiDaColisao, NoMundo(meio, 0.5f),
+                new Vector3(Vector2.Distance(a, b) + EspessuraDaParede, 1f, EspessuraDaParede), giro);
+            colisao.isStatic = true;
+            AumentarColisao(colisao);
+            PecasDaParede(paiDoVisual, a, b, paraFora, comPorta);
+        }
+
+        private static float GiroDaParede(Vector2 paraFora) => Quaternion.LookRotation(NoMundo(-paraFora)).eulerAngles.y;
+
+        /// <summary>
+        /// As peças da Kenney de uma parede, por fora do segmento de <paramref name="a"/> a <paramref name="b"/>, sem
+        /// colisão.
+        /// </summary>
+        private static void PecasDaParede(Transform pai, Vector2 a, Vector2 b, Vector2 paraFora, bool comPorta)
+        {
             var comprimento = Vector2.Distance(a, b);
             var direcao = (b - a) / comprimento;
-            var giro = Quaternion.LookRotation(NoMundo(-paraFora)).eulerAngles.y;
-            var meio = (a + b) * 0.5f + paraFora * (EspessuraDaParede * 0.5f);
-            Caixa(nome, paiDaColisao, NoMundo(meio, 0.5f),
-                new Vector3(comprimento + EspessuraDaParede, 1f, EspessuraDaParede), giro).isStatic = true;
-
+            var giro = GiroDaParede(paraFora);
             var pecas = Mathf.Max(1, Mathf.RoundToInt(comprimento));
             var passo = comprimento / pecas;
             for (var i = 0; i < pecas; i++)
             {
                 var centro = a + direcao * (passo * (i + 0.5f)) + paraFora * (EspessuraDaParede * 0.5f);
                 var modelo = comPorta && i == pecas / 2 ? "wall-door-rotate" : "wall";
-                var peca = Modelo(modelo, paiDoVisual, NoMundo(centro), giro, 1f);
+                var peca = Modelo(modelo, pai, NoMundo(centro), giro, 1f);
                 peca.transform.localScale = new Vector3(passo, 1f, 1f);
             }
         }
@@ -351,10 +400,20 @@ namespace ColetorDeCristais.Ferramentas
             Bloco("ParedeNorte", new Vector3(r.Centro.x, -3f, r.Maximo.y + 0.05f), new Vector3(r.Tamanho.x, 6f, 0.1f));
             Bloco("ParedeOeste", new Vector3(r.Minimo.x - 0.05f, -3f, r.Centro.y), new Vector3(0.1f, 6f, r.Tamanho.y));
             Bloco("ParedeLeste", new Vector3(r.Maximo.x + 0.05f, -3f, r.Centro.y), new Vector3(0.1f, 6f, r.Tamanho.y));
+
+            // As paredes do sul ficam sobre o vão: a base de cada uma vai até o fundo dele.
+            for (var i = 0; i < planta.ParedesDoVao.Count; i++)
+            {
+                var parede = planta.ParedesDoVao[i];
+                if (r.Contem(parede.Centro))
+                {
+                    Bloco($"BaseDaParede_{i + 1}", NoMundo(parede.Centro, -3f), new Vector3(parede.Tamanho.x, 6f, parede.Tamanho.y));
+                }
+            }
         }
 
         /// <summary>
-        /// Uma peça sólida: a colisão do tamanho do retângulo e o modelo da Kenney repetido para preenchê-lo. Cada modelo
+        /// Uma peça sólida: a colisão com a base do retângulo e o modelo da Kenney repetido para preenchê-lo. Cada modelo
         /// é centrado pela caixa do desenho dele (alguns modelos têm a origem na frente, e não no meio).
         /// </summary>
         private static void Bloco(Transform pai, string nome, Retangulo r, float altura, string modelo, float escala,
@@ -362,6 +421,7 @@ namespace ColetorDeCristais.Ferramentas
         {
             var bloco = Caixa(nome, pai, NoMundo(r.Centro, altura * 0.5f), new Vector3(r.Tamanho.x, altura, r.Tamanho.y));
             bloco.isStatic = true;
+            AumentarColisao(bloco);
             foreach (var area in PlantaDoMercadinho.Dividir(r, tamanhoDoModelo * escala))
             {
                 var alvo = area.Centro - r.Centro;
@@ -409,7 +469,9 @@ namespace ColetorDeCristais.Ferramentas
         {
             var peca = Caixa(nome, pai, NoMundo(centro, altura * 0.5f), new Vector3(tamanho.x, altura, tamanho.y), giro);
             peca.isStatic = true;
+            AumentarColisao(peca);
             var serializado = new SerializedObject(peca.AddComponent<PrateleiraSecreta>());
+            serializado.FindProperty("alturaDaPeca").floatValue = altura;
             var lista = serializado.FindProperty("produtos");
             lista.arraySize = itens.Length;
             for (var i = 0; i < itens.Length; i++)
@@ -545,9 +607,12 @@ namespace ColetorDeCristais.Ferramentas
                     var peca = Caixa($"Prateleira_{gondola.Nome}_{j + 1}", prateleiras,
                         new Vector3(gondola.Area.Centro.x, 0f, z), Vector3.one);
                     var colisao = peca.GetComponent<BoxCollider>();
-                    colisao.center = new Vector3(0f, 0.71f, 0f);
-                    colisao.size = new Vector3(PlantaDoMercadinho.ProfundidadeDaGondola, 1.42f, PlantaDoMercadinho.ComprimentoDaPeca);
-                    peca.AddComponent<PrateleiraSecreta>();
+                    colisao.center = new Vector3(0f, AlturaDaGondola * 0.5f, 0f);
+                    colisao.size = new Vector3(PlantaDoMercadinho.ProfundidadeDaGondola, AlturaDaGondola, PlantaDoMercadinho.ComprimentoDaPeca);
+                    AumentarColisao(peca);
+                    var segredo = new SerializedObject(peca.AddComponent<PrateleiraSecreta>());
+                    segredo.FindProperty("alturaDaPeca").floatValue = AlturaDaGondola;
+                    segredo.ApplyModifiedPropertiesWithoutUndo();
                     Modelo(j % 2 == 0 ? "shelf-boxes" : "shelf-bags", peca.transform, Vector3.zero, gondola.Giro, 1.6f);
                 }
             }
@@ -632,24 +697,46 @@ namespace ColetorDeCristais.Ferramentas
             camera.transform.position = seguidor.Posicao;
         }
 
-        private static void MontarCartazes(PlantaDoMercadinho planta, Transform pai)
+        /// <summary>
+        /// Todos os cartazes das paredes: o nome do objeto na cena, o lugar na planta e a oferta (o nome do asset). As
+        /// ofertas podem se repetir em paredes diferentes; os nomes dos objetos, não.
+        /// </summary>
+        /// <param name="planta">A planta com os lugares.</param>
+        /// <exception cref="System.InvalidOperationException">Se uma parede não tiver uma oferta para cada lugar.</exception>
+        public static IReadOnlyList<(string Nome, LugarDoCartaz Lugar, string Oferta)> CartazesDasParedes(PlantaDoMercadinho planta)
         {
-            var fonte = AssetDatabase.LoadAssetAtPath<Font>(CaminhoDaFonte);
-            void NaParede(IReadOnlyList<Vector2> lugares, IReadOnlyList<string> ofertas)
+            var cartazes = new List<(string, LugarDoCartaz, string)>();
+            void NaParede(string parede, IReadOnlyList<LugarDoCartaz> lugares, IReadOnlyList<string> ofertas)
             {
+                if (lugares.Count != ofertas.Count)
+                {
+                    throw new System.InvalidOperationException($"{parede}: {lugares.Count} lugares e {ofertas.Count} ofertas.");
+                }
+
                 for (var i = 0; i < lugares.Count; i++)
                 {
-                    var cartaz = new GameObject(ofertas[i].Replace("Opcao", "Cartaz_")).AddComponent<CartazDeParede>();
-                    cartaz.transform.SetParent(pai, false);
-                    cartaz.transform.SetLocalPositionAndRotation(NoMundo(lugares[i], MedidasDoCartazDeParede.AlturaDaBase),
-                        Quaternion.Euler(MedidasDoCartazDeParede.Inclinacao, 0f, 0f));
-                    Ligar(cartaz, "oferta", Oferta(ofertas[i]));
-                    Ligar(cartaz, "fonte", fonte);
+                    cartazes.Add(($"{ofertas[i].Replace("Opcao", "Cartaz_")}_{parede}", lugares[i], ofertas[i]));
                 }
             }
 
-            NaParede(planta.CartazesDaParedeNordeste, OfertasDaParedeNordeste);
-            NaParede(planta.CartazesDaParedeNorte, OfertasDaParedeNorte);
+            NaParede("Nordeste", planta.CartazesDaParedeNordeste, OfertasDaParedeNordeste);
+            NaParede("Norte", planta.CartazesDaParedeNorte, OfertasDaParedeNorte);
+            NaParede("Leste", planta.CartazesDaParedeLeste, OfertasDaParedeLeste);
+            return cartazes;
+        }
+
+        private static void MontarCartazes(PlantaDoMercadinho planta, Transform pai)
+        {
+            var fonte = AssetDatabase.LoadAssetAtPath<Font>(CaminhoDaFonte);
+            foreach (var (nome, lugar, oferta) in CartazesDasParedes(planta))
+            {
+                var cartaz = new GameObject(nome).AddComponent<CartazDeParede>();
+                cartaz.transform.SetParent(pai, false);
+                cartaz.transform.SetLocalPositionAndRotation(lugar.Posicao, lugar.Rotacao);
+                cartaz.transform.localScale = Vector3.one * lugar.Escala;
+                Ligar(cartaz, "oferta", Oferta(oferta));
+                Ligar(cartaz, "fonte", fonte);
+            }
         }
 
         private static OpcaoDeEvolucao Oferta(string nome) =>

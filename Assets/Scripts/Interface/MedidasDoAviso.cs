@@ -14,46 +14,31 @@ namespace ColetorDeCristais.Interface
         public const float Margem = 30f;
 
         /// <summary>
-        /// Espaço reservado para o mapa, do meio da tela para a direita, medido quando o Mercadinho cabia inteiro na tela.
-        /// Com a câmera que segue o personagem, o mapa pode passar daí, e o cartaz cobre parte dele.
+        /// Largura do cartaz, a mesma em qualquer tela: 40% de um cartaz da tela de ofertas. Ele é montado já nesse
+        /// tamanho, sem escala, para as letras pequenas ficarem nítidas.
         /// </summary>
-        public const float MetadeDoMapa = 540f;
+        public const float Largura = 164f;
 
-        /// <summary>Menor espaço entre o cartaz e a <see cref="MetadeDoMapa"/>, quando a tela tem largura para isso.</summary>
-        public const float Folga = 10f;
+        /// <summary>Altura do cartaz.</summary>
+        public const float Altura = 282f;
 
-        /// <summary>Maior escala do cartaz.</summary>
-        public const float EscalaMaxima = 0.85f;
+        /// <summary>Menor letra da dica.</summary>
+        public const int LetraMinimaDaDica = 18;
 
-        /// <summary>Menor escala do cartaz, usada em telas estreitas: ele continua legível.</summary>
-        public const float EscalaMinima = 0.7f;
+        /// <summary>Letra do lembrete.</summary>
+        public const int LetraDoLembrete = 15;
 
         /// <summary>Segundos da entrada do cartaz, que desliza da direita.</summary>
         public const float DuracaoDaEntrada = 0.25f;
-
-        /// <summary>Escala do cartaz para caber entre a <see cref="MetadeDoMapa"/> e o lado da tela, dentro dos limites.</summary>
-        /// <param name="larguraDaTela">Largura da tela, em unidades de referência (maior que zero).</param>
-        /// <exception cref="ArgumentException">Se a largura estiver fora da faixa.</exception>
-        public static float Escala(float larguraDaTela)
-        {
-            if (float.IsNaN(larguraDaTela) || float.IsInfinity(larguraDaTela) || larguraDaTela <= 0f)
-            {
-                throw new ArgumentException("A largura da tela precisa ser finita e maior que zero.", nameof(larguraDaTela));
-            }
-
-            var espaco = larguraDaTela * 0.5f - MetadeDoMapa - Folga - Margem;
-            return Math.Max(EscalaMinima, Math.Min(EscalaMaxima, espaco / MedidasDosCartazes.Largura));
-        }
 
         /// <summary>
         /// Quanto o cartaz ainda está deslocado para a direita: começa fora da tela e desacelera até zero.
         /// </summary>
         /// <param name="tempo">Segundos desde que o cartaz apareceu (valores negativos contam como zero).</param>
-        /// <param name="escala">Escala do cartaz.</param>
-        public static float Deslocamento(float tempo, float escala)
+        public static float Deslocamento(float tempo)
         {
             var falta = 1f - Math.Max(0f, Math.Min(1f, tempo / DuracaoDaEntrada));
-            return (MedidasDosCartazes.Largura * escala + Margem) * falta * falta;
+            return (Largura + Margem) * falta * falta;
         }
     }
 }

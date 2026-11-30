@@ -44,9 +44,9 @@ MonoBehaviour:
     tamanho: {x: 1.44, y: 1.36}
   - centro: {x: 7.7000003, y: -9.15}
     tamanho: {x: 1.44, y: 1.36}
-  - centro: {x: 2.4, y: 5.3}
-    tamanho: {x: 3.1999998, y: 0.5999999}
-  - centro: {x: -4.8, y: 5.3}
+  - centro: {x: 2.1000001, y: 5.8999996}
+    tamanho: {x: 2.6, y: 0.5999999}
+  - centro: {x: -4.8, y: 5.8999996}
     tamanho: {x: 6.4, y: 0.5999999}
   - centro: {x: 3.7, y: 7.3}
     tamanho: {x: 0.5999999, y: 3.4}

@@ -10,8 +10,8 @@ namespace ColetorDeCristais.Interface
     /// </summary>
     /// <remarks>
     /// Cria um Canvas no mundo quando o jogo começa, então o desenho não aparece na Editor fora do Play Mode. A posição
-    /// do objeto é o meio da base do cartaz, e a frente dele fica para o sul (-Z). As medidas ficam em
-    /// <see cref="MedidasDoCartazDeParede"/>.
+    /// do objeto é o meio da base do cartaz. Sem rotação, a frente dele fica para o sul (-Z); a rotação e a escala do
+    /// objeto mudam o cartaz inteiro. As medidas ficam em <see cref="MedidasDoCartazDeParede"/>.
     /// </remarks>
     public class CartazDeParede : MonoBehaviour
     {
@@ -46,8 +46,7 @@ namespace ColetorDeCristais.Interface
             canvas.renderMode = RenderMode.WorldSpace;
             raiz.gameObject.AddComponent<UnityEngine.UI.CanvasScaler>().dynamicPixelsPerUnit = PixelsPorUnidade;
             raiz.pivot = new Vector2(0.5f, 0f);
-            raiz.sizeDelta = new Vector2(MedidasDoCartazDeParede.Largura, MedidasDoCartazDeParede.Altura)
-                * MedidasDoCartazDeParede.UnidadesPorMetro;
+            raiz.sizeDelta = new Vector2(MedidasDoCartazDeParede.LarguraDoDesenho, MedidasDoCartazDeParede.AlturaDoDesenho);
             raiz.localPosition = Vector3.zero;
             raiz.localRotation = Quaternion.identity;
             raiz.localScale = Vector3.one / MedidasDoCartazDeParede.UnidadesPorMetro;

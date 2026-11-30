@@ -111,6 +111,18 @@ namespace ColetorDeCristais.Ferramentas
         /// <summary>Bancada de pães (<c>display-bread</c> em escala ×1,6): largura e fundo.</summary>
         public static readonly Vector2 TamanhoDaBancadaDePaes = new Vector2(1.12f, 0.96f);
 
+        /// <summary>Largura da coluna (<c>column</c>), que é quadrada.</summary>
+        public const float LarguraDaColuna = 0.726f;
+
+        /// <summary>
+        /// Altura da colisão das paredes e das peças, mais altas que os modelos. Sem gravidade, um personagem grande subia
+        /// nas colisões baixas, ficava no alto e podia passar por cima das paredes.
+        /// </summary>
+        public const float AlturaDaColisao = 6f;
+
+        /// <summary>Altura do modelo do freezer (<c>freezer</c>).</summary>
+        public const float AlturaDoFreezer = 0.34f;
+
         /// <summary>
         /// Fundo da prateleira de parede (<c>shelf-end</c> em escala ×1,6). A largura dela é <see cref="ComprimentoDaPeca"/>.
         /// </summary>
@@ -122,12 +134,13 @@ namespace ColetorDeCristais.Ferramentas
         private const float ZDoTopoDasGondolasDaDireita = -0.5f;
         private const float FolgaDoCarrinho = 0.3f;
 
-        // Trechos de parede com cartazes, em x. O da parede nordeste vai de perto do fundo até perto da parede leste. O da
-        // parede norte fica à esquerda das geladeiras, com uma folga.
-        private const float XDoInicioDosCartazesDoNordeste = 4.5f;
-        private const float XDoFimDosCartazesDoNordeste = 10.5f;
-        private const float XDoInicioDosCartazesDoNorte = -10.5f;
-        private const float XDoFimDosCartazesDoNorte = -5.3f;
+        // Cartazes das paredes. Os da nordeste ficam espalhados por igual entre estes dois pontos, em x. Os da norte têm
+        // lugares próprios, à esquerda das geladeiras, e só o primeiro é torto.
+        private const float XDoInicioDosCartazesDoNordeste = 4.87f;
+        private const float XDoFimDosCartazesDoNordeste = 10.13f;
+        private const float InclinacaoDoCartazTorto = 20f;
+        private const float ZDoCartazDaParedeLeste = 7.6f;
+        private static readonly float[] XDosCartazesDoNorte = { -9.94f, -8.57f, -7.81f, -7.01f, -6.1f };
 
         private readonly List<Retangulo> _gondolasDaEsquerda = new List<Retangulo>();
         private readonly List<Retangulo> _gondolasDaDireita = new List<Retangulo>();
@@ -140,6 +153,7 @@ namespace ColetorDeCristais.Ferramentas
         private readonly List<Retangulo> _displaysDosCaixas = new List<Retangulo>();
         private readonly List<PecaGirada> _bancadasDePaes = new List<PecaGirada>();
         private readonly List<Corredor> _corredores = new List<Corredor>();
+        private readonly List<Retangulo> _paredesDoVao = new List<Retangulo>();
 
         /// <summary>Um corredor com carrinho: o centro em x e o percurso do centro do carrinho em z.</summary>
         public readonly struct Corredor
@@ -293,25 +307,44 @@ namespace ColetorDeCristais.Ferramentas
             _geladeiras.Add(Retangulo.PelosCantos(new Vector2(-MetadeDaLargura, ZDoTopoDoHortifruti),
                 new Vector2(-MetadeDaLargura + geladeira.y, ZDoTopoDoHortifruti + 4f * geladeira.x)));
 
-            // Balcões de freezers, com um número inteiro de freezers cada: 4 e 8 encostados no vão (a leste e a oeste da
-            // entrada) e 4 na parede leste do fundo. A entrada (2,4 m) fica em frente ao corredor central, para o Bote
-            // saindo dele atravessar o vão sem bater num balcão e cair.
+            // Balcões de freezers, com um número inteiro de freezers cada: 3 e 8 atrás das paredes da borda norte do vão
+            // (a leste e a oeste da entrada) e 4 na parede leste do fundo, até o canto, onde o balcão dos 3 encosta neles.
+            // A entrada (2,4 m) fica em frente ao corredor central, para o Bote saindo dele atravessar o vão sem bater
+            // numa parede e cair.
             var f = ProfundidadeDoFreezer;
+            var zDosFreezers = ZDoFimDoVao + EspessuraDaParede;
             var xDaEntradaOeste = -1.6f;
             var xDaEntradaLeste = xDaEntradaOeste + 3f * ComprimentoDoFreezer;
             var xDaParedeLeste = XDaParedeLesteDoFundo;
             _geladeiras.Add(Retangulo.PelosCantos(new Vector2(xDaParedeLeste - f - 5f * geladeira.x, ZDaParedeNorte - geladeira.y),
                 new Vector2(xDaParedeLeste - f, ZDaParedeNorte)));
-            _balcoesDoAcougue.Add(Retangulo.PelosCantos(new Vector2(xDaEntradaLeste, ZDoFimDoVao),
-                new Vector2(xDaParedeLeste, ZDoFimDoVao + f)));
-            _balcoesDoAcougue.Add(Retangulo.PelosCantos(new Vector2(XDoInicioDoVao, ZDoFimDoVao),
-                new Vector2(xDaEntradaOeste, ZDoFimDoVao + f)));
-            _balcoesDoAcougue.Add(Retangulo.PelosCantos(new Vector2(xDaParedeLeste - f, ZDoFimDoVao + f),
+            _balcoesDoAcougue.Add(Retangulo.PelosCantos(new Vector2(xDaEntradaLeste, zDosFreezers),
+                new Vector2(xDaParedeLeste - f, zDosFreezers + f)));
+            _balcoesDoAcougue.Add(Retangulo.PelosCantos(new Vector2(XDoInicioDoVao, zDosFreezers),
+                new Vector2(xDaEntradaOeste, zDosFreezers + f)));
+            _balcoesDoAcougue.Add(Retangulo.PelosCantos(new Vector2(xDaParedeLeste - f, zDosFreezers),
                 new Vector2(xDaParedeLeste, ZDaParedeNorte)));
             EntradaDoFundo = new Vector2(xDaEntradaOeste, xDaEntradaLeste);
             _geladeiras.Add(Retangulo.PelosCantos(new Vector2(xDaEntradaLeste, ZDoInicioDoVao - geladeira.y),
                 new Vector2(MetadeDaLargura, ZDoInicioDoVao)));
             AberturaDoSalao = new Vector2(_balcoesDeOfertas[0].Maximo.x, xDaEntradaLeste);
+
+            // Paredes das bordas do vão. As do sul ficam sobre o vão, alinhadas com a da porta fechada. As do norte ficam
+            // depois dele, alinhadas com a parede nordeste. As pontas na abertura e na entrada, e a que fica atrás da
+            // porta, têm uma coluna dentro do comprimento da parede, para não estreitar a passagem.
+            Retangulo DoVao(float inicio, float fim, float z) =>
+                Retangulo.PelosCantos(new Vector2(inicio, z), new Vector2(fim, z + EspessuraDaParede));
+            _paredesDoVao.Add(DoVao(XDoInicioDoVao, AberturaDoSalao.x, ZDoInicioDoVao));
+            _paredesDoVao.Add(DoVao(AberturaDoSalao.y, MetadeDaLargura, ZDoInicioDoVao));
+            _paredesDoVao.Add(DoVao(XDoInicioDoVao, EntradaDoFundo.x, ZDoFimDoVao));
+            _paredesDoVao.Add(DoVao(EntradaDoFundo.y, xDaParedeLeste, ZDoFimDoVao));
+            Vector2 NaPonta(Retangulo parede, bool leste) => new Vector2(
+                leste ? parede.Maximo.x - LarguraDaColuna * 0.5f : parede.Minimo.x + LarguraDaColuna * 0.5f, parede.Centro.y);
+            ColunasDoVao = new[]
+            {
+                NaPonta(_paredesDoVao[0], true), NaPonta(_paredesDoVao[1], false),
+                NaPonta(_paredesDoVao[2], false), NaPonta(_paredesDoVao[2], true), NaPonta(_paredesDoVao[3], false),
+            };
 
             // Corredores com carrinho, de oeste para leste.
             var metadeDoCarrinho = BaseDoCarrinho.y * 0.5f;
@@ -343,14 +376,23 @@ namespace ColetorDeCristais.Ferramentas
                 new Vector2(-MetadeDaLargura, ZDaFrenteNasLaterais),
             };
 
-            CartazesDaParedeNordeste = Cartazes(XDoInicioDosCartazesDoNordeste, XDoFimDosCartazesDoNordeste, 4, ZDoFimDoVao);
-            CartazesDaParedeNorte = Cartazes(XDoInicioDosCartazesDoNorte, XDoFimDosCartazesDoNorte, 3, ZDaParedeNorte);
+            CartazesDaParedeNordeste = Cartazes(
+                MedidasDoCartazDeParede.Espalhar(XDoInicioDosCartazesDoNordeste, XDoFimDosCartazesDoNordeste, 4), ZDoFimDoVao);
+            CartazesDaParedeNorte = Cartazes(XDosCartazesDoNorte, ZDaParedeNorte, InclinacaoDoCartazTorto);
+
+            // Na parede leste do fundo, o cartaz é menor, para caber entre os freezers e o topo da parede.
+            var acimaDosFreezers = AlturaDoFreezer + MedidasDoCartazDeParede.FolgaEmbaixo;
+            CartazesDaParedeLeste = new[]
+            {
+                new LugarDoCartaz(new Vector2(xDaParedeLeste, ZDoCartazDaParedeLeste), Vector2.left, acimaDosFreezers,
+                    escala: MedidasDoCartazDeParede.EscalaEntre(acimaDosFreezers, MedidasDoCartazDeParede.AlturaDaParede)),
+            };
         }
 
-        // O meio da base de cada cartaz, à frente de uma parede voltada para o sul.
-        private static Vector2[] Cartazes(float inicio, float fim, int quantidade, float zDaParede) =>
-            MedidasDoCartazDeParede.Espalhar(inicio, fim, quantidade)
-                .Select(x => new Vector2(x, zDaParede - MedidasDoCartazDeParede.Avanco)).ToArray();
+        // Cartazes numa parede voltada para o sul, com o meio de cada um no x dado. Só o primeiro pode ser torto.
+        private static LugarDoCartaz[] Cartazes(IEnumerable<float> xDosMeios, float zDaParede, float inclinacaoDoPrimeiro = 0f) =>
+            xDosMeios.Select((x, i) => new LugarDoCartaz(new Vector2(x, zDaParede), Vector2.down,
+                MedidasDoCartazDeParede.FolgaEmbaixo, i == 0 ? inclinacaoDoPrimeiro : 0f)).ToArray();
 
         /// <summary>
         /// Largura dos corredores entre as peças. O central (<see cref="LarguraDoCorredorCentral"/>) e o do hortifrúti
@@ -388,8 +430,8 @@ namespace ColetorDeCristais.Ferramentas
         public IReadOnlyList<Retangulo> Caixas => _caixas;
 
         /// <summary>
-        /// Os balcões de freezers do fundo: o do vão a leste da entrada, o do vão a oeste da entrada e o da parede leste
-        /// do fundo.
+        /// Os balcões de freezers do fundo: o que fica atrás da parede do vão a leste da entrada (3 freezers), o que fica
+        /// atrás da parede a oeste dela (8) e o da parede leste do fundo (4).
         /// </summary>
         public IReadOnlyList<Retangulo> BalcoesDoAcougue => _balcoesDoAcougue;
 
@@ -418,13 +460,31 @@ namespace ColetorDeCristais.Ferramentas
         public Retangulo PrateleiraDaParede { get; }
 
         /// <summary>
-        /// Os cartazes da parede nordeste, na borda norte do vão, de oeste para leste: o meio da base de cada um. As
-        /// medidas e a inclinação ficam em <see cref="MedidasDoCartazDeParede"/>.
+        /// As paredes das bordas do vão: no sul, a oeste e a leste da <see cref="AberturaDoSalao"/>; no norte, a oeste e a
+        /// leste da <see cref="EntradaDoFundo"/>. Não entram nos <see cref="Obstaculos"/>, porque as do sul ficam sobre o
+        /// vão.
         /// </summary>
-        public IReadOnlyList<Vector2> CartazesDaParedeNordeste { get; }
+        public IReadOnlyList<Retangulo> ParedesDoVao => _paredesDoVao;
 
-        /// <summary>Os cartazes da parede norte do fundo, à esquerda das geladeiras, como os da parede nordeste.</summary>
-        public IReadOnlyList<Vector2> CartazesDaParedeNorte { get; }
+        /// <summary>
+        /// O centro das colunas das <see cref="ParedesDoVao"/>: nas pontas da abertura e da entrada e na ponta oeste do
+        /// lado norte. Elas ficam dentro do comprimento das paredes.
+        /// </summary>
+        public IReadOnlyList<Vector2> ColunasDoVao { get; }
+
+        /// <summary>Os cartazes da parede nordeste, depois do vão e a leste do fundo, de oeste para leste.</summary>
+        public IReadOnlyList<LugarDoCartaz> CartazesDaParedeNordeste { get; }
+
+        /// <summary>
+        /// Os cartazes da parede norte do fundo, à esquerda das geladeiras, de oeste para leste. O primeiro é torto.
+        /// </summary>
+        public IReadOnlyList<LugarDoCartaz> CartazesDaParedeNorte { get; }
+
+        /// <summary>
+        /// O cartaz da parede leste do fundo, menor, entre os freezers e o topo da parede. As <see cref="ParedesDoVao"/>
+        /// não têm cartazes.
+        /// </summary>
+        public IReadOnlyList<LugarDoCartaz> CartazesDaParedeLeste { get; }
 
         /// <summary>O vão, da parede da porta fechada até a parede leste.</summary>
         public Retangulo Vao { get; }
