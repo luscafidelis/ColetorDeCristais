@@ -166,19 +166,28 @@ namespace ColetorDeCristais.Testes.Interface
         [Test]
         public void Parede_TamanhoNaProporcaoDoDesenho()
         {
-            Assert.AreEqual(0.56f, MedidasDoCartazDeParede.Largura, Tolerancia);
-            Assert.AreEqual(1.034f, MedidasDoCartazDeParede.Altura, Tolerancia);
+            Assert.AreEqual(0.45f, MedidasDoCartazDeParede.Largura, Tolerancia);
+            Assert.AreEqual(0.831f, MedidasDoCartazDeParede.Altura, Tolerancia);
             Assert.AreEqual(MedidasDoCartazDeParede.LarguraDoDesenho / MedidasDoCartazDeParede.AlturaDoDesenho,
                 MedidasDoCartazDeParede.Largura / MedidasDoCartazDeParede.Altura, Tolerancia);
-            Assert.Greater(MedidasDoCartazDeParede.DistanciaDaParede, 0f);
-            Assert.Less(MedidasDoCartazDeParede.DistanciaDaParede, PlantaDoMercadinho.FolgaDosItensNovos);
+        }
+
+        [Test]
+        public void Parede_Camadas_NaFrenteDasColunas_ELongeDosItens()
+        {
+            var avancoDaColuna = (PlantaDoMercadinho.LarguraDaColuna - PlantaDoMercadinho.EspessuraDaParede) * 0.5f;
+            Assert.AreEqual(0.08f, MedidasDoCartazDeParede.DistanciaDaCamada(0), Tolerancia);
+            Assert.AreEqual(0.1f, MedidasDoCartazDeParede.DistanciaDaCamada(1), Tolerancia);
+            Assert.Greater(MedidasDoCartazDeParede.DistanciaDaCamada(0), avancoDaColuna + 0.01f);
+            Assert.Less(MedidasDoCartazDeParede.DistanciaDaCamada(1), PlantaDoMercadinho.FolgaDosItensNovos);
+            Assert.Throws<ArgumentOutOfRangeException>(() => MedidasDoCartazDeParede.DistanciaDaCamada(-1));
         }
 
         [TestCase(0f, 1f, 0.1f)]
-        [TestCase(90f - 1e-3f, 1f, 0.38f)]
-        [TestCase(30f, 1f, 0.24f)]
-        [TestCase(-30f, 1f, 0.24f)]
-        [TestCase(30f, 0.5f, 0.17f)]
+        [TestCase(90f - 1e-3f, 1f, 0.325f)]
+        [TestCase(30f, 1f, 0.2125f)]
+        [TestCase(-30f, 1f, 0.2125f)]
+        [TestCase(30f, 0.5f, 0.15625f)]
         public void Parede_AlturaDaBase_SobeOQueOCantoDesce(float inclinacao, float escala, float esperada) =>
             Assert.AreEqual(esperada, MedidasDoCartazDeParede.AlturaDaBase(0.1f, inclinacao, escala), Tolerancia);
 
@@ -197,6 +206,16 @@ namespace ColetorDeCristais.Testes.Interface
         {
             Assert.AreEqual(1f, MedidasDoCartazDeParede.EscalaEntre(0f, 5f), Tolerancia);
             Assert.AreEqual(0.5f, MedidasDoCartazDeParede.EscalaEntre(1f, 1f + MedidasDoCartazDeParede.Altura * 0.5f), Tolerancia);
+
+            // Torto, ele ocupa mais altura.
+            var escala = MedidasDoCartazDeParede.EscalaEntre(0.4f, 1f, -20f);
+            Assert.AreEqual(escala, MedidasDoCartazDeParede.EscalaEntre(0.4f, 1f, 20f), Tolerancia);
+            Assert.Less(escala, MedidasDoCartazDeParede.EscalaEntre(0.4f, 1f));
+            Assert.AreEqual(0.6f, MedidasDoCartazDeParede.AlturaOcupada(20f, escala), Tolerancia);
+            var lugar = new LugarDoCartaz(Vector2.zero, Vector2.down, 0.4f, 20f, escala);
+            Assert.AreEqual(1f, lugar.Cantos().Max(canto => canto.y), Tolerancia);
+
+            Assert.Throws<ArgumentException>(() => MedidasDoCartazDeParede.EscalaEntre(0f, 1f, 90f));
             Assert.Throws<ArgumentException>(() => MedidasDoCartazDeParede.EscalaEntre(1f, 1f));
             Assert.Throws<ArgumentException>(() => MedidasDoCartazDeParede.EscalaEntre(1f, 0f));
             Assert.Throws<ArgumentException>(() => MedidasDoCartazDeParede.EscalaEntre(0f, float.NaN));
@@ -214,6 +233,7 @@ namespace ColetorDeCristais.Testes.Interface
         {
             Assert.Throws<ArgumentException>(() => MedidasDoCartazDeParede.AlturaDaBase(0f, inclinacao, escala));
             Assert.Throws<ArgumentException>(() => MedidasDoCartazDeParede.DeslocamentoDoMeio(inclinacao, escala));
+            Assert.Throws<ArgumentException>(() => MedidasDoCartazDeParede.AlturaOcupada(inclinacao, escala));
         }
 
         [Test]
@@ -239,7 +259,7 @@ namespace ColetorDeCristais.Testes.Interface
         public void Parede_Espalhar_ValoresInvalidos_Excecao()
         {
             Assert.Throws<ArgumentException>(() => MedidasDoCartazDeParede.Espalhar(0f, 6f, 0));
-            Assert.Throws<ArgumentException>(() => MedidasDoCartazDeParede.Espalhar(0f, 2f, 4));
+            Assert.Throws<ArgumentException>(() => MedidasDoCartazDeParede.Espalhar(0f, 1.7f, 4));
             Assert.Throws<ArgumentException>(() => MedidasDoCartazDeParede.Espalhar(6f, 0f, 1));
             Assert.Throws<ArgumentException>(() => MedidasDoCartazDeParede.Espalhar(0f, float.NaN, 1));
         }

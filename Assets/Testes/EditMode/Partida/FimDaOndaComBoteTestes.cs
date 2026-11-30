@@ -5,13 +5,15 @@ using ColetorDeCristais.Nivel;
 using ColetorDeCristais.Partida;
 using ColetorDeCristais.Testes.Apoio;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEngine;
 
 namespace ColetorDeCristais.Testes.Partida
 {
     /// <summary>
     /// Testes do fim da onda durante um Bote: num nível com vão, a onda espera o Bote terminar. Quem termina sobre o vão
-    /// cai na mesma onda, e não no começo da seguinte. Sem nível (ex.: a Arena), a onda acaba na hora. Usa o vão do Mercadinho e um jogador de teste, sem nenhum item na cena.
+    /// cai na mesma onda, e não no começo da seguinte. Sem vão (o Mercadinho) ou sem nível (a Arena), a onda acaba na
+    /// hora. Usa um nível com vão feito só para os testes e um jogador de teste, sem nenhum item na cena.
     /// </summary>
     public class FimDaOndaComBoteTestes
     {
@@ -19,6 +21,7 @@ namespace ColetorDeCristais.Testes.Partida
         private static readonly Vector2 NoVao = new Vector2(-0.5f, 3.5f);
         private static readonly Vector2 NoFundo = new Vector2(-0.5f, 6f);
 
+        private DefinicaoNivel _nivelComVao;
         private float _velocidade;
         private GameObject _jogador;
         private GameObject _objetoDaPartida;
@@ -37,7 +40,8 @@ namespace ColetorDeCristais.Testes.Partida
             _investida.Liberar();
             _objetoDaPartida = new GameObject("PartidaDeTeste");
             _objetoDoNivel = new GameObject("NivelDeTeste");
-            CriarPartida("Partida");
+            _nivelComVao = CriarNivelComVao();
+            CriarPartida("Partida", _nivelComVao);
         }
 
         [TearDown]
@@ -46,12 +50,35 @@ namespace ColetorDeCristais.Testes.Partida
             Object.DestroyImmediate(_objetoDaPartida);
             Object.DestroyImmediate(_objetoDoNivel);
             Object.DestroyImmediate(_jogador);
+            Object.DestroyImmediate(_nivelComVao);
             Time.timeScale = _velocidade;
         }
 
-        private void CriarPartida(string definicao)
+        /// <summary>Um nível só na memória, com um vão de 3 m entre o salão e o fundo.</summary>
+        private static DefinicaoNivel CriarNivelComVao()
         {
-            var nivel = MontagemDeTeste.Asset<DefinicaoNivel>(MontadorDoMercadinho.CaminhoDoNivel);
+            var nivel = ScriptableObject.CreateInstance<DefinicaoNivel>();
+            using (var serializado = new SerializedObject(nivel))
+            {
+                var vaos = serializado.FindProperty("vaos");
+                vaos.arraySize = 1;
+                vaos.GetArrayElementAtIndex(0).FindPropertyRelative("centro").vector2Value = new Vector2(0f, 3.5f);
+                vaos.GetArrayElementAtIndex(0).FindPropertyRelative("tamanho").vector2Value = new Vector2(20f, 3f);
+                serializado.ApplyModifiedPropertiesWithoutUndo();
+            }
+
+            return nivel;
+        }
+
+        private void RecriarPartida(string definicao, DefinicaoNivel nivel)
+        {
+            Object.DestroyImmediate(_nivel);
+            Object.DestroyImmediate(_partida);
+            CriarPartida(definicao, nivel);
+        }
+
+        private void CriarPartida(string definicao, DefinicaoNivel nivel)
+        {
             _partida = _objetoDaPartida.AddComponent<ControladorDaPartida>();
             MontagemDeTeste.Ligar(_partida, "definicao",
                 MontagemDeTeste.Asset<DefinicaoPartida>($"Assets/Dados/Partida/{definicao}.asset"));
@@ -173,6 +200,27 @@ namespace ColetorDeCristais.Testes.Partida
         }
 
         [Test]
+        public void NoMercadinho_SemVao_AcabaNaHora_NoMeioDoBote_ESemCair()
+        {
+            var mercadinho = MontagemDeTeste.Asset<DefinicaoNivel>(MontadorDoMercadinho.CaminhoDoNivel);
+            RecriarPartida("Partida", mercadinho);
+            Assert.IsEmpty(mercadinho.Vaos);
+            ComecarOBote(NoSalao);
+            IrPara(NoVao);
+            ZerarOTempo();
+            Quadro();
+            Assert.AreEqual(EstadoDaPartida.ChefeDaOnda, _partida.Ciclo.Estado);
+            Assert.IsFalse(_investida.enabled);
+            Assert.IsFalse(_nivel.Caiu);
+
+            _partida.Ciclo.DerrotarChefe();
+            Quadro();
+            Assert.AreEqual(2, _partida.Ciclo.Onda);
+            Assert.IsTrue(_partida.Ciclo.EmOnda);
+            Assert.IsFalse(_nivel.Caiu, "quem termina o Bote entre o salão e o fundo continua no piso");
+        }
+
+        [Test]
         public void DerrotaNaEspera_AcabaAPartida_EATrava()
         {
             ComecarOBote(NoSalao);
@@ -189,9 +237,7 @@ namespace ColetorDeCristais.Testes.Partida
         [Test]
         public void FimAntecipado_TambemEsperaOBote_EAContagemContinua()
         {
-            Object.DestroyImmediate(_nivel);
-            Object.DestroyImmediate(_partida);
-            CriarPartida("PartidaTutorial");
+            RecriarPartida("PartidaTutorial", _nivelComVao);
             ComecarOBote(NoSalao);
             IrPara(NoVao);
             Quadro();

@@ -54,8 +54,9 @@ namespace ColetorDeCristais.Testes.Nivel
         public void Nivel_IgualAPlanta()
         {
             var planta = new PlantaDoMercadinho();
-            var zonas = new List<Retangulo> { planta.Vao };
-            zonas.AddRange(planta.AreasSemItensNovos);
+            var zonas = planta.AreasSemItensNovos;
+            Assert.IsEmpty(Nivel.Vaos, "não há onde cair");
+            Assert.IsEmpty(Nivel.AreasForaDoFimAntecipado);
 
             Iguais(planta.AreaDosItensNovos, Nivel.AreaDosItensNovos);
             Assert.AreEqual(PlantaDoMercadinho.FolgaDosItensNovos, Nivel.FolgaDosItensNovos);
@@ -67,43 +68,152 @@ namespace ColetorDeCristais.Testes.Nivel
         }
 
         [Test]
-        public void Cena_ParedesDoVaoIguaisAPlanta_ComColisaoExataBasesEColunas()
+        public void Cena_SemVao_ComParedesEColunasIguaisAPlanta_EColisaoExata()
         {
             var planta = new PlantaDoMercadinho();
             var cena = EditorSceneManager.OpenPreviewScene(MontadorDoMercadinho.CaminhoDaCena);
             try
             {
                 var objetos = cena.GetRootGameObjects().SelectMany(raiz => raiz.GetComponentsInChildren<Transform>(true)).ToList();
-                Assert.AreEqual(planta.ParedesDoVao.Count, objetos.Count(objeto => objeto.name.StartsWith("Mureta_Vao_")));
-                for (var i = 0; i < planta.ParedesDoVao.Count; i++)
+                Assert.IsFalse(objetos.Any(objeto => objeto.name == "Vao" || objeto.name.StartsWith("BaseDaParede_")
+                    || objeto.name.StartsWith("Mureta_Vao_")));
+                Assert.AreEqual(planta.ParedesInternas.Count, objetos.Count(objeto => objeto.name.StartsWith("Mureta_Interna_")));
+                for (var i = 0; i < planta.ParedesInternas.Count; i++)
                 {
-                    var parede = planta.ParedesDoVao[i];
-                    var colisao = objetos.Single(objeto => objeto.name == $"Mureta_Vao_{i + 1}").GetComponent<BoxCollider>();
-                    Assert.IsFalse(colisao.isTrigger);
-                    var tamanho = Vector3.Scale(colisao.size, colisao.transform.lossyScale);
-                    var altura = PlantaDoMercadinho.AlturaDaColisao;
-                    Assert.AreEqual(0f, Vector3.Distance(new Vector3(parede.Tamanho.x, altura, parede.Tamanho.y), tamanho), 1e-3f, $"parede {i}");
-                    var centro = colisao.transform.TransformPoint(colisao.center);
-                    Assert.AreEqual(0f, Vector3.Distance(new Vector3(parede.Centro.x, altura * 0.5f, parede.Centro.y), centro), 1e-3f, $"parede {i}");
+                    ColisaoIgual(planta.ParedesInternas[i], objetos.Single(objeto => objeto.name == $"Mureta_Interna_{i + 1}"));
                 }
 
-                // Só as do sul ficam sobre o vão.
-                var bases = objetos.Where(objeto => objeto.name.StartsWith("BaseDaParede_")).ToList();
-                CollectionAssert.AreEquivalent(new[] { "BaseDaParede_1", "BaseDaParede_2" }, bases.Select(objeto => objeto.name));
-                Assert.IsTrue(bases.All(objeto => objeto.GetComponent<Collider>() == null));
-
-                foreach (var coluna in planta.ColunasDoVao)
+                ColisaoIgual(planta.ParedeDaPorta, objetos.Single(objeto => objeto.name == "Mureta_Porta"));
+                Assert.AreEqual(planta.Contorno.Count, objetos.Count(objeto =>
+                    System.Text.RegularExpressions.Regex.IsMatch(objeto.name, @"^Mureta_\d+$")));
+                foreach (var coluna in planta.ColunasInternas)
                 {
                     Assert.AreEqual(1, objetos.Count(objeto => objeto.name == "column" && objeto.parent.name == "Paredes"
                         && Vector3.Distance(objeto.position, new Vector3(coluna.x, 0f, coluna.y)) < 1e-3f), $"coluna em {coluna}");
                 }
 
                 Assert.AreEqual(78, objetos.Count(objeto => objeto.GetComponent<PrateleiraSecreta>() != null), "peças que derrubam itens");
+                Assert.AreEqual(15, objetos.Count(objeto => objeto.name.StartsWith("Geladeiras_")
+                    && objeto.GetComponent<PrateleiraSecreta>() != null), "geladeiras");
             }
             finally
             {
                 EditorSceneManager.ClosePreviewScene(cena);
             }
+        }
+
+        private static void ColisaoIgual(Retangulo esperado, Transform objeto)
+        {
+            var colisao = objeto.GetComponent<BoxCollider>();
+            Assert.IsFalse(colisao.isTrigger, objeto.name);
+            var altura = PlantaDoMercadinho.AlturaDaColisao;
+            var tamanho = Vector3.Scale(colisao.size, colisao.transform.lossyScale);
+            Assert.AreEqual(0f, Vector3.Distance(new Vector3(esperado.Tamanho.x, altura, esperado.Tamanho.y), tamanho), 1e-3f, objeto.name);
+            var centro = colisao.transform.TransformPoint(colisao.center);
+            Assert.AreEqual(0f, Vector3.Distance(new Vector3(esperado.Centro.x, altura * 0.5f, esperado.Centro.y), centro), 1e-3f, objeto.name);
+        }
+
+        [Test]
+        public void Cena_PisoEmTodaAParteDeDentro_BrancoNoFundoENasTresAreas()
+        {
+            var planta = new PlantaDoMercadinho();
+            var cena = EditorSceneManager.OpenPreviewScene(MontadorDoMercadinho.CaminhoDaCena);
+            try
+            {
+                var raizes = cena.GetRootGameObjects();
+                var placas = raizes.SelectMany(raiz => raiz.GetComponentsInChildren<Transform>(true))
+                    .Single(objeto => objeto.name == "Piso").Cast<Transform>()
+                    .ToDictionary(placa => Vector2Int.FloorToInt(new Vector2(placa.position.x, placa.position.z)), placa => placa.name);
+                foreach (var celula in placas.Keys)
+                {
+                    var centro = celula + Vector2.one * 0.5f;
+                    Assert.AreEqual(PlantaDoMercadinho.PisoBranco(centro) ? "floor" : "floor-wood", placas[celula], $"{centro}");
+                }
+
+                // Nos cantos chanfrados da frente, o piso tem falhas pequenas junto da parede: ficam fora deste teste.
+                for (var x = -10.5f; x < 11f; x += 1f)
+                {
+                    for (var z = -10.5f; z < 9f; z += 1f)
+                    {
+                        Assert.IsTrue(placas.ContainsKey(Vector2Int.FloorToInt(new Vector2(x, z))), $"falta piso em ({x}; {z})");
+                    }
+                }
+
+                var chao = raizes.SelectMany(raiz => raiz.GetComponentsInChildren<BoxCollider>(true)).Single(c => c.name == "Chao");
+                var metade = chao.size * 0.5f;
+                foreach (var canto in planta.Contorno)
+                {
+                    var local = chao.transform.InverseTransformPoint(new Vector3(canto.x, 0f, canto.y)) - chao.center;
+                    Assert.LessOrEqual(Mathf.Abs(local.x), metade.x + 1e-3f, $"{canto}");
+                    Assert.LessOrEqual(Mathf.Abs(local.z), metade.z + 1e-3f, $"{canto}");
+                }
+            }
+            finally
+            {
+                EditorSceneManager.ClosePreviewScene(cena);
+            }
+        }
+
+        [Test]
+        public void Cena_MoveisIguaisAPlanta_ComODesenhoDentroDaColisao_SemDerrubarItens()
+        {
+            var planta = new PlantaDoMercadinho();
+            var moveis = MontadorDoMercadinho.MoveisDasAreas(planta);
+            Assert.AreEqual(11, moveis.Count);
+            var cena = EditorSceneManager.OpenPreviewScene(MontadorDoMercadinho.CaminhoDaCena);
+            try
+            {
+                var grupo = cena.GetRootGameObjects().SelectMany(raiz => raiz.GetComponentsInChildren<Transform>(true))
+                    .Single(objeto => objeto.name == "Moveis");
+                CollectionAssert.AreEquivalent(moveis.Select(movel => movel.Nome), grupo.Cast<Transform>().Select(objeto => objeto.name));
+                Assert.AreEqual(moveis.Count, grupo.GetComponentsInChildren<Collider>(true).Length, "só uma colisão por móvel");
+                Assert.IsEmpty(grupo.GetComponentsInChildren<PrateleiraSecreta>(true));
+                foreach (var (nome, area, modelos) in moveis)
+                {
+                    var movel = grupo.Find(nome);
+                    ColisaoIgual(area, movel);
+                    Assert.AreEqual(modelos.Count, movel.childCount, nome);
+                    for (var i = 0; i < modelos.Count; i++)
+                    {
+                        var modelo = movel.GetChild(i);
+                        var arquivo = PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(modelo.GetChild(0).gameObject);
+                        Assert.AreEqual(modelos[i].Caminho, arquivo, nome);
+                        var desenho = Desenho(modelo);
+                        Assert.AreEqual(modelos[i].Altura, desenho.min.y, 1e-3f, $"{nome}: altura do modelo {i}");
+                        Assert.That(desenho.min.x, Is.GreaterThanOrEqualTo(area.Minimo.x - 2e-3f), $"{nome}: modelo {i}");
+                        Assert.That(desenho.max.x, Is.LessThanOrEqualTo(area.Maximo.x + 2e-3f), $"{nome}: modelo {i}");
+                        Assert.That(desenho.min.z, Is.GreaterThanOrEqualTo(area.Minimo.y - 2e-3f), $"{nome}: modelo {i}");
+                        Assert.That(desenho.max.z, Is.LessThanOrEqualTo(area.Maximo.y + 2e-3f), $"{nome}: modelo {i}");
+                        if (i == 0)
+                        {
+                            Assert.AreEqual(0f, modelos[i].Altura, $"{nome}: o primeiro fica no chão");
+                            Assert.AreEqual(area.Tamanho.x, desenho.size.x, 2e-3f, $"{nome}: largura em x");
+                            Assert.AreEqual(area.Tamanho.y, desenho.size.z, 2e-3f, $"{nome}: largura em z");
+                        }
+
+                        if (modelos[i].NaParede)
+                        {
+                            Assert.AreEqual(PlantaDoMercadinho.ZDaParedeNorte, desenho.max.z, 1e-3f, $"{nome}: encostado na parede");
+                        }
+                    }
+                }
+            }
+            finally
+            {
+                EditorSceneManager.ClosePreviewScene(cena);
+            }
+        }
+
+        private static Bounds Desenho(Transform modelo)
+        {
+            var desenhos = modelo.GetComponentsInChildren<MeshRenderer>();
+            var caixa = desenhos[0].bounds;
+            foreach (var desenho in desenhos)
+            {
+                caixa.Encapsulate(desenho.bounds);
+            }
+
+            return caixa;
         }
 
         [Test]
@@ -116,7 +226,7 @@ namespace ColetorDeCristais.Testes.Nivel
                 var colisoes = cena.GetRootGameObjects().SelectMany(raiz => raiz.GetComponentsInChildren<BoxCollider>(true))
                     .Where(colisao => !colisao.isTrigger && colisao.name != "Chao"
                         && colisao.GetComponentInParent<CarrinhoVaiEVem>(true) == null).ToList();
-                Assert.AreEqual(100, colisoes.Count);
+                Assert.AreEqual(111, colisoes.Count);
                 foreach (var colisao in colisoes)
                 {
                     var nome = colisao.name;
@@ -140,10 +250,13 @@ namespace ColetorDeCristais.Testes.Nivel
         public void ItensNovos_CabemOsDasOndas2E3_MesmoSemColetarNada()
         {
             // Pior caso: no chão, os itens que a cena já tem e todos os da onda 2.
-            var inicio = new PlantaDoMercadinho().Inicio;
+            var planta = new PlantaDoMercadinho();
+            var inicio = planta.Inicio;
             var daCena = ItensDaCena();
-            Assert.AreEqual(21, daCena.Count, "10 no salão e 11 do outro lado do vão");
-            Assert.AreEqual(10, daCena.Count(p => p.y < PlantaDoMercadinho.ZDoInicioDoVao));
+            Assert.AreEqual(21, daCena.Count);
+            Assert.AreEqual(9, daCena.Count(p => p.y < PlantaDoMercadinho.ZDaParedeDaPorta), "no salão");
+            Assert.AreEqual(1, daCena.Count(planta.AreaDosFuncionarios.Contem), "o café, na área dos funcionários");
+            Assert.AreEqual(11, daCena.Count(planta.Fundo.Contem), "a rosquinha e os 10 cristais, no fundo");
             var semEspaco = 0;
             for (var semente = 0; semente < 200; semente++)
             {

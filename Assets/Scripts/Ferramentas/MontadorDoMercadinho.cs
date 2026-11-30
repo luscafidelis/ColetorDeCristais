@@ -20,8 +20,8 @@ namespace ColetorDeCristais.Ferramentas
     /// </summary>
     /// <remarks>
     /// <para>Remonta a cena, que precisa existir com os objetos do jogo (jogador, partida, câmera, HUD): refaz as
-    /// paredes, o piso, o fosso do vão, as peças, os carrinhos, os itens, a posição do jogador, a do chefe e a câmera, e
-    /// grava a <see cref="DefinicaoNivel"/> <c>Mercadinho</c> com o vão, as áreas e os limites da câmera. A partida
+    /// paredes, o piso, as peças, os móveis, os carrinhos, os itens, a posição do jogador, a do chefe e a câmera, e grava
+    /// a <see cref="DefinicaoNivel"/> <c>Mercadinho</c> com as áreas e os limites da câmera. O nível não tem vãos. A partida
     /// (3 ondas), a câmera, a experiência, as ofertas, os avisos de itens, a pausa e a barreira de gelo também são ligados
     /// aqui, sem duplicar os componentes nas próximas montagens.</para>
     /// <para>Os cartazes das paredes (<see cref="CartazDeParede"/>) vêm de <see cref="CartazesDasParedes"/>, que liga os
@@ -29,6 +29,8 @@ namespace ColetorDeCristais.Ferramentas
     /// <para>As fileiras que derrubam itens viram uma peça por modelo, cada uma com a colisão, a
     /// <see cref="PrateleiraSecreta"/> e a lista de itens dela (<see cref="ItensDasPecas"/>). As gôndolas usam a lista do
     /// nível, e os caixas, os chicletes e os displays não derrubam nada.</para>
+    /// <para>Os móveis da área dos funcionários, do banheiro e da limpeza (<see cref="MoveisDasAreas"/>) têm colisão e
+    /// não derrubam itens. O que fica em cima deles, ou na parede, é só desenho.</para>
     /// <para>Rode com a Editor aberta e fora do Play Mode (abre o Mercadinho; outra cena aberta não pode ter
     /// alterações sem salvar): <c>ColetorDeCristais.Ferramentas.MontadorDoMercadinho.Montar(2.1f);</c>. O número é a largura
     /// dos corredores, em metros.</para>
@@ -48,7 +50,7 @@ namespace ColetorDeCristais.Ferramentas
         public const string CaminhoDaCamera = "Assets/Dados/Camera/Mercadinho.asset";
 
         /// <summary>Ofertas dos cartazes da parede nordeste (nomes dos assets), de oeste para leste.</summary>
-        public static readonly IReadOnlyList<string> OfertasDaParedeNordeste = new[] { "OpcaoCarne", "OpcaoCoxa", "OpcaoPeixe", "OpcaoPao" };
+        public static readonly IReadOnlyList<string> OfertasDaParedeNordeste = new[] { "OpcaoCarne", "OpcaoCoxa" };
 
         /// <summary>Ofertas dos cartazes da parede norte do fundo, de oeste para leste.</summary>
         public static readonly IReadOnlyList<string> OfertasDaParedeNorte = new[]
@@ -59,10 +61,14 @@ namespace ColetorDeCristais.Ferramentas
         /// <summary>Oferta do cartaz da parede leste do fundo.</summary>
         public static readonly IReadOnlyList<string> OfertasDaParedeLeste = new[] { "OpcaoCarne" };
 
+        /// <summary>Ofertas dos cartazes da parede a oeste da entrada do fundo, de oeste para leste.</summary>
+        public static readonly IReadOnlyList<string> OfertasDaEntradaDoFundo = new[] { "OpcaoPeixe", "OpcaoPao" };
+
         private const string PastaDosPrefabs = "Assets/Prefabs/";
         private const string PastaDaEvolucao = "Assets/Dados/Evolucao/";
         private const string CaminhoDaEntrada = "Assets/InputSystem_Actions.inputactions";
         private const string PastaDoKit = "Assets/Terceiros/Kenney/MiniShop/";
+        private const string PastaDosMoveis = "Assets/Terceiros/Kenney/FurnitureKit/";
         private const string CaminhoDaEvolucao = "Assets/Dados/Evolucao/Evolucao.asset";
         private const string CaminhoDaBarreira = "Assets/Dados/Corpo/Barreira.asset";
         private const string CaminhoDaFonte = "Assets/Terceiros/EduardoRamalho/OfertaDoDia/Oferta-do-Dia.ttf";
@@ -71,6 +77,84 @@ namespace ColetorDeCristais.Ferramentas
         private const float AlturaDaGondola = 1.42f;
 
         private static readonly float[] FasesDosCarrinhos = { 0f, 1f / 3f, 0.5f, 2f / 3f, 1f / 6f, 5f / 6f };
+
+        // Os modelos dos móveis, na ordem das listas da planta. Sem giro, a frente fica para o sul nos do Furniture Kit e
+        // para o norte nos do Mini Shop. Na parede oeste (giro 270), a frente fica para o leste.
+        private static readonly (string Nome, ModeloDoMovel[] Modelos)[] MoveisDosFuncionarios =
+        {
+            ("Armario", new[]
+            {
+                new ModeloDoMovel(PastaDosMoveis + "kitchenCabinet", 0.2f, 270f),
+                new ModeloDoMovel(PastaDosMoveis + "kitchenCoffeeMachine", 0.2f, 270f, 0.9f),
+            }),
+            ("Cabideiro", new[] { new ModeloDoMovel(PastaDosMoveis + "coatRackStanding", 0.2f, 270f) }),
+            ("CaixasDePapelao", new[]
+            {
+                new ModeloDoMovel(PastaDosMoveis + "cardboardBoxClosed", 0.2f, 270f),
+                new ModeloDoMovel(PastaDosMoveis + "cardboardBoxClosed", 0.16f, 285f, 0.562f),
+            }),
+        };
+
+        private static readonly (string Nome, ModeloDoMovel[] Modelos)[] MoveisDoBanheiro =
+        {
+            ("Vaso_1", new[] { new ModeloDoMovel(PastaDosMoveis + "toilet", 0.17f, 0f) }),
+            ("Vaso_2", new[] { new ModeloDoMovel(PastaDosMoveis + "toilet", 0.17f, 0f) }),
+            ("Pia", new[]
+            {
+                new ModeloDoMovel(PastaDosMoveis + "bathroomSink", 0.14f, 0f),
+                new ModeloDoMovel(PastaDosMoveis + "bathroomMirror", 0.14f, 0f, 0.8f, true),
+            }),
+            ("Lixeira", new[] { new ModeloDoMovel(PastaDosMoveis + "trashcan", 0.13f, 0f) }),
+        };
+
+        private static readonly (string Nome, ModeloDoMovel[] Modelos)[] MoveisDaLimpeza =
+        {
+            ("Lavadora", new[] { new ModeloDoMovel(PastaDosMoveis + "washer", 0.2f, 0f) }),
+            ("Secadora", new[]
+            {
+                new ModeloDoMovel(PastaDosMoveis + "dryer", 0.2f, 0f),
+                new ModeloDoMovel(PastaDosMoveis + "cardboardBoxClosed", 0.2f, 0f, 0.94f),
+            }),
+            ("Estante", new[] { new ModeloDoMovel(PastaDoKit + "shelf-boxes", 1f, 180f) }),
+            ("CarrinhoDeCarga", new[] { new ModeloDoMovel(PastaDoKit + "hand-truck", 1f, 180f) }),
+        };
+
+        /// <summary>
+        /// Um modelo de um móvel. Só o primeiro modelo de cada móvel fica no chão e define a colisão; os outros são só
+        /// desenho.
+        /// </summary>
+        public readonly struct ModeloDoMovel
+        {
+            /// <summary>Cria o modelo.</summary>
+            /// <param name="caminho">Caminho do modelo, sem a extensão.</param>
+            /// <param name="escala">Escala, além da que o modelo já tem.</param>
+            /// <param name="giro">Giro em Y, em graus, além do que o modelo já tem.</param>
+            /// <param name="altura">Altura do ponto mais baixo do modelo.</param>
+            /// <param name="naParede">Encostado na parede norte, e não no meio do móvel.</param>
+            public ModeloDoMovel(string caminho, float escala, float giro, float altura = 0f, bool naParede = false)
+            {
+                Caminho = caminho + ".fbx";
+                Escala = escala;
+                Giro = giro;
+                Altura = altura;
+                NaParede = naParede;
+            }
+
+            /// <summary>Caminho do modelo.</summary>
+            public string Caminho { get; }
+
+            /// <summary>Escala, além da que o modelo já tem.</summary>
+            public float Escala { get; }
+
+            /// <summary>Giro em Y, em graus, além do que o modelo já tem.</summary>
+            public float Giro { get; }
+
+            /// <summary>Altura do ponto mais baixo do modelo.</summary>
+            public float Altura { get; }
+
+            /// <summary>Se fica encostado na parede norte, e não no meio do móvel.</summary>
+            public bool NaParede { get; }
+        }
 
         /// <summary>O que cada tipo de peça derruba (um item é sorteado quando há mais de um).</summary>
         private sealed class ItensDasPecas
@@ -142,6 +226,13 @@ namespace ColetorDeCristais.Ferramentas
                 return $"Falta a oferta {falta} em {PastaDaEvolucao}; nada mudou.";
             }
 
+            var modelo = MoveisDasAreas(planta).SelectMany(movel => movel.Modelos).Select(m => m.Caminho)
+                .FirstOrDefault(caminho => AssetDatabase.LoadAssetAtPath<GameObject>(caminho) == null);
+            if (modelo != null)
+            {
+                return $"Falta o modelo {modelo}; nada mudou.";
+            }
+
             if (AssetDatabase.LoadAssetAtPath<Font>(CaminhoDaFonte) == null)
             {
                 return $"Falta a fonte {CaminhoDaFonte}; nada mudou.";
@@ -160,8 +251,9 @@ namespace ColetorDeCristais.Ferramentas
             var nivel = Achar("Nivel");
             var itens = Achar("Cristais");
             MontarParedesEPiso(planta, mercado);
-            MontarVao(planta, Filho(nivel, "Vao"));
+            RemoverFilho(nivel, "Vao");
             MontarPecas(planta, nivel, itensDasPecas);
+            MontarMoveis(planta, Filho(nivel, "Moveis"));
             MontarCartazes(planta, Filho(nivel, "CartazesDasParedes"));
             MontarCarrinhos(planta, Filho(nivel, "Carrinhos"));
             MontarItens(planta, itens);
@@ -209,6 +301,15 @@ namespace ColetorDeCristais.Ferramentas
             }
 
             return filho;
+        }
+
+        private static void RemoverFilho(GameObject pai, string nome)
+        {
+            var filho = pai.transform.Find(nome);
+            if (filho != null)
+            {
+                Object.DestroyImmediate(filho.gameObject);
+            }
         }
 
         private static Vector3 NoMundo(Vector2 ponto, float altura = 0f) => new Vector3(ponto.x, altura, ponto.y);
@@ -277,11 +378,11 @@ namespace ColetorDeCristais.Ferramentas
                 {
                     // Nas paredes chanfradas, entra a placa com o centro até 0,1 m além da parede: a parede (0,6 m)
                     // cobre quase todo o excesso, e não sobra buraco entre o piso e a parede.
-                    // Piso de madeira no salão e branco no fundo (açougue e frios, atrás da porta fechada também).
+                    // Piso de madeira no salão e branco no fundo, no banheiro, na limpeza e na área dos funcionários.
                     var centro = new Vector2(x, z);
-                    if (planta.DistanciaParaFora(centro) <= 0.1f && !planta.Vao.Contem(centro))
+                    if (planta.DistanciaParaFora(centro) <= 0.1f)
                     {
-                        var placa = z > PlantaDoMercadinho.ZDoInicioDoVao ? "floor" : "floor-wood";
+                        var placa = PlantaDoMercadinho.PisoBranco(centro) ? "floor" : "floor-wood";
                         Modelo(placa, piso, new Vector3(x, 0f, z), 0f, 1f);
                     }
                 }
@@ -312,26 +413,35 @@ namespace ColetorDeCristais.Ferramentas
                 Modelo("column", paredes, NoMundo(canto + bissetriz * (EspessuraDaParede * 0.5f)), 0f, 1f);
             }
 
-            // A parede da porta fechada: fecha a ponta oeste do vão, entre o salão e o fundo.
-            var portaA = new Vector2(-PlantaDoMercadinho.MetadeDaLargura, PlantaDoMercadinho.ZDoInicioDoVao);
-            var portaB = new Vector2(PlantaDoMercadinho.XDoInicioDoVao, PlantaDoMercadinho.ZDoInicioDoVao);
-            Parede(mercado.transform, paredes, "Mureta_Porta", portaA, portaB, new Vector2(0f, 1f), true);
-
-            // As paredes das bordas do vão, viradas para o sul. A colisão tem o comprimento exato: com a sobra das outras
-            // paredes, ela estreitaria a abertura e a entrada.
-            for (var i = 0; i < planta.ParedesDoVao.Count; i++)
+            // A parede da porta fechada, ao sul da área dos funcionários, e as paredes internas.
+            ParedeDeDentro(mercado.transform, paredes, "Mureta_Porta", planta.ParedeDaPorta, true);
+            for (var i = 0; i < planta.ParedesInternas.Count; i++)
             {
-                var r = planta.ParedesDoVao[i];
-                var colisao = Caixa($"Mureta_Vao_{i + 1}", mercado.transform, NoMundo(r.Centro, 0.5f),
-                    new Vector3(r.Tamanho.x, 1f, r.Tamanho.y));
-                colisao.isStatic = true;
-                AumentarColisao(colisao);
-                PecasDaParede(paredes, r.Minimo, new Vector2(r.Maximo.x, r.Minimo.y), new Vector2(0f, 1f), false);
+                ParedeDeDentro(mercado.transform, paredes, $"Mureta_Interna_{i + 1}", planta.ParedesInternas[i], false);
             }
 
-            foreach (var coluna in planta.ColunasDoVao)
+            foreach (var coluna in planta.ColunasInternas)
             {
                 Modelo("column", paredes, NoMundo(coluna), 0f, 1f);
+            }
+        }
+
+        /// <summary>
+        /// Uma parede de dentro do mercado, virada para o sul ou, se for mais comprida em z, para o oeste. A colisão tem o
+        /// tamanho exato: com a sobra das paredes do contorno, ela estreitaria as passagens.
+        /// </summary>
+        private static void ParedeDeDentro(Transform paiDaColisao, Transform paiDoVisual, string nome, Retangulo r, bool comPorta)
+        {
+            var colisao = Caixa(nome, paiDaColisao, NoMundo(r.Centro, 0.5f), new Vector3(r.Tamanho.x, 1f, r.Tamanho.y));
+            colisao.isStatic = true;
+            AumentarColisao(colisao);
+            if (r.Tamanho.x >= r.Tamanho.y)
+            {
+                PecasDaParede(paiDoVisual, r.Minimo, new Vector2(r.Maximo.x, r.Minimo.y), Vector2.up, comPorta);
+            }
+            else
+            {
+                PecasDaParede(paiDoVisual, r.Minimo, new Vector2(r.Minimo.x, r.Maximo.y), Vector2.right, comPorta);
             }
         }
 
@@ -380,38 +490,6 @@ namespace ColetorDeCristais.Ferramentas
             }
         }
 
-        private static void MontarVao(PlantaDoMercadinho planta, Transform vao)
-        {
-            var material = AssetDatabase.LoadAssetAtPath<Material>("Assets/Materiais/Vao.mat");
-            var r = planta.Vao;
-            void Bloco(string nome, Vector3 centro, Vector3 tamanho)
-            {
-                var bloco = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                bloco.name = nome;
-                Object.DestroyImmediate(bloco.GetComponent<Collider>());
-                bloco.transform.SetParent(vao, false);
-                bloco.transform.localPosition = centro;
-                bloco.transform.localScale = tamanho;
-                bloco.GetComponent<MeshRenderer>().sharedMaterial = material;
-            }
-
-            Bloco("Fundo", NoMundo(r.Centro, -6.05f), new Vector3(r.Tamanho.x, 0.1f, r.Tamanho.y));
-            Bloco("ParedeSul", new Vector3(r.Centro.x, -3f, r.Minimo.y - 0.05f), new Vector3(r.Tamanho.x, 6f, 0.1f));
-            Bloco("ParedeNorte", new Vector3(r.Centro.x, -3f, r.Maximo.y + 0.05f), new Vector3(r.Tamanho.x, 6f, 0.1f));
-            Bloco("ParedeOeste", new Vector3(r.Minimo.x - 0.05f, -3f, r.Centro.y), new Vector3(0.1f, 6f, r.Tamanho.y));
-            Bloco("ParedeLeste", new Vector3(r.Maximo.x + 0.05f, -3f, r.Centro.y), new Vector3(0.1f, 6f, r.Tamanho.y));
-
-            // As paredes do sul ficam sobre o vão: a base de cada uma vai até o fundo dele.
-            for (var i = 0; i < planta.ParedesDoVao.Count; i++)
-            {
-                var parede = planta.ParedesDoVao[i];
-                if (r.Contem(parede.Centro))
-                {
-                    Bloco($"BaseDaParede_{i + 1}", NoMundo(parede.Centro, -3f), new Vector3(parede.Tamanho.x, 6f, parede.Tamanho.y));
-                }
-            }
-        }
-
         /// <summary>
         /// Uma peça sólida: a colisão com a base do retângulo e o modelo da Kenney repetido para preenchê-lo. Cada modelo
         /// é centrado pela caixa do desenho dele (alguns modelos têm a origem na frente, e não no meio).
@@ -431,14 +509,26 @@ namespace ColetorDeCristais.Ferramentas
         }
 
         /// <summary>
-        /// Move o modelo para o meio do desenho dele ficar no ponto dado, nos eixos do pai. A conta usa a caixa de cada
-        /// malha nos eixos do pai: com o pai girado, a caixa no mundo seria maior que o desenho.
+        /// Move o modelo para o meio do desenho dele ficar no ponto dado, nos eixos do pai.
         /// </summary>
         private static void Centrar(GameObject modelo, Vector2 ponto)
         {
+            if (Medir(modelo, out var minimo, out var maximo))
+            {
+                var meio = (minimo + maximo) * 0.5f;
+                modelo.transform.localPosition += new Vector3(ponto.x - meio.x, 0f, ponto.y - meio.z);
+            }
+        }
+
+        /// <summary>
+        /// Mede o desenho do modelo, nos eixos do pai, e indica se há alguma malha. A conta usa a caixa de cada malha nos
+        /// eixos do pai: com o pai girado, a caixa no mundo seria maior que o desenho.
+        /// </summary>
+        private static bool Medir(GameObject modelo, out Vector3 minimo, out Vector3 maximo)
+        {
             var pai = modelo.transform.parent;
-            var minimo = Vector3.positiveInfinity;
-            var maximo = Vector3.negativeInfinity;
+            minimo = Vector3.positiveInfinity;
+            maximo = Vector3.negativeInfinity;
             foreach (var malha in modelo.GetComponentsInChildren<MeshFilter>())
             {
                 var caixa = malha.sharedMesh.bounds;
@@ -452,11 +542,7 @@ namespace ColetorDeCristais.Ferramentas
                 }
             }
 
-            if (minimo.x <= maximo.x)
-            {
-                var meio = (minimo + maximo) * 0.5f;
-                modelo.transform.localPosition += new Vector3(ponto.x - meio.x, 0f, ponto.y - meio.z);
-            }
+            return minimo.x <= maximo.x;
         }
 
         /// <summary>
@@ -553,7 +639,7 @@ namespace ColetorDeCristais.Ferramentas
             // frente aos caixas e pães. As colisões têm pelo menos 1 m, para o Carniça não subir nas peças baixas.
             for (var i = 0; i < planta.Geladeiras.Count; i++)
             {
-                // A fileira da parede oeste olha para o leste; a da parede norte e a da borda do vão, para o sul.
+                // A fileira da parede oeste olha para o leste; as outras, para o sul.
                 var geladeiras = planta.Geladeiras[i];
                 FileiraQueDerruba(pecas, $"Geladeiras_{i + 1}", geladeiras, 1.5f, "freezers-standing", 1.6f,
                     PlantaDoMercadinho.TamanhoDaGeladeira,
@@ -618,6 +704,69 @@ namespace ColetorDeCristais.Ferramentas
             }
         }
 
+        /// <summary>
+        /// Os móveis da área dos funcionários, do banheiro e da limpeza: o nome do objeto na cena, o lugar na planta e os
+        /// modelos.
+        /// </summary>
+        /// <param name="planta">A planta com os lugares.</param>
+        /// <exception cref="System.InvalidOperationException">Se uma área não tiver um lugar para cada móvel.</exception>
+        public static IReadOnlyList<(string Nome, Retangulo Area, IReadOnlyList<ModeloDoMovel> Modelos)> MoveisDasAreas(
+            PlantaDoMercadinho planta)
+        {
+            var moveis = new List<(string, Retangulo, IReadOnlyList<ModeloDoMovel>)>();
+            void NaArea(string area, IReadOnlyList<Retangulo> lugares, (string Nome, ModeloDoMovel[] Modelos)[] daArea)
+            {
+                if (lugares.Count != daArea.Length)
+                {
+                    throw new System.InvalidOperationException($"{area}: {lugares.Count} lugares e {daArea.Length} móveis.");
+                }
+
+                for (var i = 0; i < lugares.Count; i++)
+                {
+                    moveis.Add(($"{area}_{daArea[i].Nome}", lugares[i], daArea[i].Modelos));
+                }
+            }
+
+            NaArea("Funcionarios", planta.MoveisDosFuncionarios, MoveisDosFuncionarios);
+            NaArea("Banheiro", planta.MoveisDoBanheiro, MoveisDoBanheiro);
+            NaArea("Limpeza", planta.MoveisDaLimpeza, MoveisDaLimpeza);
+            return moveis;
+        }
+
+        private static void MontarMoveis(PlantaDoMercadinho planta, Transform pai)
+        {
+            foreach (var (nome, area, modelos) in MoveisDasAreas(planta))
+            {
+                var movel = Caixa(nome, pai, NoMundo(area.Centro, 0.5f), new Vector3(area.Tamanho.x, 1f, area.Tamanho.y));
+                movel.isStatic = true;
+                AumentarColisao(movel);
+                foreach (var modelo in modelos)
+                {
+                    MontarModeloDoMovel(modelo, movel.transform, area);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Um modelo de um móvel. Alguns modelos do Furniture Kit têm giro ou escala próprios, e a origem de quase todos
+        /// fica fora do meio: o giro e a escala do móvel ficam num objeto em volta, alinhado pelo desenho.
+        /// </summary>
+        private static void MontarModeloDoMovel(ModeloDoMovel modelo, Transform movel, Retangulo area)
+        {
+            var original = AssetDatabase.LoadAssetAtPath<GameObject>(modelo.Caminho);
+            var emVolta = new GameObject($"Modelo_{original.name}");
+            emVolta.transform.SetParent(movel, false);
+            emVolta.transform.localRotation = Quaternion.Euler(0f, modelo.Giro, 0f);
+            emVolta.transform.localScale = Vector3.one * modelo.Escala;
+            PrefabUtility.InstantiatePrefab(original, emVolta.transform);
+            if (Medir(emVolta, out var minimo, out var maximo))
+            {
+                var meio = (minimo + maximo) * 0.5f;
+                var z = modelo.NaParede ? area.Tamanho.y * 0.5f - maximo.z : -meio.z;
+                emVolta.transform.localPosition += new Vector3(-meio.x, modelo.Altura - movel.localPosition.y - minimo.y, z);
+            }
+        }
+
         private static void MontarCarrinhos(PlantaDoMercadinho planta, Transform carrinhos)
         {
             for (var i = 0; i < planta.Corredores.Count; i++)
@@ -662,7 +811,7 @@ namespace ColetorDeCristais.Ferramentas
             Prefab(PastaDosPrefabs + "Comida_Rosquinha.prefab", pai, "Comida_Rosquinha", new Vector2(-3f, 7.5f));
             for (var i = 0; i < 10; i++)
             {
-                // Uma linha no meio do fundo, a 2 m da borda do vão.
+                // Uma linha no meio do fundo, a 2 m do começo dele.
                 var x = Mathf.Lerp(-9f, 2f, i / 9f);
                 Prefab(PastaDosPrefabs + "Cristal_Experiencia.prefab", pai, $"Cristal_Bonus_{i + 1}", new Vector2(x, 7f));
             }
@@ -672,7 +821,7 @@ namespace ColetorDeCristais.Ferramentas
         {
             Achar("Jogador").transform.position = NoMundo(planta.Inicio, 1f);
 
-            // O chefe (guardado desligado) aparece no fim do corredor central, antes do vão, olhando para a câmera.
+            // O chefe (guardado desligado) aparece no fim do corredor central, olhando para a câmera.
             foreach (var raiz in EditorSceneManager.GetActiveScene().GetRootGameObjects())
             {
                 if (raiz.name == "ChefeTutorial")
@@ -722,6 +871,7 @@ namespace ColetorDeCristais.Ferramentas
             NaParede("Nordeste", planta.CartazesDaParedeNordeste, OfertasDaParedeNordeste);
             NaParede("Norte", planta.CartazesDaParedeNorte, OfertasDaParedeNorte);
             NaParede("Leste", planta.CartazesDaParedeLeste, OfertasDaParedeLeste);
+            NaParede("EntradaDoFundo", planta.CartazesDaEntradaDoFundo, OfertasDaEntradaDoFundo);
             return cartazes;
         }
 
@@ -780,7 +930,7 @@ namespace ColetorDeCristais.Ferramentas
                 }
             }
 
-            Lista("vaos", new[] { planta.Vao });
+            Lista("vaos", System.Array.Empty<Retangulo>());
             Lista("areasSemItensNovos", planta.AreasSemItensNovos);
             Gravar(serializado.FindProperty("areaDosItensNovos"), planta.AreaDosItensNovos);
             Gravar(serializado.FindProperty("limitesDaCamera"), planta.LimitesDaCamera);

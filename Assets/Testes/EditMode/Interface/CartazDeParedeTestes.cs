@@ -91,14 +91,13 @@ namespace ColetorDeCristais.Testes.Interface
         [TestCase(1.8f)]
         [TestCase(2.1f)]
         [TestCase(2.3f)]
-        public void Planta_NaFrenteDaParedeCerta_SemSobreporPecasColunasNemOutrosCartazes(float largura)
+        public void Planta_NaFrenteDaParedeCerta_SemEntrarEmPecasNemColunas(float largura)
         {
             var planta = new PlantaDoMercadinho(largura);
             void Conferir(IReadOnlyList<LugarDoCartaz> lugares, Vector2 frente, float daParede, float inicio, float fim)
             {
                 // Ao longo da parede: x nas viradas para o sul e z nas viradas para o oeste.
                 var paraOSul = frente == Vector2.down;
-                var anterior = float.NegativeInfinity;
                 foreach (var lugar in lugares)
                 {
                     var olhando = lugar.Rotacao * Vector3.back;
@@ -106,7 +105,7 @@ namespace ColetorDeCristais.Testes.Interface
                     var cantos = lugar.Cantos();
                     foreach (var canto in cantos)
                     {
-                        Assert.AreEqual(MedidasDoCartazDeParede.DistanciaDaParede,
+                        Assert.AreEqual(MedidasDoCartazDeParede.DistanciaDaCamada(lugar.Camada),
                             daParede - (paraOSul ? canto.z : canto.x), Tolerancia, "distância da parede");
                     }
 
@@ -114,8 +113,6 @@ namespace ColetorDeCristais.Testes.Interface
                     var maximo = cantos.Max(canto => paraOSul ? canto.x : canto.z);
                     Assert.GreaterOrEqual(minimo, inicio);
                     Assert.LessOrEqual(maximo, fim);
-                    Assert.Greater(minimo, anterior, "espaço entre eles");
-                    anterior = maximo;
 
                     // Só as peças mais altas que a base escondem o cartaz ou entram nele.
                     var maisBaixo = cantos.Min(canto => canto.y);
@@ -128,7 +125,7 @@ namespace ColetorDeCristais.Testes.Interface
                         Assert.IsFalse(Sobrepoe(espaco, peca), $"{espaco.Centro} e {peca.Centro}");
                     }
 
-                    foreach (var coluna in planta.ColunasDoVao)
+                    foreach (var coluna in planta.ColunasInternas)
                     {
                         Assert.IsFalse(Sobrepoe(espaco, new Retangulo(coluna, Vector2.one * PlantaDoMercadinho.LarguraDaColuna)),
                             $"{espaco.Centro} e a coluna {coluna}");
@@ -136,12 +133,14 @@ namespace ColetorDeCristais.Testes.Interface
                 }
             }
 
-            Conferir(planta.CartazesDaParedeNordeste, Vector2.down, PlantaDoMercadinho.ZDoFimDoVao,
-                PlantaDoMercadinho.XDaParedeLesteDoFundo, PlantaDoMercadinho.MetadeDaLargura);
+            Conferir(planta.CartazesDaParedeNordeste, Vector2.down, PlantaDoMercadinho.ZDoFundo,
+                planta.ParedesInternas[2].Minimo.x, planta.PortaDoBanheiro.x);
             Conferir(planta.CartazesDaParedeNorte, Vector2.down, PlantaDoMercadinho.ZDaParedeNorte,
                 -PlantaDoMercadinho.MetadeDaLargura, planta.Geladeiras[1].Minimo.x);
             Conferir(planta.CartazesDaParedeLeste, Vector2.left, PlantaDoMercadinho.XDaParedeLesteDoFundo,
-                PlantaDoMercadinho.ZDoFimDoVao, PlantaDoMercadinho.ZDaParedeNorte);
+                planta.ParedesInternas[4].Minimo.y, PlantaDoMercadinho.ZDaParedeNorte);
+            Conferir(planta.CartazesDaEntradaDoFundo, Vector2.down, PlantaDoMercadinho.ZDoFundo,
+                planta.ParedesInternas[0].Minimo.x, planta.EntradaDoFundo.x);
         }
 
         private static bool Sobrepoe(Retangulo a, Retangulo b) =>
@@ -151,63 +150,141 @@ namespace ColetorDeCristais.Testes.Interface
         public void Planta_LugaresDeCadaParede()
         {
             var planta = new PlantaDoMercadinho();
-            float Meio(LugarDoCartaz lugar) => lugar.Cantos().Average(canto => canto.x);
-            void Iguais(float[] esperados, IEnumerable<LugarDoCartaz> lugares)
+            void Iguais(IReadOnlyList<LugarDoCartaz> lugares, params (float X, float Inclinacao, float Escala, float Baixo, int Camada)[] esperados)
             {
-                var meios = lugares.Select(Meio).ToArray();
-                Assert.AreEqual(esperados.Length, meios.Length);
+                Assert.AreEqual(esperados.Length, lugares.Count);
                 for (var i = 0; i < esperados.Length; i++)
                 {
-                    Assert.AreEqual(esperados[i], meios[i], 0.01f, $"cartaz {i}");
+                    var cantos = lugares[i].Cantos();
+                    Assert.AreEqual(esperados[i].X, cantos.Average(canto => canto.x), Tolerancia, $"meio do cartaz {i}");
+                    Assert.AreEqual(esperados[i].Inclinacao, lugares[i].Inclinacao, Tolerancia, $"cartaz {i}");
+                    Assert.AreEqual(esperados[i].Escala, lugares[i].Escala, Tolerancia, $"cartaz {i}");
+                    Assert.AreEqual(esperados[i].Baixo, cantos.Min(canto => canto.y), Tolerancia, $"ponto mais baixo do cartaz {i}");
+                    Assert.AreEqual(esperados[i].Camada, lugares[i].Camada, $"cartaz {i}");
                 }
             }
 
-            Iguais(new[] { -9.94f, -8.57f, -7.81f, -7.01f, -6.1f }, planta.CartazesDaParedeNorte);
-            Iguais(new[] { 5.15f, 6.717f, 8.283f, 9.85f }, planta.CartazesDaParedeNordeste);
-            Assert.AreEqual(7.6f, planta.CartazesDaParedeLeste.Single().Posicao.z, Tolerancia);
+            Iguais(planta.CartazesDaParedeNorte, (-10.15f, 12f, 0.93f, 0.14f, 0), (-9.05f, -5f, 0.96f, 0.16f, 0),
+                (-7.72f, 9f, 0.95f, 0.15f, 0), (-7.22f, -11f, 0.92f, 0.16f, 1), (-5.55f, 6f, 0.9f, 0.17f, 0));
+            Iguais(planta.CartazesDaParedeNordeste, (4.42f, 8f, 0.9f, 0.16f, 0), (4.9f, -10f, 0.88f, 0.15f, 1));
+            Iguais(planta.CartazesDaEntradaDoFundo, (-6.35f, -13f, 0.92f, 0.14f, 0), (-3.45f, 4f, 1f, 0.13f, 0));
+            var leste = planta.CartazesDaParedeLeste.Single();
+            Assert.AreEqual(7.6f, leste.Cantos().Average(canto => canto.z), Tolerancia);
+            Assert.AreEqual(4f, leste.Inclinacao, Tolerancia);
+            Assert.AreEqual(0.71f, leste.Escala, 0.005f);
         }
 
         [Test]
-        public void Planta_SoOPrimeiroDaParedeNorteETorto_EODaLesteEMenor()
+        public void Planta_TodosTortos_EntreOChaoEOTopoDaParede()
         {
             var planta = new PlantaDoMercadinho();
-            var torto = planta.CartazesDaParedeNorte[0];
             var daLeste = planta.CartazesDaParedeLeste.Single();
-            Assert.AreEqual(20f, torto.Inclinacao, Tolerancia);
             foreach (var (nome, lugar, _) in MontadorDoMercadinho.CartazesDasParedes(planta))
             {
-                var maisBaixo = lugar.Cantos().Min(canto => canto.y);
+                var alturas = lugar.Cantos().Select(canto => canto.y).ToList();
+                Assert.GreaterOrEqual(Mathf.Abs(lugar.Inclinacao), 4f, nome);
+                Assert.LessOrEqual(alturas.Max(), MedidasDoCartazDeParede.AlturaDaParede + Tolerancia, $"{nome}: topo da parede");
                 if (lugar.Equals(daLeste))
                 {
-                    Assert.Greater(maisBaixo, PlantaDoMercadinho.AlturaDoFreezer, "acima dos freezers");
-                    Assert.AreEqual(MedidasDoCartazDeParede.AlturaDaParede, lugar.Cantos().Max(canto => canto.y), Tolerancia);
-                    Assert.That(lugar.Escala, Is.InRange(0.6f, 0.65f));
-                    continue;
+                    Assert.AreEqual(PlantaDoMercadinho.AlturaDoFreezer + MedidasDoCartazDeParede.FolgaEmbaixo, alturas.Min(), Tolerancia, nome);
                 }
-
-                Assert.AreEqual(MedidasDoCartazDeParede.FolgaEmbaixo, maisBaixo, Tolerancia, $"{nome}: acima do chão");
-                Assert.AreEqual(1f, lugar.Escala, Tolerancia, nome);
-                Assert.AreEqual(lugar.Equals(torto) ? 20f : 0f, lugar.Inclinacao, Tolerancia, nome);
+                else
+                {
+                    Assert.That(alturas.Min(), Is.InRange(0.13f - Tolerancia, 0.17f + Tolerancia), $"{nome}: acima do chão");
+                }
             }
         }
 
         [Test]
-        public void Cartazes_NenhumNasParedesDoVao_ComUmaOfertaParaCadaLugar_ENomesDeObjetoDiferentes()
+        public void Planta_SoAsDuplasSeSobrepoem_SemCobrirPrecosNemAImagemDeTras()
+        {
+            var planta = new PlantaDoMercadinho();
+            var paredes = new[]
+            {
+                planta.CartazesDaParedeNordeste, planta.CartazesDaParedeNorte, planta.CartazesDaParedeLeste, planta.CartazesDaEntradaDoFundo,
+            };
+            var duplas = new List<(LugarDoCartaz Atras, LugarDoCartaz Frente)>();
+            foreach (var parede in paredes)
+            {
+                for (var i = 0; i < parede.Count; i++)
+                {
+                    for (var j = i + 1; j < parede.Count; j++)
+                    {
+                        if (SeCruzam(Trecho(parede[i], 0f, 240f), Trecho(parede[j], 0f, 240f)))
+                        {
+                            Assert.AreNotEqual(parede[i].Camada, parede[j].Camada, "cada um numa camada");
+                            duplas.Add(parede[i].Camada < parede[j].Camada ? (parede[i], parede[j]) : (parede[j], parede[i]));
+                        }
+                    }
+                }
+            }
+
+            CollectionAssert.AreEquivalent(new[]
+            {
+                (planta.CartazesDaParedeNordeste[0], planta.CartazesDaParedeNordeste[1]),
+                (planta.CartazesDaParedeNorte[2], planta.CartazesDaParedeNorte[3]),
+            }, duplas);
+            foreach (var (atras, frente) in duplas)
+            {
+                // O cartaz da frente não tem nada na frente dele: basta conferir o de trás. As alturas são as do desenho,
+                // de baixo para cima.
+                var daFrente = Trecho(frente, 0f, 240f);
+                Assert.IsFalse(SeCruzam(Trecho(atras, 6f, 72f), daFrente), $"preço do cartaz em {atras.Posicao}");
+                Assert.IsFalse(SeCruzam(Trecho(atras, 72f, 164f, 12f), daFrente), $"imagem do cartaz em {atras.Posicao}");
+            }
+        }
+
+        /// <summary>
+        /// Os cantos de uma faixa do cartaz, vistos de frente. As alturas e a margem dos lados são as do desenho, em
+        /// unidades do Canvas, com as alturas contadas a partir da base.
+        /// </summary>
+        private static Vector2[] Trecho(LugarDoCartaz lugar, float baixo, float cima, float margem = 0f)
+        {
+            var lado = MedidasDoCartazDeParede.LarguraDoDesenho * 0.5f - margem;
+            var direita = Quaternion.Euler(0f, lugar.Giro, 0f) * Vector3.right;
+            return new[] { new Vector2(-lado, baixo), new Vector2(lado, baixo), new Vector2(lado, cima), new Vector2(-lado, cima) }
+                .Select(canto => lugar.Posicao + lugar.Rotacao * ((Vector3)canto * (lugar.Escala / MedidasDoCartazDeParede.UnidadesPorMetro)))
+                .Select(canto => new Vector2(Vector3.Dot(canto, direita), canto.y)).ToArray();
+        }
+
+        /// <summary>
+        /// Indica se dois quadriláteros convexos se cruzam: só não se cruzam quando há uma linha, na direção de um dos
+        /// lados, que separa os dois.
+        /// </summary>
+        private static bool SeCruzam(Vector2[] a, Vector2[] b)
+        {
+            foreach (var forma in new[] { a, b })
+            {
+                for (var i = 0; i < forma.Length; i++)
+                {
+                    var lado = forma[(i + 1) % forma.Length] - forma[i];
+                    var eixo = new Vector2(-lado.y, lado.x);
+                    if (a.Max(p => Vector2.Dot(p, eixo)) <= b.Min(p => Vector2.Dot(p, eixo))
+                        || b.Max(p => Vector2.Dot(p, eixo)) <= a.Min(p => Vector2.Dot(p, eixo)))
+                    {
+                        return false;
+                    }
+                }
+            }
+
+            return true;
+        }
+
+        [Test]
+        public void Cartazes_UmaOfertaParaCadaLugar_ENomesDeObjetoDiferentes()
         {
             var planta = new PlantaDoMercadinho();
             var cartazes = MontadorDoMercadinho.CartazesDasParedes(planta);
             CollectionAssert.AreEqual(
-                planta.CartazesDaParedeNordeste.Concat(planta.CartazesDaParedeNorte).Concat(planta.CartazesDaParedeLeste),
+                planta.CartazesDaParedeNordeste.Concat(planta.CartazesDaParedeNorte).Concat(planta.CartazesDaParedeLeste)
+                    .Concat(planta.CartazesDaEntradaDoFundo),
                 cartazes.Select(cartaz => cartaz.Lugar));
-            Assert.AreEqual(10, cartazes.Count);
-            Assert.AreEqual(10, cartazes.Select(cartaz => cartaz.Nome).Distinct().Count());
-            foreach (var (nome, lugar, _) in cartazes)
+            CollectionAssert.AreEqual(new[]
             {
-                // Com uma folga maior que a distância entre um cartaz e a parede dele.
-                Assert.IsFalse(planta.ParedesDoVao.Any(parede =>
-                    parede.DistanciaAte(new Vector2(lugar.Posicao.x, lugar.Posicao.z)) < 0.2f), $"{nome} numa parede do vão");
-            }
-
+                "Cartaz_Carne_Nordeste", "Cartaz_Coxa_Nordeste", "Cartaz_Cafe_Norte", "Cartaz_Rosquinha_Norte",
+                "Cartaz_Refrigerante_Norte", "Cartaz_Pao_Norte", "Cartaz_Peixe_Norte", "Cartaz_Carne_Leste",
+                "Cartaz_Peixe_EntradaDoFundo", "Cartaz_Pao_EntradaDoFundo",
+            }, cartazes.Select(cartaz => cartaz.Nome));
             foreach (var (_, _, oferta) in cartazes)
             {
                 Assert.IsNotNull(AssetDatabase.LoadAssetAtPath<OpcaoDeEvolucao>($"Assets/Dados/Evolucao/{oferta}.asset"), oferta);

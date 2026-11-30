@@ -5,8 +5,8 @@ using UnityEngine;
 namespace ColetorDeCristais.Ferramentas
 {
     /// <summary>
-    /// O lugar de um cartaz de parede na planta, em C# puro: em pé, na frente de uma parede, reto ou torto. As medidas
-    /// ficam em <see cref="MedidasDoCartazDeParede"/>.
+    /// O lugar de um cartaz de parede na planta, em C# puro: em pé, na frente de uma parede, reto ou torto. Quando dois
+    /// se sobrepõem, a camada diz qual fica na frente. As medidas ficam em <see cref="MedidasDoCartazDeParede"/>.
     /// </summary>
     public readonly struct LugarDoCartaz
     {
@@ -18,10 +18,12 @@ namespace ColetorDeCristais.Ferramentas
         /// Quanto o cartaz fica torto, em graus. Positivo, o topo vai para a direita de quem olha para ele.
         /// </param>
         /// <param name="escala">Tamanho em relação aos outros cartazes (1 = o normal).</param>
+        /// <param name="camada">0 para o mais perto da parede; a camada 1 fica na frente dele.</param>
         /// <exception cref="ArgumentException">
-        /// Se a direção for zero ou se a inclinação ou a escala estiver fora da faixa.
+        /// Se a direção for zero, se a camada for negativa ou se a inclinação ou a escala estiver fora da faixa.
         /// </exception>
-        public LugarDoCartaz(Vector2 naParede, Vector2 frente, float alturaMinima, float inclinacao = 0f, float escala = 1f)
+        public LugarDoCartaz(Vector2 naParede, Vector2 frente, float alturaMinima, float inclinacao = 0f, float escala = 1f,
+            int camada = 0)
         {
             if (!(frente.sqrMagnitude > 0f))
             {
@@ -30,7 +32,7 @@ namespace ColetorDeCristais.Ferramentas
 
             var paraDentro = frente.normalized;
             var direita = new Vector2(-paraDentro.y, paraDentro.x);
-            var noChao = naParede + paraDentro * MedidasDoCartazDeParede.DistanciaDaParede
+            var noChao = naParede + paraDentro * MedidasDoCartazDeParede.DistanciaDaCamada(camada)
                 - direita * MedidasDoCartazDeParede.DeslocamentoDoMeio(inclinacao, escala);
             Posicao = new Vector3(noChao.x, MedidasDoCartazDeParede.AlturaDaBase(alturaMinima, inclinacao, escala), noChao.y);
 
@@ -38,6 +40,7 @@ namespace ColetorDeCristais.Ferramentas
             Giro = Mathf.Atan2(-paraDentro.x, -paraDentro.y) * Mathf.Rad2Deg;
             Inclinacao = inclinacao;
             Escala = escala;
+            Camada = camada;
         }
 
         /// <summary>O meio da base do cartaz.</summary>
@@ -51,6 +54,9 @@ namespace ColetorDeCristais.Ferramentas
 
         /// <summary>Tamanho em relação aos outros cartazes.</summary>
         public float Escala { get; }
+
+        /// <summary>A camada: 0 para o mais perto da parede; a camada 1 fica na frente dele.</summary>
+        public int Camada { get; }
 
         /// <summary>A rotação do cartaz.</summary>
         public Quaternion Rotacao => Quaternion.Euler(0f, Giro, -Inclinacao);

@@ -16,22 +16,41 @@ namespace ColetorDeCristais.Interface
         public const float AlturaDoDesenho = 240f;
 
         /// <summary>Largura do cartaz.</summary>
-        public const float Largura = 0.56f;
+        public const float Largura = 0.45f;
 
         /// <summary>Unidades do Canvas por metro.</summary>
         public const float UnidadesPorMetro = LarguraDoDesenho / Largura;
 
-        /// <summary>Altura do cartaz, na proporção do desenho (cerca de 1,03 m).</summary>
+        /// <summary>Altura do cartaz, na proporção do desenho (cerca de 0,83 m).</summary>
         public const float Altura = AlturaDoDesenho / UnidadesPorMetro;
 
         /// <summary>Altura das paredes da Kenney.</summary>
         public const float AlturaDaParede = 1f;
 
-        /// <summary>Espaço entre o cartaz e a parede, para um não atravessar o outro.</summary>
-        public const float DistanciaDaParede = 0.06f;
+        /// <summary>
+        /// Espaço entre a parede e o cartaz mais perto dela. É maior que os 6,3 cm que as colunas avançam, para o cartaz
+        /// poder passar na frente de uma.
+        /// </summary>
+        public const float DistanciaDaParede = 0.08f;
 
-        /// <summary>Espaço entre o ponto mais baixo do cartaz e o que está embaixo dele (o chão ou uma peça).</summary>
-        public const float FolgaEmbaixo = 0.02f;
+        /// <summary>Espaço entre as camadas, para um cartaz ficar na frente do outro sem atravessá-lo.</summary>
+        public const float DistanciaEntreCamadas = 0.02f;
+
+        /// <summary>Espaço entre o ponto mais baixo do cartaz e a peça que está embaixo dele.</summary>
+        public const float FolgaEmbaixo = 0.05f;
+
+        /// <summary>Distância entre a parede e um cartaz da camada dada.</summary>
+        /// <param name="camada">0 para o mais perto da parede; a camada 1 fica na frente dele.</param>
+        /// <exception cref="ArgumentOutOfRangeException">Se a camada for negativa.</exception>
+        public static float DistanciaDaCamada(int camada)
+        {
+            if (camada < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(camada), "A camada não pode ser negativa.");
+            }
+
+            return DistanciaDaParede + DistanciaEntreCamadas * camada;
+        }
 
         /// <summary>
         /// Altura do meio da base para o ponto mais baixo do cartaz ficar na altura dada. Num cartaz torto, um dos cantos
@@ -61,12 +80,27 @@ namespace ColetorDeCristais.Interface
             Altura * escala * 0.5f * Seno(inclinacao, escala);
 
         /// <summary>
-        /// Escala para um cartaz reto caber entre duas alturas: 1 se couber no tamanho normal, menos se não.
+        /// Altura que o cartaz ocupa na parede, do canto mais baixo ao mais alto. Num cartaz torto, a largura também conta.
+        /// </summary>
+        /// <param name="inclinacao">Quanto o cartaz fica torto, em graus, entre -90 e 90 (sem chegar neles).</param>
+        /// <param name="escala">Tamanho em relação ao normal (maior que zero).</param>
+        /// <exception cref="ArgumentException">Se algum valor estiver fora da faixa.</exception>
+        public static float AlturaOcupada(float inclinacao, float escala)
+        {
+            var seno = Math.Abs(Seno(inclinacao, escala));
+            return escala * (Altura * (float)Math.Cos(inclinacao * Math.PI / 180.0) + Largura * seno);
+        }
+
+        /// <summary>
+        /// Escala para um cartaz caber entre duas alturas: 1 se couber no tamanho normal, menos se não.
         /// </summary>
         /// <param name="baixo">A altura de baixo.</param>
         /// <param name="cima">A altura de cima, maior que a de baixo.</param>
-        /// <exception cref="ArgumentException">Se não houver espaço entre as alturas ou se ele não for finito.</exception>
-        public static float EscalaEntre(float baixo, float cima)
+        /// <param name="inclinacao">Quanto o cartaz fica torto, em graus, entre -90 e 90 (sem chegar neles).</param>
+        /// <exception cref="ArgumentException">
+        /// Se não houver espaço entre as alturas, se ele não for finito ou se a inclinação estiver fora da faixa.
+        /// </exception>
+        public static float EscalaEntre(float baixo, float cima, float inclinacao = 0f)
         {
             var espaco = cima - baixo;
             if (float.IsNaN(espaco) || float.IsInfinity(espaco) || espaco <= 0f)
@@ -74,7 +108,7 @@ namespace ColetorDeCristais.Interface
                 throw new ArgumentException($"Não há espaço para o cartaz entre {baixo} e {cima}.", nameof(cima));
             }
 
-            return Math.Min(1f, espaco / Altura);
+            return Math.Min(1f, espaco / AlturaOcupada(inclinacao, 1f));
         }
 
         private static float Seno(float inclinacao, float escala)

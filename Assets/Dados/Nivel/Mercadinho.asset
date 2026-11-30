@@ -12,14 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 11925bee309d4d343ae5960de8a868d1, type: 3}
   m_Name: Mercadinho
   m_EditorClassIdentifier: ColetorDeCristais::ColetorDeCristais.Nivel.DefinicaoNivel
-  vaos:
-  - centro: {x: 1.5, y: 3.5}
-    tamanho: {x: 19, y: 3}
+  vaos: []
   gravidadeDaQueda: 20
   profundidadeDaQueda: 5
   areaDosItensNovos:
-    centro: {x: 0, y: -4.5}
-    tamanho: {x: 21, y: 12}
+    centro: {x: 0, y: -3}
+    tamanho: {x: 21, y: 15}
   folgaDosItensNovos: 0.5
   areasSemItensNovos:
   - centro: {x: -10.4, y: -8.16}
@@ -54,8 +52,10 @@ MonoBehaviour:
     tamanho: {x: 0.76799965, y: 6.4}
   - centro: {x: -0.60000014, y: 8.616}
     tamanho: {x: 8, y: 0.76799965}
-  - centro: {x: 5.9, y: 1.6159999}
-    tamanho: {x: 10.2, y: 0.768}
+  - centro: {x: 5.5, y: 1.6159999}
+    tamanho: {x: 6.7999997, y: 0.768}
+  - centro: {x: 2.4, y: 4.616}
+    tamanho: {x: 3.1999998, y: 0.7680001}
   - centro: {x: -5.54, y: -9.6}
     tamanho: {x: 1.1199999, y: 0.5600004}
   - centro: {x: -2.3200002, y: -9.6}
@@ -80,17 +80,55 @@ MonoBehaviour:
     tamanho: {x: 0.6240001, y: 0.44799995}
   - centro: {x: 10.68, y: -3.06}
     tamanho: {x: 0.64000034, y: 5.12}
+  - centro: {x: -10.55, y: 3.17225}
+    tamanho: {x: 0.8999996, y: 0.86000013}
+  - centro: {x: -10.727, y: 4.0175}
+    tamanho: {x: 0.5459995, y: 0.546}
+  - centro: {x: -10.7875, y: 4.6452503}
+    tamanho: {x: 0.4250002, y: 0.4250002}
+  - centro: {x: 5.0839005, y: 8.5945}
+    tamanho: {x: 0.53100014, y: 0.8109999}
+  - centro: {x: 5.8333006, y: 8.5945}
+    tamanho: {x: 0.53100014, y: 0.8109999}
+  - centro: {x: 6.5552006, y: 8.797}
+    tamanho: {x: 0.47599983, y: 0.40600014}
+  - centro: {x: 7.1466007, y: 8.848}
+    tamanho: {x: 0.26999998, y: 0.3039999}
+  - centro: {x: 8.523399, y: 8.610001}
+    tamanho: {x: 0.77999973, y: 0.77999973}
+  - centro: {x: 9.3368, y: 8.62}
+    tamanho: {x: 0.77999973, y: 0.7600002}
+  - centro: {x: 10.160198, y: 8.65}
+    tamanho: {x: 0.8000002, y: 0.6999998}
+  - centro: {x: 10.780098, y: 8.816}
+    tamanho: {x: 0.37300014, y: 0.36800003}
   - centro: {x: -5.8410916, y: -11.878935}
     tamanho: {x: 1.3295393, y: 1.2161674}
   - centro: {x: -4.7589083, y: -12.167518}
     tamanho: {x: 1.3295393, y: 1.2161674}
+  - centro: {x: -4.8, y: 5.3}
+    tamanho: {x: 6.4, y: 0.5999999}
+  - centro: {x: 2.4, y: 5.3}
+    tamanho: {x: 3.1999998, y: 0.5999999}
+  - centro: {x: 4.7, y: 5.3}
+    tamanho: {x: 1.4000001, y: 0.5999999}
+  - centro: {x: 10.6, y: 5.3}
+    tamanho: {x: 0.79999924, y: 0.5999999}
+  - centro: {x: 4.3, y: 7.3}
+    tamanho: {x: 0.5999999, y: 3.4}
+  - centro: {x: 7.8, y: 7}
+    tamanho: {x: 0.6000004, y: 4}
+  - centro: {x: -9.5, y: 2.3}
+    tamanho: {x: 3, y: 0.5999999}
   - centro: {x: -3.5, y: 7}
     tamanho: {x: 15, y: 4}
-  areasForaDoFimAntecipado:
-  - centro: {x: -3.5, y: 7}
-    tamanho: {x: 15, y: 4}
-  - centro: {x: -9.5, y: 3.5}
-    tamanho: {x: 3, y: 3}
+  - centro: {x: -9.5, y: 3.8}
+    tamanho: {x: 3, y: 2.4}
+  - centro: {x: 6.05, y: 7.3}
+    tamanho: {x: 2.9, y: 3.4}
+  - centro: {x: 9.55, y: 7.3}
+    tamanho: {x: 2.8999996, y: 3.4}
+  areasForaDoFimAntecipado: []
   limitesDaCamera:
     centro: {x: 0, y: -2}
     tamanho: {x: 23.2, y: 23.2}

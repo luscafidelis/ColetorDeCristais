@@ -71,9 +71,27 @@ namespace ColetorDeCristais.Testes.Ferramentas
             Assert.AreEqual(MedidasDoCartazDeParede.Altura * 0.5f, Vector3.Distance(cantos[1], cantos[2]), Tolerancia);
         }
 
+        [TestCase(0)]
+        [TestCase(1)]
+        [TestCase(2)]
+        public void Camada_SoMudaADistanciaDaParede(int camada)
+        {
+            foreach (var frente in new[] { Vector2.down, Vector2.left })
+            {
+                var naParede = new Vector2(2f, -3f);
+                var lugar = new LugarDoCartaz(naParede, frente, 0.1f, 12f, 0.9f, camada);
+                var semCamada = new LugarDoCartaz(naParede, frente, 0.1f, 12f, 0.9f);
+                Assert.AreEqual(camada, lugar.Camada);
+                var avanco = new Vector3(frente.x, 0f, frente.y) * (MedidasDoCartazDeParede.DistanciaEntreCamadas * camada);
+                Assert.AreEqual(0f, Vector3.Distance(semCamada.Posicao + avanco, lugar.Posicao), Tolerancia, $"{frente}");
+                Assert.AreEqual(semCamada.Rotacao, lugar.Rotacao);
+            }
+        }
+
         [Test]
         public void ValoresInvalidos_Excecao()
         {
+            Assert.Throws<ArgumentOutOfRangeException>(() => new LugarDoCartaz(Vector2.zero, Vector2.down, 0f, 0f, 1f, -1));
             Assert.Throws<ArgumentException>(() => new LugarDoCartaz(Vector2.zero, Vector2.zero, 0f));
             Assert.Throws<ArgumentException>(() => new LugarDoCartaz(Vector2.zero, new Vector2(float.NaN, 1f), 0f));
             Assert.Throws<ArgumentException>(() => new LugarDoCartaz(Vector2.zero, Vector2.down, float.NaN));

@@ -95,56 +95,53 @@ namespace ColetorDeCristais.Testes.Ferramentas
         }
 
         [Test]
-        public void Vao_3mDaPortaFechadaAteAParedeLeste()
-        {
-            var vao = new PlantaDoMercadinho().Vao;
-
-            Assert.AreEqual(3f, vao.Tamanho.y, Tolerancia);
-            Assert.AreEqual(-8f, vao.Minimo.x, Tolerancia);
-            Assert.AreEqual(11f, vao.Maximo.x, Tolerancia);
-            Assert.AreEqual(2f, vao.Minimo.y, Tolerancia);
-        }
-
-        [Test]
-        public void AreaBonus_DepoisDoVaoAteAParedeNorte()
+        public void Contorno_UmRetanguloComAFrenteChanfrada_AteOCantoNordeste()
         {
             var planta = new PlantaDoMercadinho();
 
-            Assert.AreEqual(planta.Vao.Maximo.y, planta.AreaBonus.Minimo.y, Tolerancia);
-            Assert.AreEqual(PlantaDoMercadinho.ZDaParedeNorte, planta.AreaBonus.Maximo.y, Tolerancia);
+            Assert.AreEqual(6, planta.Contorno.Count);
+            CollectionAssert.Contains(planta.Contorno.ToList(), new Vector2(11f, 9f));
+            Assert.IsTrue(planta.DentroDasParedes(new Vector2(10.9f, 8.9f)), "canto nordeste");
+            Assert.IsTrue(planta.DentroDasParedes(new Vector2(0f, 3.5f)), "entre o salão e o fundo");
+        }
+
+        [Test]
+        public void Areas_PosicoesETamanhos()
+        {
+            var planta = new PlantaDoMercadinho();
+            void Igual(Retangulo area, float xMin, float zMin, float xMax, float zMax, string nome)
+            {
+                Assert.AreEqual(0f, Vector2.Distance(new Vector2(xMin, zMin), area.Minimo), Tolerancia, nome);
+                Assert.AreEqual(0f, Vector2.Distance(new Vector2(xMax, zMax), area.Maximo), Tolerancia, nome);
+            }
+
+            Igual(planta.Fundo, -11f, 5f, 4f, 9f, "fundo");
+            Igual(planta.ParedeDaPorta, -11f, 2f, -8f, 2.6f, "parede da porta fechada");
+            Igual(planta.AreaDosFuncionarios, -11f, 2.6f, -8f, 5f, "funcionários");
+            Igual(planta.Banheiro, 4.6f, 5.6f, 7.5f, 9f, "banheiro");
+            Igual(planta.Limpeza, 8.1f, 5.6f, 11f, 9f, "limpeza");
+            Assert.AreEqual(0f, Vector2.Distance(new Vector2(5.4f, 7.5f), planta.PortaDoBanheiro), Tolerancia);
+            Assert.AreEqual(0f, Vector2.Distance(new Vector2(8.1f, 10.2f), planta.PortaDaLimpeza), Tolerancia);
+            Assert.AreEqual(0f, Vector2.Distance(new Vector2(-1.6f, 0.8f), planta.EntradaDoFundo), Tolerancia);
             foreach (var balcao in planta.BalcoesDoAcougue)
             {
-                Assert.IsTrue(planta.AreaBonus.Contem(balcao.Minimo) && planta.AreaBonus.Contem(balcao.Maximo));
+                Assert.IsTrue(planta.Fundo.Contem(balcao.Minimo) && planta.Fundo.Contem(balcao.Maximo));
             }
         }
 
         [Test]
-        public void ForaDoFimAntecipado_TodoOPisoDoOutroLadoDoVao()
+        public void ForaDoFimAntecipado_NenhumaArea()
         {
-            // Um item derrubado de um freezer pode cair atrás da porta fechada: do salão, só dá para pegá-lo
-            // atravessando o vão.
-            var planta = new PlantaDoMercadinho();
-            for (var x = -10.95f; x < 11f; x += 0.1f)
-            {
-                for (var z = -12.95f; z < 9f; z += 0.1f)
-                {
-                    var ponto = new Vector2(x, z);
-                    if (planta.TemPiso(ponto))
-                    {
-                        Assert.AreEqual(z > PlantaDoMercadinho.ZDoInicioDoVao,
-                            planta.AreasForaDoFimAntecipado.Any(area => area.Contem(ponto)), $"{ponto}");
-                    }
-                }
-            }
+            Assert.IsEmpty(new PlantaDoMercadinho().AreasForaDoFimAntecipado);
         }
 
         [TestCase(1.8f)]
         [TestCase(2.1f)]
         [TestCase(2.3f)]
-        public void Pecas_DentroDasParedesSemSobreporNadaNemOVao(float largura)
+        public void PecasEParedesDeDentro_DentroDoContorno_SemSobrepor(float largura)
         {
             var planta = new PlantaDoMercadinho(largura);
-            var pecas = planta.Obstaculos.ToList();
+            var pecas = planta.Obstaculos.Concat(ParedesDeDentro(planta)).ToList();
 
             for (var i = 0; i < pecas.Count; i++)
             {
@@ -154,91 +151,245 @@ namespace ColetorDeCristais.Testes.Ferramentas
                     Assert.IsTrue(DentroDasParedes(planta, pecas[i]), $"peça {i} fora das paredes");
                 }
 
-                Assert.IsFalse(Sobrepoe(pecas[i], planta.Vao), $"peça {i} sobre o vão");
                 for (var j = i + 1; j < pecas.Count; j++)
                 {
-                    Assert.IsFalse(Sobrepoe(pecas[i], pecas[j]), $"peças {i} e {j} sobrepostas");
+                    Assert.IsFalse(Sobrepoe(pecas[i], pecas[j]), $"{pecas[i].Centro} e {pecas[j].Centro} sobrepostas");
                 }
             }
         }
 
+        private static IEnumerable<Retangulo> ParedesDeDentro(PlantaDoMercadinho planta) =>
+            planta.ParedesInternas.Append(planta.ParedeDaPorta);
+
         [Test]
-        public void Encostados_NasParedesDoVao_OfertasGeladeirasEFreezers()
+        public void Encostados_NasParedesInternas_GeladeirasEFreezers()
         {
             var planta = new PlantaDoMercadinho();
-            var paredes = planta.ParedesDoVao;
+            var paredes = planta.ParedesInternas;
 
-            Assert.AreEqual(paredes[0].Minimo.y, planta.BalcoesDeOfertas[0].Maximo.y, Tolerancia, "Ofertas, ao sul do vão");
-            Assert.AreEqual(paredes[1].Minimo.y, planta.Geladeiras[2].Maximo.y, Tolerancia, "geladeiras, ao sul do vão");
-            Assert.AreEqual(paredes[3].Maximo.y, planta.BalcoesDoAcougue[0].Minimo.y, Tolerancia, "freezers a leste da entrada");
-            Assert.AreEqual(paredes[2].Maximo.y, planta.BalcoesDoAcougue[1].Minimo.y, Tolerancia, "freezers a oeste da entrada");
+            Assert.AreEqual(paredes[1].Minimo.y, planta.Geladeiras[3].Maximo.y, Tolerancia, "geladeiras, ao sul da parede");
+            Assert.AreEqual(paredes[1].Maximo.y, planta.BalcoesDoAcougue[0].Minimo.y, Tolerancia, "freezers a leste da entrada");
+            Assert.AreEqual(paredes[0].Maximo.y, planta.BalcoesDoAcougue[1].Minimo.y, Tolerancia, "freezers a oeste da entrada");
+            Assert.AreEqual(paredes[4].Minimo.x, planta.BalcoesDoAcougue[2].Maximo.x, Tolerancia, "freezers da parede leste do fundo");
         }
 
         [Test]
-        public void ParedesDoVao_PosicoesEAlinhamentos()
+        public void ParedesInternas_PosicoesEAlinhamentos()
         {
-            var paredes = new PlantaDoMercadinho().ParedesDoVao;
-            void Igual(int indice, float xMin, float xMax, float zMin)
+            var paredes = new PlantaDoMercadinho().ParedesInternas;
+            void Igual(int indice, float xMin, float zMin, float xMax, float zMax)
             {
                 Assert.AreEqual(0f, Vector2.Distance(new Vector2(xMin, zMin), paredes[indice].Minimo), Tolerancia, $"parede {indice}");
-                Assert.AreEqual(0f, Vector2.Distance(new Vector2(xMax, zMin + PlantaDoMercadinho.EspessuraDaParede),
-                    paredes[indice].Maximo), Tolerancia, $"parede {indice}");
+                Assert.AreEqual(0f, Vector2.Distance(new Vector2(xMax, zMax), paredes[indice].Maximo), Tolerancia, $"parede {indice}");
             }
 
-            // As do sul ficam alinhadas com a parede da porta fechada (z de 2 a 2,6), e as do norte, com a nordeste (5 a 5,6).
-            Assert.AreEqual(4, paredes.Count);
-            Igual(0, -8f, -2f, 2f);
-            Igual(1, 0.8f, 11f, 2f);
-            Igual(2, -8f, -1.6f, 5f);
-            Igual(3, 0.8f, 4f, 5f);
-        }
-
-        [TestCase(1.8f)]
-        [TestCase(2.1f)]
-        [TestCase(2.3f)]
-        public void ParedesDoVao_NaoSobrepoemPecas_EDeixamSoAAberturaEAEntrada(float largura)
-        {
-            var planta = new PlantaDoMercadinho(largura);
-            foreach (var parede in planta.ParedesDoVao)
-            {
-                foreach (var peca in planta.Obstaculos)
-                {
-                    Assert.IsFalse(Sobrepoe(parede, peca), $"{parede.Centro} e {peca.Centro}");
-                }
-            }
-
-            var sul = TrechosLivres(planta.ParedesDoVao.Take(2), planta.Vao.Minimo.x, planta.Vao.Maximo.x);
-            Assert.AreEqual(1, sul.Count, "uma só abertura");
-            Assert.AreEqual(0f, Vector2.Distance(planta.AberturaDoSalao, sul[0]), Tolerancia);
-            Assert.AreEqual(2.8f, sul[0].y - sul[0].x, Tolerancia);
-
-            var norte = TrechosLivres(planta.ParedesDoVao.Skip(2), planta.Vao.Minimo.x, PlantaDoMercadinho.XDaParedeLesteDoFundo);
-            Assert.AreEqual(1, norte.Count, "uma só entrada");
-            Assert.AreEqual(0f, Vector2.Distance(planta.EntradaDoFundo, norte[0]), Tolerancia);
-            Assert.AreEqual(2.4f, norte[0].y - norte[0].x, Tolerancia);
+            Assert.AreEqual(6, paredes.Count);
+            Igual(0, -8f, 5f, -1.6f, 5.6f);
+            Igual(1, 0.8f, 5f, 4f, 5.6f);
+            Igual(2, 4f, 5f, 5.4f, 5.6f);
+            Igual(3, 10.2f, 5f, 11f, 5.6f);
+            Igual(4, 4f, 5.6f, 4.6f, 9f);
+            Igual(5, 7.5f, 5f, 8.1f, 9f);
         }
 
         [Test]
-        public void ColunasDoVao_DentroDoComprimentoDasParedes_NasPontasLivres()
+        public void ParedesInternas_AoSulDoFundoEDasSalas_DeixamSoAsTresPassagens()
+        {
+            var planta = new PlantaDoMercadinho();
+            var livres = TrechosLivres(planta.ParedesInternas.Where(parede => parede.Minimo.y < PlantaDoMercadinho.ZDoFundo + Tolerancia),
+                PlantaDoMercadinho.XDaAreaDosFuncionarios, PlantaDoMercadinho.MetadeDaLargura);
+
+            var esperados = new[] { planta.EntradaDoFundo, planta.PortaDoBanheiro, planta.PortaDaLimpeza };
+            var larguras = new[] { 2.4f, 2.1f, 2.1f };
+            Assert.AreEqual(esperados.Length, livres.Count);
+            for (var i = 0; i < esperados.Length; i++)
+            {
+                Assert.AreEqual(0f, Vector2.Distance(esperados[i], livres[i]), Tolerancia, $"passagem {i}");
+                Assert.AreEqual(larguras[i], livres[i].y - livres[i].x, Tolerancia, $"passagem {i}");
+            }
+        }
+
+        [Test]
+        public void AreaDosFuncionarios_AbertaALesteEAoNorte_FechadaAoSul()
+        {
+            var planta = new PlantaDoMercadinho();
+            var area = planta.AreaDosFuncionarios;
+
+            Assert.AreEqual(area.Minimo.y, planta.ParedeDaPorta.Maximo.y, Tolerancia, "a parede da porta fechada, ao sul");
+            Assert.AreEqual(area.Maximo.x, planta.ParedeDaPorta.Maximo.x, Tolerancia);
+            Assert.AreEqual(2.4f, area.Tamanho.y, Tolerancia, "abertura a leste");
+            Assert.AreEqual(3f, area.Tamanho.x, Tolerancia, "abertura ao norte");
+            var soLadoDeFora = planta.Obstaculos.Except(planta.MoveisDosFuncionarios).Concat(ParedesDeDentro(planta)).ToList();
+            for (var t = 0.01f; t < 1f; t += 0.01f)
+            {
+                var aLeste = new Vector2(area.Maximo.x + 0.1f, Mathf.Lerp(area.Minimo.y, area.Maximo.y, t));
+                var aoNorte = new Vector2(Mathf.Lerp(area.Minimo.x, area.Maximo.x, t), area.Maximo.y + 0.1f);
+                Assert.IsFalse(soLadoDeFora.Any(peca => peca.Contem(aLeste)), $"a leste: {aLeste}");
+                Assert.IsFalse(soLadoDeFora.Any(peca => peca.Contem(aoNorte)), $"ao norte: {aoNorte}");
+            }
+        }
+
+        [Test]
+        public void ColunasInternas_NasPontasLivres_DentroDoComprimentoDasParedes()
         {
             var planta = new PlantaDoMercadinho();
             var metade = PlantaDoMercadinho.LarguraDaColuna * 0.5f;
-            var pontas = new List<float>();
-            foreach (var coluna in planta.ColunasDoVao)
+            var paredes = planta.ParedesInternas;
+            void NaPonta(int indice, Retangulo parede, Vector2 ponta)
             {
-                var parede = planta.ParedesDoVao.Single(p => p.Contem(coluna));
-                Assert.AreEqual(parede.Centro.y, coluna.y, Tolerancia);
-                Assert.GreaterOrEqual(coluna.x - metade, parede.Minimo.x - Tolerancia);
-                Assert.LessOrEqual(coluna.x + metade, parede.Maximo.x + Tolerancia);
-                pontas.Add(coluna.x < parede.Centro.x ? coluna.x - metade : coluna.x + metade);
+                var coluna = planta.ColunasInternas[indice];
+                Assert.IsTrue(parede.Contem(coluna), $"coluna {indice} na parede");
+                Assert.AreEqual(metade, Vector2.Distance(coluna, ponta), Tolerancia, $"coluna {indice} na ponta, sem passar dela");
             }
 
-            var esperadas = new[] { planta.AberturaDoSalao.x, planta.AberturaDoSalao.y, planta.Vao.Minimo.x, planta.EntradaDoFundo.x, planta.EntradaDoFundo.y };
-            Assert.AreEqual(esperadas.Length, pontas.Count);
-            for (var i = 0; i < esperadas.Length; i++)
+            Vector2 Oeste(Retangulo parede) => new Vector2(parede.Minimo.x, parede.Centro.y);
+            Vector2 Leste(Retangulo parede) => new Vector2(parede.Maximo.x, parede.Centro.y);
+            Assert.AreEqual(8, planta.ColunasInternas.Count);
+            NaPonta(0, planta.ParedeDaPorta, Leste(planta.ParedeDaPorta));
+            NaPonta(1, paredes[0], Oeste(paredes[0]));
+            NaPonta(2, paredes[0], Leste(paredes[0]));
+            NaPonta(3, paredes[1], Oeste(paredes[1]));
+            NaPonta(4, paredes[2], Leste(paredes[2]));
+            NaPonta(5, paredes[3], Oeste(paredes[3]));
+            NaPonta(6, paredes[5], new Vector2(paredes[5].Centro.x, paredes[5].Minimo.y));
+            Assert.AreEqual(0f, Vector2.Distance(new Vector2(4.3f, 5.3f), planta.ColunasInternas[7]), Tolerancia,
+                "encontro com a parede leste do fundo");
+        }
+
+        // --- Móveis ---
+
+        [Test]
+        public void Moveis_EncostadosNaParede_EDeixamPassagem()
+        {
+            var planta = new PlantaDoMercadinho();
+            var funcionarios = planta.AreaDosFuncionarios;
+            Assert.AreEqual(3, planta.MoveisDosFuncionarios.Count);
+            foreach (var movel in planta.MoveisDosFuncionarios)
             {
-                Assert.AreEqual(esperadas[i], pontas[i], Tolerancia, $"coluna {i}");
+                Assert.IsTrue(funcionarios.Contem(movel.Minimo) && funcionarios.Contem(movel.Maximo), $"{movel.Centro}");
+                Assert.AreEqual(funcionarios.Minimo.x, movel.Minimo.x, Tolerancia, "encostado na parede oeste");
+                Assert.LessOrEqual(movel.Tamanho.x, PlantaDoMercadinho.ProfundidadeMaximaDoMovel + Tolerancia);
+                Assert.GreaterOrEqual(funcionarios.Maximo.x - movel.Maximo.x, 2.1f - Tolerancia, "livre na frente");
             }
+
+            foreach (var (sala, moveis) in new[] { (planta.Banheiro, planta.MoveisDoBanheiro), (planta.Limpeza, planta.MoveisDaLimpeza) })
+            {
+                Assert.AreEqual(4, moveis.Count);
+                foreach (var movel in moveis)
+                {
+                    Assert.IsTrue(sala.Contem(movel.Minimo) && sala.Contem(movel.Maximo), $"{movel.Centro}");
+                    Assert.AreEqual(sala.Maximo.y, movel.Maximo.y, Tolerancia, "encostado na parede norte");
+                    Assert.LessOrEqual(movel.Tamanho.y, PlantaDoMercadinho.ProfundidadeMaximaDoMovel + Tolerancia);
+                    Assert.GreaterOrEqual(movel.Minimo.y - sala.Minimo.y, 2.1f - Tolerancia, "livre até a parede da porta");
+                }
+            }
+        }
+
+        [Test]
+        public void Enfileirar_MesmoEspacoEntreOsMoveisEAteAsPontas()
+        {
+            var norte = PlantaDoMercadinho.Enfileirar(new Vector2(1f, 9f), new Vector2(5f, 9f), Vector2.down,
+                new Vector2(1f, 0.5f), new Vector2(2f, 0.8f));
+            Assert.AreEqual(0f, Vector2.Distance(new Vector2(1.333f, 8.5f), norte[0].Minimo), Tolerancia);
+            Assert.AreEqual(0f, Vector2.Distance(new Vector2(2.333f, 9f), norte[0].Maximo), Tolerancia);
+            Assert.AreEqual(0f, Vector2.Distance(new Vector2(2.667f, 8.2f), norte[1].Minimo), Tolerancia);
+            Assert.AreEqual(0f, Vector2.Distance(new Vector2(4.667f, 9f), norte[1].Maximo), Tolerancia);
+
+            var oeste = PlantaDoMercadinho.Enfileirar(new Vector2(-2f, 0f), new Vector2(-2f, 3f), Vector2.right, new Vector2(1f, 0.4f));
+            Assert.AreEqual(0f, Vector2.Distance(new Vector2(-2f, 1f), oeste[0].Minimo), Tolerancia);
+            Assert.AreEqual(0f, Vector2.Distance(new Vector2(-1.6f, 2f), oeste[0].Maximo), Tolerancia);
+        }
+
+        [Test]
+        public void Enfileirar_SemMoveisOuSemEspaco_Excecao()
+        {
+            var fim = new Vector2(2f, 0f);
+
+            Assert.Throws<ArgumentException>(() => PlantaDoMercadinho.Enfileirar(Vector2.zero, fim, Vector2.down));
+            Assert.Throws<ArgumentException>(() => PlantaDoMercadinho.Enfileirar(Vector2.zero, fim, Vector2.down, new Vector2(2.1f, 1f)));
+            Assert.Throws<ArgumentException>(() => PlantaDoMercadinho.Enfileirar(Vector2.zero, fim, Vector2.down, new Vector2(float.NaN, 1f)));
+        }
+
+        // --- Caminhos ---
+
+        /// <summary>
+        /// Os pontos, de 0,1 em 0,1 m, até onde um personagem redondo consegue andar a partir do início. As bancadas de
+        /// pães entram pelo retângulo que as envolve.
+        /// </summary>
+        private static HashSet<Vector2Int> Alcance(PlantaDoMercadinho planta, float raio, params Retangulo[] fechados)
+        {
+            var solidos = planta.Obstaculos.Concat(ParedesDeDentro(planta))
+                .Concat(planta.BancadasDePaes.Select(paes => paes.Envolvente)).Concat(fechados).ToList();
+            bool Livre(Vector2Int celula)
+            {
+                var ponto = (Vector2)celula * 0.1f;
+                return planta.DistanciaParaFora(ponto) <= -raio && solidos.All(solido => solido.DistanciaAte(ponto) >= raio);
+            }
+
+            var inicio = Vector2Int.RoundToInt(planta.Inicio * 10f);
+            Assert.IsTrue(Livre(inicio), "o início fica livre");
+            var visitados = new HashSet<Vector2Int> { inicio };
+            var fila = new Queue<Vector2Int>(visitados);
+            while (fila.Count > 0)
+            {
+                var atual = fila.Dequeue();
+                foreach (var passo in new[] { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right })
+                {
+                    if (!visitados.Contains(atual + passo) && Livre(atual + passo))
+                    {
+                        visitados.Add(atual + passo);
+                        fila.Enqueue(atual + passo);
+                    }
+                }
+            }
+
+            return visitados;
+        }
+
+        private static bool Chega(HashSet<Vector2Int> alcance, Vector2 ponto) => alcance.Contains(Vector2Int.RoundToInt(ponto * 10f));
+
+        [TestCase(1.8f, 0.5f)]
+        [TestCase(2.1f, 0.5f)]
+        [TestCase(2.3f, 0.5f)]
+        [TestCase(2.1f, 0.8f)]
+        public void Caminho_DoInicioATodasAsAreas(float largura, float raio)
+        {
+            var planta = new PlantaDoMercadinho(largura);
+            var alcance = Alcance(planta, raio);
+
+            Assert.IsTrue(Chega(alcance, planta.Cafe), "café, na área dos funcionários");
+            Assert.IsTrue(Chega(alcance, new Vector2(-3f, 7.2f)), "fundo");
+            Assert.IsTrue(Chega(alcance, new Vector2(planta.Banheiro.Centro.x, 6.7f)), "banheiro");
+            Assert.IsTrue(Chega(alcance, new Vector2(planta.Limpeza.Centro.x, 6.7f)), "limpeza");
+            Assert.IsTrue(Chega(alcance, new Vector2(5.5f, 3f)), "ao norte da ilha de geladeiras");
+            Assert.IsTrue(Chega(alcance, new Vector2(0f, -11.5f)), "frente");
+        }
+
+        [Test]
+        public void Caminho_AsDuasEntradasDoFundoFormamUmaVolta()
+        {
+            var planta = new PlantaDoMercadinho();
+            var noFundo = new Vector2(-3f, 7.2f);
+            var meio = Retangulo.PelosCantos(new Vector2(planta.EntradaDoFundo.x, 5f), new Vector2(planta.EntradaDoFundo.y, 5.6f));
+            var funcionarios = Retangulo.PelosCantos(new Vector2(-11f, 5f), new Vector2(-8f, 5.6f));
+
+            Assert.IsTrue(Chega(Alcance(planta, 0.5f, meio), noFundo), "pela área dos funcionários");
+            Assert.IsTrue(Chega(Alcance(planta, 0.5f, funcionarios), noFundo), "pelo meio");
+            Assert.IsFalse(Chega(Alcance(planta, 0.5f, meio, funcionarios), noFundo), "não há uma terceira entrada");
+        }
+
+        [Test]
+        public void Caminho_DaParaDarAVoltaNaIlhaDeGeladeiras()
+        {
+            var planta = new PlantaDoMercadinho();
+            var ilha = planta.Geladeiras[2];
+            var aoNorte = new Vector2(ilha.Centro.x, 3f);
+            var aOeste = Retangulo.PelosCantos(new Vector2(-2f, ilha.Minimo.y), new Vector2(ilha.Minimo.x, ilha.Maximo.y));
+            var aLeste = Retangulo.PelosCantos(new Vector2(ilha.Maximo.x, ilha.Minimo.y), new Vector2(11f, ilha.Maximo.y));
+
+            Assert.IsTrue(Chega(Alcance(planta, 0.5f, aOeste), aoNorte), "pelo leste");
+            Assert.IsTrue(Chega(Alcance(planta, 0.5f, aLeste), aoNorte), "pelo oeste");
+            Assert.IsFalse(Chega(Alcance(planta, 0.5f, aOeste, aLeste), aoNorte), "só pelos dois lados");
         }
 
         [Test]
@@ -248,71 +399,44 @@ namespace ColetorDeCristais.Testes.Ferramentas
             Assert.AreEqual(2.032f, planta.Geladeiras[1].Minimo.y - planta.BalcoesDoAcougue[1].Maximo.y, Tolerancia);
         }
 
-        [Test]
-        public void Fundo_MaisEstreitoQueOSalao()
+        [TestCase(1.8f)]
+        [TestCase(2.1f)]
+        [TestCase(2.3f)]
+        public void EntradaDoFundo_EmFrenteAoCorredorCentral_SemFreezers(float largura)
         {
-            var planta = new PlantaDoMercadinho();
+            var planta = new PlantaDoMercadinho(largura);
+            var entrada = planta.EntradaDoFundo;
 
-            Assert.AreEqual(9f, PlantaDoMercadinho.ZDaParedeNorte, Tolerancia);
-            Assert.AreEqual(-11f, planta.AreaBonus.Minimo.x, Tolerancia);
-            Assert.AreEqual(PlantaDoMercadinho.XDaParedeLesteDoFundo, planta.AreaBonus.Maximo.x, Tolerancia);
-            Assert.IsTrue(planta.DentroDasParedes(new Vector2(3.9f, 8.9f)), "canto nordeste do fundo");
-            Assert.IsFalse(planta.DentroDasParedes(new Vector2(8f, 7f)), "a leste do fundo");
-            Assert.IsFalse(planta.TemPiso(new Vector2(8f, 5.1f)), "depois do vão, a leste do fundo");
+            var atrasDasParedes = planta.BalcoesDoAcougue.Where(balcao => balcao.Tamanho.x > balcao.Tamanho.y)
+                .Append(planta.BalcoesDoAcougue[2]);
+            var livres = TrechosLivres(atrasDasParedes, PlantaDoMercadinho.XDaAreaDosFuncionarios, PlantaDoMercadinho.XDaParedeLesteDoFundo);
+            Assert.AreEqual(1, livres.Count, "os freezers deixam só a entrada livre");
+            Assert.AreEqual(0f, Vector2.Distance(entrada, livres[0]), Tolerancia);
+            Assert.That(planta.Corredores[2].X, Is.InRange(entrada.x + 0.5f, entrada.y - 0.5f));
         }
 
         [TestCase(1.8f)]
         [TestCase(2.1f)]
         [TestCase(2.3f)]
-        public void Fundo_UmaEntradaPeloVao_EmFrenteAoCorredorCentral(float largura)
+        public void IlhaDeGeladeiras_4GeladeirasComPassagemEmVolta(float largura)
         {
             var planta = new PlantaDoMercadinho(largura);
+            var ilha = planta.Geladeiras[2];
+            var daParede = planta.Geladeiras[3];
 
-            // Trechos livres dos freezers atrás das paredes da borda norte, do começo do vão até a parede leste do fundo.
-            var naBorda = planta.Obstaculos.Where(peca => Mathf.Abs(
-                peca.Minimo.y - PlantaDoMercadinho.ZDoFimDoVao - PlantaDoMercadinho.EspessuraDaParede) < Tolerancia);
-            var livres = TrechosLivres(naBorda, planta.Vao.Minimo.x, PlantaDoMercadinho.XDaParedeLesteDoFundo);
+            Assert.AreEqual(4, planta.Geladeiras.Count);
+            Assert.AreEqual(0f, Vector2.Distance(new Vector2(2.1f, 1.232f), ilha.Minimo), Tolerancia);
+            Assert.AreEqual(0f, Vector2.Distance(new Vector2(8.9f, 2f), ilha.Maximo), Tolerancia);
+            Assert.AreEqual(4, PlantaDoMercadinho.Dividir(ilha, PlantaDoMercadinho.TamanhoDaGeladeira).Count);
+            Assert.AreEqual(4.1f, ilha.Minimo.x - planta.BalcoesDeOfertas[0].Maximo.x, Tolerancia, "até as Ofertas");
+            Assert.AreEqual(2.1f, PlantaDoMercadinho.MetadeDaLargura - ilha.Maximo.x, Tolerancia, "até a parede leste");
+            Assert.That(ilha.Minimo.y - planta.GondolasDaDireita[0].Maximo.y,
+                Is.GreaterThanOrEqualTo(PlantaDoMercadinho.LarguraMinimaDoCorredor), "até as gôndolas");
 
-            Assert.AreEqual(1, livres.Count, "uma só entrada");
-            Assert.AreEqual(planta.EntradaDoFundo.x, livres[0].x, Tolerancia);
-            Assert.AreEqual(planta.EntradaDoFundo.y, livres[0].y, Tolerancia);
-            var central = planta.Corredores[2].X;
-            var folga = PlantaDoMercadinho.FolgaDoPouso;
-            Assert.That(central - folga, Is.GreaterThanOrEqualTo(planta.EntradaDoFundo.x), "Bote do corredor central");
-            Assert.That(central + folga, Is.LessThanOrEqualTo(planta.EntradaDoFundo.y), "Bote do corredor central");
-        }
-
-        [TestCase(1.8f)]
-        [TestCase(2.1f)]
-        [TestCase(2.3f)]
-        public void Salao_UmaAberturaParaOPulo_EmFrenteAEntradaDoFundo(float largura)
-        {
-            var planta = new PlantaDoMercadinho(largura);
-
-            // Trechos livres da borda sul do vão, de ponta a ponta.
-            var naBorda = planta.Obstaculos
-                .Where(peca => Mathf.Abs(peca.Maximo.y - PlantaDoMercadinho.ZDoInicioDoVao) < Tolerancia);
-            var livres = TrechosLivres(naBorda, planta.Vao.Minimo.x, planta.Vao.Maximo.x);
-
-            Assert.AreEqual(1, livres.Count, "uma só abertura");
-            Assert.AreEqual(planta.AberturaDoSalao.x, livres[0].x, Tolerancia);
-            Assert.AreEqual(planta.AberturaDoSalao.y, livres[0].y, Tolerancia);
-            Assert.That(planta.AberturaDoSalao.x, Is.LessThanOrEqualTo(planta.EntradaDoFundo.x + Tolerancia), "oeste da entrada");
-            Assert.That(planta.AberturaDoSalao.y, Is.GreaterThanOrEqualTo(planta.EntradaDoFundo.y - Tolerancia), "leste da entrada");
-        }
-
-        [Test]
-        public void GeladeirasDaBordaDoVao_DeixamPassagemAteAAbertura()
-        {
-            var planta = new PlantaDoMercadinho();
-            var borda = planta.Geladeiras[2];
-
-            Assert.AreEqual(PlantaDoMercadinho.MetadeDaLargura, borda.Maximo.x, Tolerancia, "até a parede leste");
-            Assert.AreEqual(PlantaDoMercadinho.TamanhoDaGeladeira.y, borda.Tamanho.y, Tolerancia);
-            Assert.AreEqual(6, Mathf.FloorToInt(borda.Tamanho.x / PlantaDoMercadinho.TamanhoDaGeladeira.x), "6 geladeiras");
-            Assert.That(borda.Minimo.y - planta.GondolasDaDireita[0].Maximo.y,
-                Is.GreaterThanOrEqualTo(PlantaDoMercadinho.LarguraMinimaDoCorredor), "passagem entre as gôndolas e as geladeiras");
-            Assert.Less(planta.Cafe.y, borda.Minimo.y, "o café fica do lado do salão");
+            Assert.AreEqual(0f, Vector2.Distance(new Vector2(0.8f, 4.232f), daParede.Minimo), Tolerancia);
+            Assert.AreEqual(0f, Vector2.Distance(new Vector2(4f, 5f), daParede.Maximo), Tolerancia);
+            Assert.AreEqual(2, PlantaDoMercadinho.Dividir(daParede, PlantaDoMercadinho.TamanhoDaGeladeira).Count);
+            Assert.AreEqual(2.232f, daParede.Minimo.y - ilha.Maximo.y, Tolerancia, "entre a ilha e as da parede");
         }
 
         [TestCase(1.8f)]
@@ -362,7 +486,7 @@ namespace ColetorDeCristais.Testes.Ferramentas
             Assert.AreEqual(geladeira.y, oeste.Tamanho.x, Tolerancia);
             Assert.AreEqual(4f * geladeira.x, oeste.Tamanho.y, Tolerancia, "4 geladeiras");
             Assert.AreEqual(planta.Hortifruti.Maximo.y, oeste.Minimo.y, Tolerancia, "encostada no hortifrúti");
-            Assert.LessOrEqual(oeste.Maximo.y, PlantaDoMercadinho.ZDoInicioDoVao, "ao sul da parede da porta fechada");
+            Assert.LessOrEqual(oeste.Maximo.y, PlantaDoMercadinho.ZDaParedeDaPorta, "ao sul da parede da porta fechada");
 
             Assert.AreEqual(PlantaDoMercadinho.ZDaParedeNorte, norte.Maximo.y, Tolerancia, "encostada na parede norte");
             Assert.AreEqual(geladeira.y, norte.Tamanho.y, Tolerancia);
@@ -597,24 +721,28 @@ namespace ColetorDeCristais.Testes.Ferramentas
             Assert.Less(planta.Inicio.y, norte.Minimo.y);
             Assert.Greater(planta.Inicio.y, sul.Maximo.y);
             Assert.That(planta.Inicio.x, Is.InRange(norte.Minimo.x, norte.Maximo.x));
-            Assert.IsTrue(planta.TemPiso(planta.Inicio));
-        }
-
-        [Test]
-        public void Cafe_NoFimDoCorredorDoMeioDaDireita_AntesDoVao()
-        {
-            var planta = new PlantaDoMercadinho();
-            var direita = planta.GondolasDaDireita;
-
-            Assert.AreEqual((direita[1].Maximo.x + direita[2].Minimo.x) * 0.5f, planta.Cafe.x, Tolerancia);
-            Assert.Greater(planta.Cafe.y, direita[1].Maximo.y);
-            Assert.Less(planta.Cafe.y, planta.Vao.Minimo.y);
+            Assert.IsTrue(planta.DentroDasParedes(planta.Inicio));
         }
 
         [TestCase(1.8f)]
         [TestCase(2.1f)]
         [TestCase(2.3f)]
-        public void Carrinhos_PercorremOCorredorSemBaterEmPecasNemCairNoVao(float largura)
+        public void Cafe_NaAreaDosFuncionarios_LongeDosMoveisEDasParedes(float largura)
+        {
+            var planta = new PlantaDoMercadinho(largura);
+
+            Assert.AreEqual(0f, Vector2.Distance(new Vector2(-9.05f, 3.8f), planta.Cafe), Tolerancia);
+            Assert.IsTrue(planta.AreaDosFuncionarios.Contem(planta.Cafe));
+            foreach (var solido in planta.Obstaculos.Concat(ParedesDeDentro(planta)))
+            {
+                Assert.GreaterOrEqual(solido.DistanciaAte(planta.Cafe), PlantaDoMercadinho.FolgaDosItensNovos, $"{solido.Centro}");
+            }
+        }
+
+        [TestCase(1.8f)]
+        [TestCase(2.1f)]
+        [TestCase(2.3f)]
+        public void Carrinhos_PercorremOCorredorSemBaterEmPecasNemParedes(float largura)
         {
             var planta = new PlantaDoMercadinho(largura);
 
@@ -626,8 +754,7 @@ namespace ColetorDeCristais.Testes.Ferramentas
                 {
                     var baseDoCarrinho = corredor.BaseDoCarrinhoEm(z);
                     Assert.IsTrue(DentroDasParedes(planta, baseDoCarrinho), $"{corredor.Nome} fora das paredes em z = {z}");
-                    Assert.IsFalse(Sobrepoe(baseDoCarrinho, planta.Vao), $"{corredor.Nome} sobre o vão em z = {z}");
-                    foreach (var peca in planta.Obstaculos)
+                    foreach (var peca in planta.Obstaculos.Concat(ParedesDeDentro(planta)))
                     {
                         Assert.IsFalse(Sobrepoe(baseDoCarrinho, peca), $"{corredor.Nome} bate numa peça em z = {z}");
                     }
@@ -664,25 +791,31 @@ namespace ColetorDeCristais.Testes.Ferramentas
 
             Assert.AreEqual(0.5f, planta.DistanciaParaFora(new Vector2(0f, 9.5f)), Tolerancia, "além da parede norte");
             Assert.AreEqual(-1f, planta.DistanciaParaFora(new Vector2(10f, 0f)), Tolerancia, "1 m dentro da parede leste");
-            Assert.AreEqual(-1f, planta.DistanciaParaFora(new Vector2(3f, 7f)), Tolerancia, "1 m dentro da parede leste do fundo");
-            Assert.AreEqual(1f, planta.DistanciaParaFora(new Vector2(5f, 7f)), Tolerancia, "1 m a leste do fundo");
+            Assert.AreEqual(-1f, planta.DistanciaParaFora(new Vector2(10f, 7f)), Tolerancia, "na limpeza, 1 m dentro da parede leste");
+            Assert.AreEqual(-2f, planta.DistanciaParaFora(new Vector2(5f, 7f)), Tolerancia, "no banheiro, 2 m dentro da parede norte");
+            Assert.AreEqual(1f, planta.DistanciaParaFora(new Vector2(12f, 7f)), Tolerancia, "além da parede leste");
             Assert.AreEqual(0f, planta.DistanciaParaFora(new Vector2(0f, -13f)), Tolerancia, "na entrada");
             Assert.Greater(planta.DistanciaParaFora(new Vector2(-10.5f, -12f)), 0f, "canto cortado");
         }
 
-        [Test]
-        public void TemPiso_ForaDoVao()
+        [TestCase(0f, 3.5f, false, "entre o salão e o fundo")]
+        [TestCase(-7.5f, 2.5f, false, "ao norte das Ofertas")]
+        [TestCase(10.5f, 4.5f, false, "ao lado da porta da limpeza")]
+        [TestCase(0f, -5f, false, "salão")]
+        [TestCase(-9.5f, 1.5f, false, "ao sul da porta fechada")]
+        [TestCase(-9.5f, 3.5f, true, "funcionários")]
+        [TestCase(0f, 5.5f, true, "entrada do fundo")]
+        [TestCase(0f, 8f, true, "fundo")]
+        [TestCase(6f, 7f, true, "banheiro")]
+        [TestCase(9.5f, 7f, true, "limpeza")]
+        public void PisoBranco_NoFundoENasTresAreas(float x, float z, bool esperado, string onde)
         {
-            var planta = new PlantaDoMercadinho();
-
-            Assert.IsFalse(planta.TemPiso(new Vector2(0f, 3.5f)), "vão");
-            Assert.IsTrue(planta.TemPiso(new Vector2(-9.5f, 3.5f)), "atrás da porta fechada");
-            Assert.IsTrue(planta.TemPiso(new Vector2(0f, 8f)), "fundo");
+            Assert.AreEqual(esperado, PlantaDoMercadinho.PisoBranco(new Vector2(x, z)), onde);
         }
 
         [TestCase(1.2f)]
         [TestCase(2.1f)]
-        public void AreaDosItensNovos_FicaNoSalao_ComAFolgaDasParedesEDoVao(float largura)
+        public void AreaDosItensNovos_NoSalao_ComAFolgaDasParedesEDoFundo(float largura)
         {
             var planta = new PlantaDoMercadinho(largura);
             var area = planta.AreaDosItensNovos;
@@ -697,22 +830,30 @@ namespace ColetorDeCristais.Testes.Ferramentas
                 Assert.That(planta.DistanciaParaFora(canto), Is.LessThanOrEqualTo(-folga + Tolerancia), $"{canto} longe das paredes");
             }
 
-            Assert.AreEqual(PlantaDoMercadinho.ZDoInicioDoVao - folga, area.Maximo.y, Tolerancia);
-            Assert.IsFalse(Sobrepoe(area, planta.Vao));
-            Assert.IsFalse(Sobrepoe(area, planta.AreaBonus));
-            Assert.IsFalse(Sobrepoe(area, planta.AtrasDaPorta));
+            Assert.AreEqual(4.5f, area.Maximo.y, Tolerancia, "também no piso entre o salão e o fundo");
+            Assert.IsFalse(Sobrepoe(area, planta.Fundo));
+            Assert.IsFalse(Sobrepoe(area, planta.Banheiro));
+            Assert.IsFalse(Sobrepoe(area, planta.Limpeza));
         }
 
         [Test]
-        public void AreasSemItensNovos_TemTodasAsPecasEAAreaBonus()
+        public void AreasSemItensNovos_PecasMoveisParedesFundoEAsTresAreas()
         {
             var planta = new PlantaDoMercadinho();
-            var areas = planta.AreasSemItensNovos;
+            var areas = planta.AreasSemItensNovos.ToList();
+            var esperadas = planta.Obstaculos.Concat(planta.BancadasDePaes.Select(paes => paes.Envolvente))
+                .Concat(ParedesDeDentro(planta))
+                .Concat(new[] { planta.Fundo, planta.AreaDosFuncionarios, planta.Banheiro, planta.Limpeza }).ToList();
 
-            Assert.AreEqual(planta.Obstaculos.Count() + planta.BancadasDePaes.Count + 1, areas.Count);
-            CollectionAssert.IsSubsetOf(planta.Obstaculos.ToList(), areas.ToList());
-            CollectionAssert.IsSubsetOf(planta.BancadasDePaes.Select(paes => paes.Envolvente).ToList(), areas.ToList());
-            CollectionAssert.Contains(areas.ToList(), planta.AreaBonus);
+            CollectionAssert.AreEquivalent(esperadas, areas);
+            foreach (var movel in planta.MoveisDosFuncionarios.Concat(planta.MoveisDoBanheiro).Concat(planta.MoveisDaLimpeza))
+            {
+                CollectionAssert.Contains(areas, movel);
+            }
+
+            var noPisoNovo = new Vector2(0f, 3.5f);
+            Assert.IsTrue(planta.AreaDosItensNovos.Contem(noPisoNovo));
+            Assert.IsTrue(areas.All(area => area.DistanciaAte(noPisoNovo) >= PlantaDoMercadinho.FolgaDosItensNovos));
         }
     }
 }
