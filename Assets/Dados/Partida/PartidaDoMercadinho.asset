@@ -27,6 +27,7 @@ MonoBehaviour:
   itensDeHabilidade:
   - {fileID: 6246851991290842109, guid: 567a865a9419cd64381e256c2f6841a9, type: 3}
   - {fileID: 629636490179178267, guid: f822e4b56c46f45428a4bc6b048178e4, type: 3}
+  itemComImaLiberado: {fileID: 6246851991290842109, guid: 567a865a9419cd64381e256c2f6841a9, type: 3}
   limiteDaArea: 8
   distanciaMinima: 1.5
   alturaDosItens: 0.8

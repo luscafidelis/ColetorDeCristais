@@ -65,6 +65,16 @@ namespace ColetorDeCristais.Testes.Partida
             Assert.AreEqual(-1, ComposicaoDaOnda.SortearItemDeHabilidade(0, sorteio), "sem opções");
         }
 
+        [TestCase(false, false, true)]
+        [TestCase(false, true, true)]
+        [TestCase(true, false, true)]
+        [TestCase(true, true, false)]
+        public void SorteiaItemDeHabilidade_SoNaoSorteia_ComImaLiberadoEItemParaEsseCaso(
+            bool imaLiberado, bool temItem, bool esperado)
+        {
+            Assert.AreEqual(esperado, ComposicaoDaOnda.SorteiaItemDeHabilidade(imaLiberado, temItem));
+        }
+
         // --- GeradorDePosicoes ---
 
         [Test]

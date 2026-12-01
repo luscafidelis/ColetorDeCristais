@@ -914,6 +914,30 @@ Em Play Mode, pela CLI, com o fim do tempo, a tecla para continuar, a mudança d
 
 Em Play Mode, pela CLI, a 60 quadros por segundo e com os carrinhos desligados, o cronômetro das 3 ondas correu por inteiro, com o Carniça parado. Cada onda começou em 2:30 e durou 150 s no tempo do jogo. Com o fim do tempo, a tecla para continuar, a mudança de tamanho e a batida feitos por código, os itens novos (14 na onda 2 e 22 na 3), os chefes, a vitória, a derrota e o recomeço também funcionaram no Mercadinho e na Arena. Nenhum erro ou aviso apareceu no Console. Ainda não foi conferido com o teclado e o controle de verdade, nem jogando uma partida inteira.
 
+### Café no lugar do sorteio, com o Faro liberado
+
+**Para quem joga:** no Mercadinho, se o Faro já estiver liberado quando a onda 2 ou a 3 começa, o item de habilidade é sempre um **café**, que dobra os ricochetes do Bote. Antes, podia vir outra rosquinha, que não mudava nada. Com o Faro bloqueado, o café ou a rosquinha continua sendo sorteado. Se o Faro for liberado durante a onda, o item que já entrou não muda. A quantidade de itens é a mesma, e a Arena continua com o sorteio.
+
+**Por dentro:**
+- **Regra:** fica em `ComposicaoDaOnda.SorteiaItemDeHabilidade`, em C# puro. O `ControladorDaPartida` usa o estado do ímã, e não se o componente está ligado, porque ele fica desligado entre as ondas. Por isso, a regra vale para qualquer forma de liberar o Faro.
+- **Ajuste:** `DefinicaoPartida` tem o campo novo *Item Com Ima Liberado*. Vazio, que é o padrão, mantém o sorteio. Só o `PartidaDoMercadinho` está preenchido, com `Comida_Cafe`. Os outros assets de partida e as cenas não mudaram.
+
+**Validação:** 1378 testes EditMode passando (eram 1365). Os novos e o ajustado conferem a regra nos quatro casos e o campo novo nos assets do Mercadinho e da Arena. Nas ondas 2 e 3, com 20 sorteios em cada caso, eles conferem o item que entra:
+- **Mercadinho:** com o Faro liberado, sempre café. Com ele bloqueado ou sem o componente do ímã, aparecem os dois itens.
+- **Arena:** com o Faro liberado, aparecem os dois itens.
+
+Em todos, entra só um item de habilidade, e as comidas e os cristais não mudam.
+
+Em Play Mode, pela CLI, cada caso abaixo rodou 12 vezes em cada cena, nas ondas 2 e 3. Para liberar o Faro, o Carniça foi levado por código até a rosquinha da cena e a coletou. O fim do tempo, a tecla para continuar e a escolha das ofertas também foram feitos por código:
+
+| Caso | Mercadinho | Arena |
+|---|---|---|
+| Faro bloqueado | Café ou rosquinha, nas duas ondas | Café ou rosquinha, nas duas ondas |
+| Faro liberado na onda 1 | **Café, nas duas ondas** | Café ou rosquinha, nas duas ondas |
+| Faro liberado na onda 2 | Café ou rosquinha na onda 2 e **café na onda 3** | Café ou rosquinha, nas duas ondas |
+
+Sempre entraram 14 itens na onda 2 e 22 na 3, com um só item de habilidade. Em outra rodada, com a mudança de tamanho e a batida também feitas por código, as 3 ondas, os chefes, a vitória, a derrota e o recomeço funcionaram nas duas cenas. Nenhum erro ou aviso apareceu no Console. Não foi testado em Play Mode liberar o Faro pela oferta da Rosquinha. Ainda não foi conferido com o teclado e o controle de verdade, nem jogando uma partida inteira.
+
 ---
 
 ## Como registrar uma nova atualização

@@ -8,7 +8,8 @@ namespace ColetorDeCristais.Partida
     /// <list type="bullet">
     /// <item>as mesmas comidas da primeira onda;</item>
     /// <item>cristais de experiência em dobro a cada onda (ex.: 4, 8, 16);</item>
-    /// <item>um item de habilidade (café ou rosquinha), sorteado.</item>
+    /// <item>um item de habilidade (café ou rosquinha), sorteado. Se a partida tiver um item para quando o ímã já
+    /// está liberado, ele entra no lugar do sorteio (<see cref="SorteiaItemDeHabilidade"/>).</item>
     /// </list>
     /// </summary>
     public static class ComposicaoDaOnda
@@ -46,6 +47,15 @@ namespace ColetorDeCristais.Partida
 
         /// <summary>Indica se a onda traz itens novos (só a partir da segunda; a primeira usa os itens da cena).</summary>
         public static bool TrazItensNovos(int onda) => onda >= 2;
+
+        /// <summary>
+        /// Indica se o item de habilidade da onda é sorteado. Só não é quando o ímã (Faro) já está liberado e a partida
+        /// tem um item para esse caso.
+        /// </summary>
+        /// <param name="imaLiberado">Se o ímã já está liberado quando a onda começa.</param>
+        /// <param name="temItemComImaLiberado">Se a partida tem um item para quando o ímã já está liberado.</param>
+        public static bool SorteiaItemDeHabilidade(bool imaLiberado, bool temItemComImaLiberado) =>
+            !imaLiberado || !temItemComImaLiberado;
 
         /// <summary>Sorteia qual item de habilidade entra na onda.</summary>
         /// <param name="quantidadeDeOpcoes">Quantos itens de habilidade existem (ex.: 2, café e rosquinha).</param>

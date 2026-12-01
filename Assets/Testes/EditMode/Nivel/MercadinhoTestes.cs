@@ -1,7 +1,9 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using ColetorDeCristais.Cristais;
 using ColetorDeCristais.Ferramentas;
+using ColetorDeCristais.Habilidades;
 using ColetorDeCristais.Nivel;
 using ColetorDeCristais.Partida;
 using ColetorDeCristais.Testes.Apoio;
@@ -9,6 +11,7 @@ using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using Object = UnityEngine.Object;
 using Random = System.Random;
 
 namespace ColetorDeCristais.Testes.Nivel
@@ -27,6 +30,14 @@ namespace ColetorDeCristais.Testes.Nivel
         private static DefinicaoPartida Partida => MontagemDeTeste.Asset<DefinicaoPartida>(MontadorDoMercadinho.CaminhoDaPartida);
 
         private static DefinicaoPartida PartidaDaArena => MontagemDeTeste.Asset<DefinicaoPartida>(CaminhoDaPartidaDaArena);
+
+        /// <summary>Como está o ímã do jogador de teste quando a onda começa.</summary>
+        public enum Faro
+        {
+            SemComponente,
+            Bloqueado,
+            Liberado
+        }
 
         [Test]
         public void Build_MercadinhoPrimeiro_ArenaDepois_ComOsGuidsDasCenas()
@@ -96,6 +107,7 @@ namespace ColetorDeCristais.Testes.Nivel
                 partida.ComidasPorOnda.Select(prefab => prefab.name));
             CollectionAssert.AreEqual(new[] { "Comida_Cafe", "Comida_Rosquinha" },
                 partida.ItensDeHabilidade.Select(prefab => prefab.name));
+            Assert.IsTrue(partida.ItemComImaLiberado == null, "o item de habilidade é sempre sorteado");
             Assert.AreEqual(8f, partida.LimiteDaArea);
             Assert.AreEqual(1.5f, partida.DistanciaMinima);
             Assert.AreEqual(0.8f, partida.AlturaDosItens);
@@ -361,6 +373,58 @@ namespace ColetorDeCristais.Testes.Nivel
             }
         }
 
+        [Test]
+        public void PartidaDoMercadinho_SorteiaCafeOuRosquinha_ETrazCafeComOFaroLiberado()
+        {
+            CollectionAssert.AreEqual(new[] { "Comida_Cafe", "Comida_Rosquinha" },
+                Partida.ItensDeHabilidade.Select(prefab => prefab.name));
+            Assert.AreSame(Partida.ItensDeHabilidade[0], Partida.ItemComImaLiberado);
+        }
+
+        [Test]
+        public void ItemDeHabilidade_NoMercadinho_ComOFaroLiberado_ESempreCafe([Values(2, 3)] int onda)
+        {
+            CollectionAssert.AreEquivalent(new[] { "Comida_Cafe" },
+                ItensDeHabilidadeSorteados(Nivel, Partida, onda, Faro.Liberado));
+        }
+
+        [Test]
+        public void ItemDeHabilidade_NoMercadinho_SemOFaro_ContinuaSorteado(
+            [Values(2, 3)] int onda, [Values(Faro.Bloqueado, Faro.SemComponente)] Faro faro)
+        {
+            CollectionAssert.AreEquivalent(new[] { "Comida_Cafe", "Comida_Rosquinha" },
+                ItensDeHabilidadeSorteados(Nivel, Partida, onda, faro));
+        }
+
+        [Test]
+        public void ItemDeHabilidade_NaArena_ComOFaroLiberado_ContinuaSorteado([Values(2, 3)] int onda)
+        {
+            CollectionAssert.AreEquivalent(new[] { "Comida_Cafe", "Comida_Rosquinha" },
+                ItensDeHabilidadeSorteados(null, PartidaDaArena, onda, Faro.Liberado));
+        }
+
+        /// <summary>
+        /// Coloca os itens da onda com 20 sorteios diferentes e devolve os itens de habilidade que apareceram, sem
+        /// repetir. Confere, em cada sorteio, que só entrou um e que as comidas e os cristais não mudaram.
+        /// </summary>
+        private static HashSet<string> ItensDeHabilidadeSorteados(DefinicaoNivel nivel, DefinicaoPartida definicao, int onda, Faro faro)
+        {
+            var opcoes = definicao.ItensDeHabilidade.Select(prefab => prefab.name).ToList();
+            var outros = definicao.ComidasPorOnda.Select(prefab => prefab.name).Concat(
+                Enumerable.Repeat(definicao.PrefabDeExperiencia.name, onda == 2 ? 8 : 16)).ToList();
+            var vistos = new HashSet<string>();
+            for (var semente = 0; semente < 20; semente++)
+            {
+                var nomes = ColocarItens(nivel, onda, definicao, item => item.name.Replace("(Clone)", string.Empty),
+                    faro, new Random(semente));
+                Assert.AreEqual(1, nomes.Count(opcoes.Contains), $"semente {semente}");
+                CollectionAssert.AreEquivalent(outros, nomes.Where(nome => !opcoes.Contains(nome)), $"semente {semente}");
+                vistos.Add(nomes.First(opcoes.Contains));
+            }
+
+            return vistos;
+        }
+
         /// <summary>Posições dos itens que a cena já tem, lidas sem abrir a cena na Editor.</summary>
         private static List<Vector2> ItensDaCena()
         {
@@ -396,7 +460,13 @@ namespace ColetorDeCristais.Testes.Nivel
         /// Coloca os itens novos da onda, como o jogo faz, e devolve as posições deles no chão. Sem
         /// <paramref name="definicao"/>, usa a partida do Mercadinho.
         /// </summary>
-        private static List<Vector2> ColocarItens(DefinicaoNivel nivel, int onda, DefinicaoPartida definicao = null)
+        private static List<Vector2> ColocarItens(DefinicaoNivel nivel, int onda, DefinicaoPartida definicao = null) =>
+            ColocarItens(nivel, onda, definicao != null ? definicao : Partida,
+                item => new Vector2(item.position.x, item.position.z), Faro.SemComponente, new Random());
+
+        /// <summary>Coloca os itens novos da onda, como o jogo faz, e devolve o que <paramref name="ler"/> lê de cada um.</summary>
+        private static List<T> ColocarItens<T>(DefinicaoNivel nivel, int onda, DefinicaoPartida definicao,
+            Func<Transform, T> ler, Faro faro, Random sorteio)
         {
             var objeto = new GameObject("PartidaDeTeste");
             var grupo = new GameObject("ItensDeTeste");
@@ -404,13 +474,25 @@ namespace ColetorDeCristais.Testes.Nivel
             try
             {
                 jogador.transform.position = MontagemDeTeste.Origem;
+                if (faro != Faro.SemComponente)
+                {
+                    // Entre as ondas, o jogo desliga o ímã. A regra usa o estado dele.
+                    var ima = jogador.AddComponent<ImaDoJogador>();
+                    ima.enabled = false;
+                    if (faro == Faro.Liberado)
+                    {
+                        ima.Liberar();
+                    }
+                }
+
                 var partida = objeto.AddComponent<ControladorDaPartida>();
-                MontagemDeTeste.Ligar(partida, "definicao", definicao != null ? definicao : Partida);
+                MontagemDeTeste.Definir(partida, "_sorteio", sorteio);
+                MontagemDeTeste.Ligar(partida, "definicao", definicao);
                 MontagemDeTeste.Ligar(partida, "jogador", jogador);
                 MontagemDeTeste.Ligar(partida, "grupoDeItens", grupo.transform);
                 MontagemDeTeste.Ligar(partida, "nivel", nivel);
                 MontagemDeTeste.Chamar(partida, "ColocarItensDaOnda", onda);
-                return grupo.transform.Cast<Transform>().Select(item => new Vector2(item.position.x, item.position.z)).ToList();
+                return grupo.transform.Cast<Transform>().Select(ler).ToList();
             }
             finally
             {

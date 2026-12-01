@@ -258,12 +258,7 @@ namespace ColetorDeCristais.Partida
 
             // Ordem de prioridade se a área encher: habilidade, comidas, experiência.
             var prefabs = new List<GameObject>();
-            var habilidade = ComposicaoDaOnda.SortearItemDeHabilidade(definicao.ItensDeHabilidade.Count, _sorteio);
-            if (habilidade >= 0)
-            {
-                prefabs.Add(definicao.ItensDeHabilidade[habilidade]);
-            }
-
+            AdicionarItemDeHabilidade(prefabs);
             prefabs.AddRange(definicao.ComidasPorOnda);
             var experiencia = ComposicaoDaOnda.CristaisDeExperiencia(onda, definicao.CristaisDeExperienciaNaPrimeiraOnda);
             for (var i = 0; i < experiencia; i++)
@@ -301,6 +296,23 @@ namespace ColetorDeCristais.Partida
 
                 var posicao = new Vector3(posicoes[i].x, definicao.AlturaDosItens, posicoes[i].y);
                 Instantiate(prefabs[i], posicao, Quaternion.identity, grupoDeItens);
+            }
+        }
+
+        // Vale o estado do ímã, e não se o componente está ligado: entre as ondas, ele fica desligado.
+        private void AdicionarItemDeHabilidade(List<GameObject> prefabs)
+        {
+            var imaLiberado = jogador.TryGetComponent<ImaDoJogador>(out var ima) && ima.Ima.Liberada;
+            if (!ComposicaoDaOnda.SorteiaItemDeHabilidade(imaLiberado, definicao.ItemComImaLiberado != null))
+            {
+                prefabs.Add(definicao.ItemComImaLiberado);
+                return;
+            }
+
+            var sorteado = ComposicaoDaOnda.SortearItemDeHabilidade(definicao.ItensDeHabilidade.Count, _sorteio);
+            if (sorteado >= 0)
+            {
+                prefabs.Add(definicao.ItensDeHabilidade[sorteado]);
             }
         }
     }

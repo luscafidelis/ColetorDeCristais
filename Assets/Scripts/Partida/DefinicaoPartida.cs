@@ -42,6 +42,10 @@ namespace ColetorDeCristais.Partida
         [Tooltip("Itens de habilidade; um deles é sorteado a cada onda.")]
         [SerializeField] private List<GameObject> itensDeHabilidade = new List<GameObject>();
 
+        [Tooltip("Item que entra no lugar do sorteio quando o ímã (Faro) já está liberado no começo da onda. " +
+                 "Vazio: o item é sempre sorteado.")]
+        [SerializeField] private GameObject itemComImaLiberado;
+
         [Header("Posições sorteadas")]
         [Tooltip("Os itens novos ficam entre -limite e +limite em x e z (a Arena vai de -10 a 10; 8 deixa 2 m das paredes). " +
                  "Não vale quando o nível da cena tem uma área própria para eles (no Mercadinho).")]
@@ -76,6 +80,9 @@ namespace ColetorDeCristais.Partida
 
         /// <summary>Itens de habilidade sorteados (um por onda).</summary>
         public IReadOnlyList<GameObject> ItensDeHabilidade => itensDeHabilidade;
+
+        /// <summary>Item que entra no lugar do sorteio com o ímã já liberado. Nulo: o item é sempre sorteado.</summary>
+        public GameObject ItemComImaLiberado => itemComImaLiberado;
 
         /// <summary>Metade do lado da área onde os itens novos aparecem, se o nível da cena não tiver uma área própria.</summary>
         public float LimiteDaArea => limiteDaArea;
