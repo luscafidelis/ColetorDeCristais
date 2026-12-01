@@ -7,7 +7,7 @@ namespace ColetorDeCristais.Testes.Partida
     /// <summary>
     /// Testes do <see cref="CicloDaPartida"/> (cronômetro, ondas, chefes, vitória, derrota e recomeço),
     /// de <see cref="ParametrosDaPartida"/> e da formatação do cronômetro.
-    /// O cenário "do jogo" usa os valores do asset: 3 ondas de 120 s.
+    /// O cenário "do jogo" usa os valores do asset <c>Partida</c>, o da Arena: 3 ondas de 120 s.
     /// </summary>
     public class CicloDaPartidaTestes
     {

@@ -55,11 +55,30 @@ namespace ColetorDeCristais.Testes.Nivel
             .Where(caminho => AssetDatabase.GetMainAssetTypeAtPath(caminho) == typeof(DefinicaoPartida));
 
         [Test]
-        public void PartidaDoMercadinho_TresOndasDe120Segundos_SemFimAntecipado()
+        public void PartidaDoMercadinho_TresOndasDe150Segundos_SemFimAntecipado()
         {
             Assert.AreEqual(3, Partida.Parametros.QuantidadeDeOndas);
-            Assert.AreEqual(120f, Partida.Parametros.DuracaoDaOnda);
+            Assert.AreEqual(150f, Partida.Parametros.DuracaoDaOnda);
             Assert.IsFalse(Partida.EncerrarAoColetarTudo, "a onda vai até o fim do tempo");
+        }
+
+        [Test]
+        public void PartidaDoMercadinho_CadaOndaSoAcabaDepoisDe150Segundos()
+        {
+            var ciclo = new CicloDaPartida(Partida.Parametros);
+
+            for (var onda = 1; onda <= 3; onda++)
+            {
+                Assert.AreEqual(onda, ciclo.Onda);
+                Assert.AreEqual("2:30", CicloDaPartida.FormatarTempo(ciclo.TempoRestante), $"começo da onda {onda}");
+                Assert.IsFalse(ciclo.Atualizar(149.5f), $"onda {onda} aos 149,5 s");
+                Assert.IsTrue(ciclo.EmOnda, $"onda {onda} aos 149,5 s");
+                Assert.IsTrue(ciclo.Atualizar(0.5f), $"onda {onda} aos 150 s");
+                Assert.AreEqual(onda < 3 ? EstadoDaPartida.ChefeDaOnda : EstadoDaPartida.ChefeDaArena, ciclo.Estado);
+                ciclo.DerrotarChefe();
+            }
+
+            Assert.AreEqual(EstadoDaPartida.Vitoria, ciclo.Estado);
         }
 
         [Test]

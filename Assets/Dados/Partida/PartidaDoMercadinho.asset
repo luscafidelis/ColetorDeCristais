@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 65f5a1b773f9f904da35f7b9665a1ab7, type: 3}
   m_Name: PartidaDoMercadinho
   m_EditorClassIdentifier: ColetorDeCristais::ColetorDeCristais.Partida.DefinicaoPartida
-  duracaoDaOnda: 120
+  duracaoDaOnda: 150
   quantidadeDeOndas: 3
   esperaAntesDeContinuar: 0.5
   encerrarAoColetarTudo: 0

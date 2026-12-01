@@ -904,6 +904,16 @@ Nesses testes, nenhum erro ou aviso apareceu no Console. Alguns casos dos carrin
 
 Em Play Mode, pela CLI, com o fim do tempo, a tecla para continuar, a mudança de tamanho e a batida feitos por código. Nas duas cenas, a partida passou pelas 3 ondas, com 14 itens novos na onda 2 e 22 na 3, pelos chefes e pela vitória. Depois, recomeçou na mesma cena, na onda 1, com o cronômetro reiniciado. Com o tamanho em 0,2, uma batida levou à derrota, e a partida recomeçou do mesmo jeito. Nenhum erro ou aviso apareceu no Console. Ainda não foi conferido com o teclado e o controle de verdade.
 
+### Ondas mais longas no Mercadinho
+
+**Para quem joga:** cada onda do Mercadinho dura **150 s** (2:30 no cronômetro), em vez de 120 s. São 30 s a mais por onda e 1 min 30 s a mais na partida inteira, sem contar os chefes. Continuam sendo 3 ondas, com os mesmos itens. A Arena continua com 120 s.
+
+**Por dentro:** só mudou *Duracao Da Onda* no asset `PartidaDoMercadinho`. O valor padrão de um asset novo continua em 120 s.
+
+**Validação:** 1365 testes EditMode passando (eram 1364). O novo e o ajustado conferem os 150 s no asset do Mercadinho e que cada uma das 3 ondas começa em 2:30, ainda está em andamento aos 149,5 s e acaba aos 150 s. Outro teste confere que a Arena continua com 120 s.
+
+Em Play Mode, pela CLI, a 60 quadros por segundo e com os carrinhos desligados, o cronômetro das 3 ondas correu por inteiro, com o Carniça parado. Cada onda começou em 2:30 e durou 150 s no tempo do jogo. Com o fim do tempo, a tecla para continuar, a mudança de tamanho e a batida feitos por código, os itens novos (14 na onda 2 e 22 na 3), os chefes, a vitória, a derrota e o recomeço também funcionaram no Mercadinho e na Arena. Nenhum erro ou aviso apareceu no Console. Ainda não foi conferido com o teclado e o controle de verdade, nem jogando uma partida inteira.
+
 ---
 
 ## Como registrar uma nova atualização
