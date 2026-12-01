@@ -217,16 +217,16 @@ namespace ColetorDeCristais.Testes.Nivel
         }
 
         [Test]
-        public void Cena_ParedesEPecasComColisaoAlta_EItensSaindoDoAltoDaPeca()
+        public void Cena_ParedesPecasECarrinhosComColisaoAlta_EItensSaindoDoAltoDaPeca()
         {
             var cena = EditorSceneManager.OpenPreviewScene(MontadorDoMercadinho.CaminhoDaCena);
             try
             {
-                // Menos o chão, baixo, e os carrinhos, que andam.
+                // Menos o chão, que é baixo.
                 var colisoes = cena.GetRootGameObjects().SelectMany(raiz => raiz.GetComponentsInChildren<BoxCollider>(true))
-                    .Where(colisao => !colisao.isTrigger && colisao.name != "Chao"
-                        && colisao.GetComponentInParent<CarrinhoVaiEVem>(true) == null).ToList();
-                Assert.AreEqual(111, colisoes.Count);
+                    .Where(colisao => !colisao.isTrigger && colisao.name != "Chao").ToList();
+                Assert.AreEqual(117, colisoes.Count);
+                Assert.AreEqual(6, colisoes.Count(colisao => colisao.GetComponent<CarrinhoVaiEVem>() != null), "carrinhos");
                 foreach (var colisao in colisoes)
                 {
                     var nome = colisao.name;

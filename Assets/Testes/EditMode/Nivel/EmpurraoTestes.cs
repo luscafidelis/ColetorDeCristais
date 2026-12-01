@@ -10,6 +10,7 @@ namespace ColetorDeCristais.Testes.Nivel
     {
         private const float Tolerancia = 0.001f;
         private const float Raio = 0.5f;
+        private const float Pele = 0.08f;
 
         // Carrinho de 1 × 1,4 m centrado na origem, depois de andar.
         private static readonly Retangulo Carrinho = new Retangulo(Vector2.zero, new Vector2(1f, 1.4f));
@@ -55,6 +56,56 @@ namespace ColetorDeCristais.Testes.Nivel
             var empurrao = Empurrao.Calcular(Carrinho, new Vector2(0f, -0.05f), new Vector2(0f, -1f), Raio, 0f);
 
             Assert.AreEqual(-0.2f, empurrao.y, Tolerancia);
+        }
+
+        // O carrinho tem 1 × 1,4 m e anda 0,05 m. Na posição nova, o limite do centro do personagem (raio 0,5) é z = 1,25.
+        [TestCase(0f, 1.24f, 0.05f, true, TestName = "SemSaida_NaFrente")]
+        [TestCase(0f, 1.25f, 0.05f, false, TestName = "SemSaida_NaFrenteMasForaDaPosicaoNova")]
+        [TestCase(0f, -0.9f, 0.05f, false, TestName = "SemSaida_AtrasESobreposto_OCarrinhoSeAfasta")]
+        [TestCase(0.9f, 0f, 0.05f, false, TestName = "SemSaida_AoLadoESobreposto_OCarrinhoPassa")]
+        [TestCase(0f, 0f, 0.05f, false, TestName = "SemSaida_CentroDentro_OCarrinhoPodeSair")]
+        [TestCase(0f, -1.24f, -0.05f, true, TestName = "SemSaida_CarrinhoVoltando")]
+        public void SemSaida_SoQuandoOCarrinhoEntrariaMais(float x, float z, float movimento, bool esperado)
+        {
+            var depois = new Retangulo(Carrinho.Centro + new Vector2(0f, movimento), Carrinho.Tamanho);
+
+            Assert.AreEqual(esperado, Empurrao.SemSaida(Carrinho, depois, new Vector2(x, z), Raio, Pele, float.PositiveInfinity));
+        }
+
+        // Mesmo carrinho. A pele é 0,08 m: entre o carrinho e a parede, precisam sobrar 0,17 m além do personagem.
+        [TestCase(0f, 1.263f, 0.08f, true, TestName = "SemSaida_UmaPeleAteAParedeEQuaseEncostadoNoCarrinho")]
+        [TestCase(0f, 1.33f, 0.08f, true, TestName = "SemSaida_UmaPeleDeCadaLadoSemAFolga")]
+        [TestCase(0f, 1.35f, 0.08f, false, TestName = "SemSaida_CabemAsPelesEAFolga")]
+        [TestCase(0f, 1.263f, 0.2f, false, TestName = "SemSaida_ParedeLonge")]
+        [TestCase(1f, 0.8f, 0f, false, TestName = "SemSaida_AoLadoComUmaParedeNaFrente")]
+        [TestCase(0f, -1.263f, 0f, false, TestName = "SemSaida_AtrasComUmaParede")]
+        [TestCase(1.01f, 0.95f, 0f, false, TestName = "SemSaida_SoRaspandoNoCanto")]
+        public void SemSaida_ContaUmaPeleDeCadaLado(float x, float z, float espacoLivre, bool esperado)
+        {
+            var depois = new Retangulo(Carrinho.Centro + new Vector2(0f, 0.05f), Carrinho.Tamanho);
+
+            Assert.AreEqual(esperado, Empurrao.SemSaida(Carrinho, depois, new Vector2(x, z), Raio, Pele, espacoLivre));
+        }
+
+        [Test]
+        public void SemSaida_DepoisDeUmEmpurraoLivre_EFalso()
+        {
+            var depois = new Retangulo(Carrinho.Centro + new Vector2(0f, 0.05f), Carrinho.Tamanho);
+            var personagem = new Vector2(0.3f, 1.02f);
+            personagem += Empurrao.Calcular(depois, new Vector2(0f, 0.05f), personagem, Raio);
+
+            Assert.IsFalse(Empurrao.SemSaida(Carrinho, depois, personagem, Raio, Pele, float.PositiveInfinity));
+        }
+
+        [Test]
+        public void SemSaida_ValoresInvalidos_LancamExcecao()
+        {
+            Assert.Throws<ArgumentException>(() => Empurrao.SemSaida(Carrinho, Carrinho, Vector2.zero, 0f, Pele, 1f));
+            Assert.Throws<ArgumentException>(() => Empurrao.SemSaida(Carrinho, Carrinho, Vector2.zero, float.NaN, Pele, 1f));
+            Assert.Throws<ArgumentException>(() => Empurrao.SemSaida(Carrinho, Carrinho, new Vector2(0f, float.NaN), Raio, Pele, 1f));
+            Assert.Throws<ArgumentException>(() => Empurrao.SemSaida(Carrinho, Carrinho, Vector2.zero, Raio, -0.1f, 1f));
+            Assert.Throws<ArgumentException>(() => Empurrao.SemSaida(Carrinho, Carrinho, Vector2.zero, Raio, Pele, -1f));
+            Assert.Throws<ArgumentException>(() => Empurrao.SemSaida(Carrinho, Carrinho, Vector2.zero, Raio, Pele, float.NaN));
         }
 
         [Test]

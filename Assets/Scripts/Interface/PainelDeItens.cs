@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using ColetorDeCristais.Evolucao;
 using ColetorDeCristais.Tema;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace ColetorDeCristais.Interface
 {
@@ -13,7 +14,8 @@ namespace ColetorDeCristais.Interface
     /// </summary>
     /// <remarks>
     /// Canvas de uGUI em <c>Screen Space - Camera</c>, acima da HUD. O mouse, as setas, o WASD e o controle passam pelo
-    /// <c>EventSystem</c> (<see cref="SistemaDeEventos"/>), como na tela de ofertas.
+    /// <c>EventSystem</c> (<see cref="SistemaDeEventos"/>), como na tela de ofertas. Parado desde a abertura, o mouse
+    /// não troca o item (<see cref="PonteiroParado"/>), mas o clique funciona.
     /// </remarks>
     public class PainelDeItens : MonoBehaviour
     {
@@ -30,6 +32,7 @@ namespace ColetorDeCristais.Interface
 
         private readonly List<CelulaDeItem> _celulas = new List<CelulaDeItem>();
         private readonly List<OpcaoDeEvolucao> _itens = new List<OpcaoDeEvolucao>();
+        private readonly PonteiroParado _ponteiro = new PonteiroParado();
         private RectTransform _tela;
         private RectTransform _conjunto;
         private GameObject _semItens;
@@ -126,6 +129,8 @@ namespace ColetorDeCristais.Interface
             _semItens.SetActive(!temItens);
             _larguraAjustada = 0f;
             Selecionado = -1;
+            var ponteiro = Pointer.current;
+            _ponteiro.Comecar(ponteiro != null ? ponteiro.position.ReadValue() : (Vector2?)null);
             gameObject.SetActive(true);
             SistemaDeEventos.Garantir(transform.parent);
             Selecionar(Mathf.Max(0, _itens.IndexOf(inicial)));
@@ -180,6 +185,22 @@ namespace ColetorDeCristais.Interface
         {
             var celula = CelulaDeItem.Criar(_conjunto, _fonte, indice);
             celula.Apontada += () => Selecionar(indice);
+            celula.PonteiroEntrou += posicao =>
+            {
+                _ponteiro.ComecouAMover(posicao);
+                if (!_ponteiro.Parado)
+                {
+                    Selecionar(indice);
+                }
+            };
+            // Se a célula já estava embaixo do mouse, ele não entra nela de novo: vale o primeiro movimento.
+            celula.PonteiroMoveu += posicao =>
+            {
+                if (_ponteiro.ComecouAMover(posicao))
+                {
+                    Selecionar(indice);
+                }
+            };
             _celulas.Add(celula);
         }
 

@@ -697,6 +697,115 @@ Ainda não foram conferidos: o pulo, os Botes na diagonal, o fundo mais estreito
 
 ---
 
+## 26. Mercadinho sem vão, com três áreas novas
+
+**Para quem joga:** o **vão virou piso**, e não há mais como cair no Mercadinho. Agora **só se perde ficando pequeno demais**. Quando o tempo acaba, a onda termina **na hora, mesmo durante um Bote**, como na Arena.
+
+O fundo tem **duas entradas**, pelo meio e pela nova **área dos funcionários**, onde fica o **café**. A nordeste ficam o **banheiro** e a **limpeza**. Os móveis têm colisão, mas não derrubam itens. Das 6 geladeiras que ficavam na borda do vão, 4 formam uma **ilha** e 2 ficam na parede ao lado da entrada do meio. Continuam 78 peças que derrubam itens.
+
+A rosquinha e os 10 cristais continuam no fundo, agora **ao alcance de quem anda**. Nas ondas 2 e 3, os itens novos também podem aparecer no piso novo, mas não no fundo nem nas três áreas.
+
+Os **10 cartazes** das paredes ficaram menores e **todos tortos**, com alturas, tamanhos e espaços diferentes, e nenhum toca o chão. São duas duplas e 6 separados, sempre nos mesmos lugares. A Arena não muda.
+
+![O começo da partida: o piso novo ao norte das Ofertas, o café na área dos funcionários, os cartazes tortos e o cartaz lateral](docs/atualizacoes/inicio-piso-novo.png)
+
+![O Carniça ao sul da ilha de 4 geladeiras. Ao norte dela, as 2 geladeiras da parede, uma dupla de cartazes e as portas do banheiro e da limpeza](docs/atualizacoes/ilha-de-geladeiras.png)
+
+![O Carniça no banheiro, com dois vasos, uma pia com espelho e uma lixeira. À direita, a limpeza, com a lavadora, a secadora e a estante](docs/atualizacoes/salas-novas.png)
+
+![O Carniça no fundo, com cinco cartazes tortos na parede norte. Embaixo, à esquerda, o café na área dos funcionários](docs/atualizacoes/fundo-aberto.png)
+
+**Por dentro:**
+- **Planta:** `PlantaDoMercadinho` agora descreve o fundo, as três áreas, as portas, as 6 paredes internas, com 8 colunas, contando a da parede da porta fechada, e os móveis. `Enfileirar` distribui os móveis por igual numa parede. O vão, as paredes dele e as contas do pulo saíram da planta. Os limites da câmera são os mesmos.
+- **Montador:** monta as paredes internas nos dois sentidos, com a colisão no comprimento exato, e os móveis em `Nivel/Moveis`. Cada modelo é alinhado pelas malhas dele. Se faltar o modelo de algum móvel, ele para antes de mudar a cena. O fosso antigo sai da cena na montagem.
+- **Modelos:** 10 do Furniture Kit 2.0, da Kenney (CC0), só com cores nos materiais, sem textura, e 2 do Mini Shop.
+- **Cartazes:** tamanho base de 0,45 × 0,83 m (antes, 0,56 × 1,03 m). `LugarDoCartaz` ganhou a camada, para o segundo cartaz de uma dupla ficar na frente do primeiro. `EscalaEntre` agora considera a inclinação. A distância da parede passou de 6 para 8 cm, para os cartazes não entrarem nas colunas.
+- **Regra da queda:** ela e a espera do fim da onda continuam no projeto, para outros mapas, mas hoje nenhum nível tem vão. Os testes da espera usam um nível com vão criado só na memória. O material `Vao` continua, sem uso.
+- **Cena e nível:** na cena, só mudaram o vão, as paredes, o piso, as colunas, as geladeiras, os móveis, o café, os cartazes e as ligações entre esses objetos. No nível, saíram o vão e as áreas fora do fim antecipado, e mudaram as áreas com e sem itens novos.
+
+**Validação:** 1036 testes EditMode passando (eram 1011). Os novos e os ajustados conferem:
+- a planta, o nível e a cena sem vão, e o piso em toda a área interna;
+- as áreas, as portas, as paredes, a ilha e os móveis, sem sobreposição, com corredores de 1,8, 2,1 e 2,3 m;
+- o caminho do início até cada área, a volta pelas duas entradas do fundo e a volta na ilha;
+- as 15 geladeiras, as 78 peças, o café na área dos funcionários e os itens novos só onde podem aparecer;
+- os modelos dos móveis dentro da colisão deles, vistos de cima;
+- o fim da onda na hora no Mercadinho, e a espera e a queda num nível com vão;
+- os 10 cartazes tortos, com as folgas do chão e do topo e na frente da parede certa. Só as duas duplas se sobrepõem, sem cobrir o preço nem a imagem do cartaz de trás.
+
+Em Play Mode, pela CLI, com um controle virtual e o Carniça posicionado por código em parte dos testes. Os carrinhos ficaram desligados em quase todos os testes, menos no do percurso deles. Nos de passagem e de Bote, as ofertas também ficaram desligadas, e os itens que já estavam na cena, escondidos. A conferência da queda ficou desligada só nas passagens e nos Botes contra paredes, móveis e geladeiras. O fim das ondas, a experiência da oferta, a escolha das ofertas, as batidas e o recomeço foram feitos por código:
+- **Piso novo:** 1.608 Botes nos tamanhos 1/3, 1 e 1,5, com 0, 1 e 3 ricochetes, sem queda e sem sair do mapa. Desses, 964 terminaram no piso novo. Andando pelo piso novo, no tamanho 1, o Carniça também não caiu.
+- **Volta pelas duas entradas do fundo:** completa nos dois sentidos em 7 tamanhos, de 1/3 a 2. Em 2,1, ele parou entre os freezers e as geladeiras.
+- **Volta na ilha:** completa nos dois sentidos em 5 tamanhos, de 1/3 a 1,7. **Em 1,8, 2 e 2,1, ele não passou ao sul da ilha**, onde há 1,73 m até as gôndolas. Essa medida é a mesma de antes.
+- **Banheiro e limpeza:** entrou e saiu em 9 tamanhos, de 1/3 a 2,05. **Em 2,1, entrou no banheiro, mas não conseguiu sair**, e não entrou na limpeza. De 2,2 a 2,4, não entrou em nenhum dos dois.
+- **Outras passagens:** pelo meio do fundo, entrou e saiu até 2,1. Em 2,2 e 2,3, entrou, mas parou antes do ponto final, e a saída não foi testada. Em 2,4, não entrou. Foi até perto do café e voltou, pelo salão e pelo fundo, até 2,2. Em 2,3 e 2,4, não chegou ao ponto final, e a saída também não foi testada.
+- **Paredes, móveis e geladeiras:** 2.202 Botes nos tamanhos 0,1, 0,5, 1, 1,5 e 2, sem ricochete e com 1, e 224 testes andando, nos tamanhos 1/6, 0,5, 1 e 1,5, contra as 7 paredes de dentro, os 11 móveis, a ilha e as 2 geladeiras da parede. Em nenhum deles o Carniça ficou dentro de um desses obstáculos ou saiu do mapa. A altura mudou no máximo 9 mm, no tamanho 0,1. No tamanho 0,1, os Botes partiram de perto de todos os 20 obstáculos. Nos outros, o Carniça não cabia ao lado de alguns: foram 19 em 0,5, 18 em 1, 16 em 1,5 e 11 em 2.
+- **Itens das geladeiras:** as 6 derrubaram itens nos tamanhos 0,5, 1 e 1,5, em todos os Botes feitos dos lados onde o Carniça cabia. Os 160 itens pararam fora das paredes, das peças e dos móveis.
+- **Coleta:** andando do piso novo, o Carniça pegou o café, a rosquinha e os 10 cristais do fundo e voltou pelo meio. Duas ofertas apareceram e foram escolhidas por código.
+- **Ondas:** as 3 acabaram no quadro seguinte ao fim do tempo, no meio de um Bote sobre o piso novo, sem queda. O chefe apareceu nas 3, e a última levou à vitória. Entraram 14 itens novos na onda 2. Na onda 3, os 36 das duas ondas continuavam em lugares permitidos, 8 deles no piso novo.
+- **Carrinhos, pausa, oferta e derrota:** os 6 carrinhos fizeram o percurso, e a pausa e a oferta abriram e fecharam. Na terceira batida simulada, o Carniça ficou pequeno demais e perdeu. O recomeço funcionou.
+- **Arena:** o Carniça andou, e a onda acabou durante um Bote, como antes. A cena não mudou.
+- Nenhum erro ou aviso apareceu no Console.
+
+As capturas acima são da câmera do jogo, em 1920×1080, com a posição e o tamanho (0,5) do Carniça ajustados por código. O começo da partida também foi conferido em 16:10 e 4:3. Nas capturas:
+- **Cartazes:** as letras ficam um pouco serrilhadas, mas dá para ler os preços. No começo da partida, o cronômetro cobre parte do cartaz do Pão em 16:9 e 4:3, encosta nele em 16:10 e, em 4:3, também cobre parte do cartaz do Peixe. O cartaz lateral cobre parte da dupla da parede nordeste em 16:10. Quando a câmera está mais a oeste, a geladeira ao lado esconde parte do primeiro cartaz dessa dupla.
+- **Móveis:** o espelho passa do topo da parede, e o carrinho de carga fica quase todo escondido pela estante.
+- **Riscos na borda do vão:** não aparecem mais.
+
+Os buracos e as pontas do piso junto das paredes chanfradas, uma falha que já existia, não foram corrigidos.
+
+Ainda não foram conferidos: o mapa com o teclado e o controle de verdade, o tamanho das salas e a leitura dos cartazes durante o jogo, o ritmo dos níveis com a recompensa do fundo mais fácil de alcançar e uma partida completa no tempo normal.
+
+---
+
+## 27. Correções na pausa
+
+**Para quem joga:** ao abrir a pausa com o **mouse parado em cima da grade**, ela continua no item do cartaz lateral ou, sem ele, no último obtido. Antes, isso podia trocar o item ao reabrir a pausa. Quando o mouse se mexe, ele volta a trocar o item, e o clique sempre funciona.
+
+**Por dentro:**
+- **Mouse:** a Unity avisa que o mouse entrou numa célula mesmo quando ela aparece embaixo dele. `PonteiroParado` compara a posição do mouse com a da abertura, e a `CelulaDeItem` passa a avisar quando o mouse entra e se move. Se ele já estava em cima da célula, o primeiro movimento também vale.
+- **Fechamento:** a `PausaDaPartida` agora volta o jogo antes de esconder a tela e confere se a tela existe. Antes, se ela fosse destruída com a pausa aberta, o jogo continuava parado, e o Bote, bloqueado. Nenhum jeito de isso acontecer numa partida normal foi encontrado.
+- **Documentação:** o README agora diz o que o `MontadorDoMercadinho` confere antes de mudar a cena e o que pode acontecer se faltar outra coisa. O comentário de `DerrubarCarneEstragada` explica que as áreas sem itens novos também podem estar ao alcance de quem anda.
+
+**Validação:** 1047 testes EditMode passando (eram 1036). Os novos conferem:
+- a comparação das posições, inclusive sem mouse e ao abrir de novo;
+- o mouse parado na grade em duas aberturas seguidas, o primeiro movimento, a entrada em outra célula, o clique e a seleção;
+- o fechamento e o desligamento da pausa com a tela destruída.
+
+Em Play Mode, pela CLI, com um mouse e um controle virtuais, os carrinhos desligados e os itens registrados por código. O mesmo roteiro, com 11 conferências, rodou antes e depois das correções:
+- **Antes:** 2 falharam. Ao reabrir a pausa com o mouse parado em cima de outra célula, o item trocou. Com a tela destruída, a pausa não fechou. Na primeira abertura, o mouse parado já não trocava o item.
+- **Depois:** as 11 passaram: o mouse parado na primeira abertura e ao reabrir, o primeiro movimento na mesma célula e o movimento para outra, o direcional com o mouse parado, o mouse se mexendo dentro de uma célula depois do direcional (sem trocar o item), o clique sem mexer o mouse, a abertura com o mouse fora da grade e a entrada dele nela, o fechamento normal e o fechamento com a tela destruída. Nenhum erro ou aviso apareceu no Console.
+
+Ainda não foi conferido com o mouse, o teclado e o controle de verdade.
+
+---
+
+## 28. Carrinhos que viram
+
+**Para quem joga:** o Carniça não sobe mais nos carrinhos. Se um carrinho empurrar o Carniça contra algo e ele não tiver para onde ir, o carrinho **volta na hora**, pelo mesmo caminho, e depois segue o vai e vem normal. A batida continua valendo. Antes, um Carniça grande podia subir no carrinho e continuar no alto. No fim norte dos corredores do hortifrúti e da esquerda, o carrinho também podia empurrá-lo para dentro do balcão das Ofertas.
+
+**Por dentro:**
+- **Altura:** a colisão dos carrinhos passou de 0,773 m para 6 m, como a das paredes e peças. O desenho, a base e o percurso não mudam.
+- **Espaço:** só aumentar a altura piorava o aperto contra as Ofertas. Perto do carrinho, o `CharacterController` se afasta até uma pele (0,08 m) de distância sem conferir o que há atrás. Por isso, conferir a sobreposição depois do empurrão não bastava. Agora, o carrinho mede com um `CapsuleCast` o espaço livre depois do personagem. Se não couberem uma pele de cada lado e uma folga de 0,01 m, ele dá a batida, não anda nesse quadro e vira (`Empurrao.SemSaida`).
+- **Quando não vira:** o personagem está atrás, ao lado ou só raspando no canto do carrinho, ou pode deslizar numa superfície inclinada.
+- **Volta:** `VaiEVem.TempoDaVolta` troca o tempo do carrinho pelo do mesmo lugar no outro sentido. Assim, ele não pula de posição. Depois de uma virada, os carrinhos deixam de seguir o ritmo original entre eles.
+
+**Validação:** 1086 testes EditMode passando (eram 1047). Os novos e os ajustados conferem:
+- a falta de espaço na frente, atrás, ao lado e no canto, com o carrinho indo e voltando, e valores inválidos;
+- a virada em vários momentos do ciclo, sem mudar o lugar nem a velocidade, e a volta até as duas pontas;
+- o carrinho com o personagem contra uma parede, em tamanhos de 0,33 a 2, com dano, com a batida bloqueada e depois de um ricochete: ele vira, e sempre cabe uma pele de cada lado. Também conferem o empurrão com espaço livre e a medida com paredes retas e inclinadas;
+- a altura da colisão das paredes, das peças e dos 6 carrinhos na cena.
+
+O empurrão do `CharacterController` para dentro de uma parede não aconteceu nos testes EditMode. Por isso, eles conferem o espaço, e o resultado foi conferido em Play Mode.
+
+Em Play Mode, pela CLI, com um controle virtual. Posições, tamanhos e o momento do ciclo dos carrinhos foram definidos por código, com as ofertas desligadas e os itens escondidos. Os casos são os do roteiro, não a chance de algo acontecer numa partida:
+- **Aperto contra as Ofertas:** 326 casos nas pontas norte do hortifrúti e da esquerda, de 0,33 a 2, a 60 quadros por segundo. Metade começou com 60 s de invulnerabilidade. Com a colisão antiga, houve 138 subidas, e ele entrou no balcão em muitos casos. Depois, nenhuma subida nem sobreposição com o balcão, e o carrinho virou em todos os casos.
+- **As duas pontas dos 6 corredores:** 552 casos, de 0,33 a 2, a 60 quadros por segundo, com metade também invulnerável. Nenhuma subida nem sobreposição com os carrinhos ou com os obstáculos medidos pela planta. Essa medida não inclui as bancadas de pães. Os 306 casos das pontas sul rodaram de novo, com uma medida das colisões da cena que inclui as bancadas, e não houve sobreposição. Quatro viradas marcadas como sem obstáculo eram diante de uma bancada de pães.
+- **Regras do jogo:** nos corredores do hortifrúti, central e Direita2, de 0,67 a 2, parado, andando e com Botes, com e sem ricochetes: 880 casos a 60 quadros por segundo e 878 a 30. Com a colisão antiga, do tamanho 0,83 ao 2, houve 137 subidas em 664 casos a 60 e 115 em 662 a 30. Depois, nenhuma, nem viradas sem obstáculo por perto. A 60 quadros por segundo, a medida das colisões da cena também não encontrou sobreposição. A 30, só foi usada a medida pela planta.
+
+Nesses testes, nenhum erro ou aviso apareceu no Console. Alguns casos dos tamanhos grandes não tinham lugar para o Carniça e não foram testados. Ainda não foi conferido com o teclado e o controle de verdade, nem numa partida inteira.
+
+---
+
 ## Como registrar uma nova atualização
 1. Acrescente uma seção no fim, com o próximo número, seguindo o mesmo formato: **Para quem joga**, **Por dentro** e **Validação**, com o número de testes passando.
 2. Não registre aqui planejamento, cronograma ou dados pessoais (veja a regra no `CLAUDE.md`).

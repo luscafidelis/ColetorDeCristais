@@ -335,7 +335,7 @@ namespace ColetorDeCristais.Ferramentas
         }
 
         /// <summary>
-        /// Aumenta a colisão de uma parede ou peça até <see cref="PlantaDoMercadinho.AlturaDaColisao"/>, sem mudar a base
+        /// Aumenta a colisão de uma parede, peça ou carrinho até <see cref="PlantaDoMercadinho.AlturaDaColisao"/>, sem mudar a base
         /// nem a posição do objeto e dos modelos dentro dele.
         /// </summary>
         private static void AumentarColisao(GameObject caixa)
@@ -777,6 +777,7 @@ namespace ColetorDeCristais.Ferramentas
                 var colisao = carrinho.GetComponent<BoxCollider>();
                 colisao.center = new Vector3(0f, 0.387f, 0.02f);
                 colisao.size = new Vector3(PlantaDoMercadinho.BaseDoCarrinho.x, 0.773f, PlantaDoMercadinho.BaseDoCarrinho.y);
+                AumentarColisao(carrinho);
                 var corpo = carrinho.AddComponent<Rigidbody>();
                 corpo.isKinematic = true;
                 corpo.useGravity = false;

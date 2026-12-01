@@ -9,7 +9,9 @@ using ColetorDeCristais.Testes.Apoio;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.TestTools;
 
 namespace ColetorDeCristais.Testes.Partida
@@ -171,6 +173,33 @@ namespace ColetorDeCristais.Testes.Partida
             Assert.IsFalse(_investida.EntradaBloqueada);
             _pausa.enabled = false;
             Assert.IsFalse(_pausa.Abrir());
+        }
+
+        [Test]
+        public void PainelDestruido_FecharVoltaAoJogoELiberaOBote()
+        {
+            Coletar("Lata");
+            Coletar("Tomate");
+            Apertar();
+            Object.DestroyImmediate(_pausa.Painel.gameObject);
+            Apertar();
+            Assert.IsFalse(_pausa.Aberta);
+            Assert.AreEqual(1f, Time.timeScale);
+            Assert.AreSame(Item("Tomate").Cartaz, _avisos.Fila.Atual, "o cartaz lido sai");
+            MontagemDeTeste.Definir(_pausa, "_quadroDoFechamento", Time.frameCount - 1);
+            MontagemDeTeste.Chamar(_pausa, "Atualizar", false);
+            Assert.IsFalse(_investida.EntradaBloqueada);
+        }
+
+        [Test]
+        public void PainelDestruido_DesligarVoltaAoJogoELiberaOBote()
+        {
+            Apertar();
+            Object.DestroyImmediate(_pausa.Painel.gameObject);
+            MontagemDeTeste.Chamar(_pausa, "OnDisable");
+            Assert.IsFalse(_pausa.Aberta);
+            Assert.AreEqual(1f, Time.timeScale);
+            Assert.IsFalse(_investida.EntradaBloqueada);
         }
 
         // --- Partida ---
@@ -367,6 +396,83 @@ namespace ColetorDeCristais.Testes.Partida
             Assert.IsNull(celulas[1].Botao.navigation.selectOnRight);
             Assert.IsNull(celulas[0].Botao.navigation.selectOnDown);
         }
+
+        // --- Mouse ---
+
+        [Test]
+        public void MouseParadoNaGrade_NaoTrocaOItemInicial_NemAoReabrir() => ComMouse(posicao =>
+        {
+            for (var vez = 0; vez < 2; vez++)
+            {
+                Apertar();
+                var inicial = _pausa.Painel.Selecionado;
+                Entrar(1 - inicial, posicao);
+                Mover(1 - inicial, posicao);
+                Assert.AreEqual(inicial, _pausa.Painel.Selecionado, $"abertura {vez + 1}");
+                Mover(1 - inicial, posicao + Vector2.one);
+                Assert.AreEqual(1 - inicial, _pausa.Painel.Selecionado, "o primeiro movimento vale na mesma célula");
+                Apertar();
+            }
+        });
+
+        [Test]
+        public void MouseQueEntraNaGrade_TrocaOItem_EDepoisSoAoEntrarDeNovo() => ComMouse(posicao =>
+        {
+            Apertar();
+            Assert.AreEqual(0, _pausa.Painel.Selecionado);
+            Entrar(1, posicao + Vector2.right);
+            Assert.AreEqual(1, _pausa.Painel.Selecionado);
+            _pausa.Painel.Selecionar(0); // como as setas ou o controle
+            Mover(1, posicao + (Vector2.right * 2f));
+            Assert.AreEqual(0, _pausa.Painel.Selecionado, "mexer dentro da célula não troca");
+            Entrar(1, posicao);
+            Assert.AreEqual(1, _pausa.Painel.Selecionado, "voltar à posição inicial também vale");
+        });
+
+        [Test]
+        public void MouseParadoNaGrade_OCliqueEASelecaoTrocamOItem() => ComMouse(posicao =>
+        {
+            Apertar();
+            Entrar(1, posicao);
+            Assert.AreEqual(0, _pausa.Painel.Selecionado);
+            Celula(1).Botao.onClick.Invoke();
+            Assert.AreEqual(1, _pausa.Painel.Selecionado, "clique");
+            Celula(0).OnSelect(null);
+            Assert.AreEqual(0, _pausa.Painel.Selecionado, "teclado ou controle");
+        });
+
+        // Dois itens, com o cartaz lateral do primeiro, e um mouse virtual parado. Devolve o ponteiro de antes no fim.
+        private void ComMouse(System.Action<Vector2> teste)
+        {
+            Coletar("Lata");
+            Coletar("Tomate");
+            var anterior = Pointer.current;
+            var mouse = InputSystem.AddDevice<Mouse>();
+            try
+            {
+                var posicao = new Vector2(120f, 80f);
+                InputState.Change(mouse.position, posicao);
+                mouse.MakeCurrent();
+                Assert.AreEqual(posicao, Pointer.current.position.ReadValue());
+                teste(posicao);
+            }
+            finally
+            {
+                InputSystem.RemoveDevice(mouse);
+                if (anterior != null && anterior.added)
+                {
+                    anterior.MakeCurrent();
+                }
+            }
+        }
+
+        private CelulaDeItem Celula(int indice) => _pausa.Painel.GetComponentsInChildren<CelulaDeItem>()[indice];
+
+        private void Entrar(int indice, Vector2 posicao) => Celula(indice).OnPointerEnter(Ponteiro(posicao));
+
+        private void Mover(int indice, Vector2 posicao) => Celula(indice).OnPointerMove(Ponteiro(posicao));
+
+        private static PointerEventData Ponteiro(Vector2 posicao) => new PointerEventData(null) { position = posicao };
 
         // --- Ligações ---
 

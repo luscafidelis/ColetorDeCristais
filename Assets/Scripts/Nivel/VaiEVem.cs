@@ -35,6 +35,45 @@ namespace ColetorDeCristais.Nivel
         /// <exception cref="ArgumentException">Se algum valor estiver fora da faixa.</exception>
         public static float Percorrido(float distancia, float velocidade, float tempo, float fase = 0f)
         {
+            Conferir(distancia, velocidade, tempo, fase);
+            if (distancia <= 0f)
+            {
+                return 0f;
+            }
+
+            // Em double, para o tempo de uma partida longa não perder precisão.
+            var ciclo = 2.0 * distancia;
+            var noCiclo = (tempo * (double)velocidade + fase * ciclo) % ciclo;
+            return (float)(noCiclo <= distancia ? noCiclo : ciclo - noCiclo);
+        }
+
+        /// <summary>
+        /// Tempo em que o objeto está no mesmo lugar, mas no sentido contrário: usado no lugar do tempo atual, o objeto
+        /// vira na hora, sem pular de posição, e segue o vai e vem normal.
+        /// </summary>
+        /// <param name="distancia">Distância entre os pontos (zero ou mais; zero fica parado).</param>
+        /// <param name="velocidade">Metros por segundo (maior que zero).</param>
+        /// <param name="tempo">Segundos desde o começo (zero ou mais).</param>
+        /// <param name="fase">Adianto do ciclo, de 0 a 1.</param>
+        /// <returns>Um tempo de zero até a duração de um ciclo (com distância zero, zero).</returns>
+        /// <exception cref="ArgumentException">Se algum valor estiver fora da faixa.</exception>
+        public static float TempoDaVolta(float distancia, float velocidade, float tempo, float fase = 0f)
+        {
+            Conferir(distancia, velocidade, tempo, fase);
+            if (distancia <= 0f)
+            {
+                return 0f;
+            }
+
+            // No ciclo, o mesmo lugar no outro sentido é o ponto espelhado. A fase entra de novo no Percorrido.
+            var ciclo = 2.0 * distancia;
+            var adianto = fase * ciclo;
+            var espelhado = ciclo - (tempo * (double)velocidade + adianto) % ciclo;
+            return (float)((espelhado - adianto + ciclo) % ciclo / velocidade);
+        }
+
+        private static void Conferir(float distancia, float velocidade, float tempo, float fase)
+        {
             if (!Finito(distancia) || distancia < 0f)
             {
                 throw new ArgumentException("A distância precisa ser finita e não negativa.", nameof(distancia));
@@ -54,16 +93,6 @@ namespace ColetorDeCristais.Nivel
             {
                 throw new ArgumentException("A fase vai de 0 a 1.", nameof(fase));
             }
-
-            if (distancia <= 0f)
-            {
-                return 0f;
-            }
-
-            // Em double, para o tempo de uma partida longa não perder precisão.
-            var ciclo = 2.0 * distancia;
-            var noCiclo = (tempo * (double)velocidade + fase * ciclo) % ciclo;
-            return (float)(noCiclo <= distancia ? noCiclo : ciclo - noCiclo);
         }
 
         private static bool Finito(float valor) => !float.IsNaN(valor) && !float.IsInfinity(valor);

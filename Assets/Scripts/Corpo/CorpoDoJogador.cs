@@ -154,8 +154,9 @@ namespace ColetorDeCristais.Corpo
         /// </summary>
         /// <remarks>
         /// Não cai nada se o ponto estiver num vão ou numa área sem itens novos do nível
-        /// (<see cref="ColetorDeCristais.Nivel.DefinicaoNivel.ZonasSemItensNovos"/>, pela partida): um item ali não
-        /// poderia ser coletado e seguraria o fim antecipado da onda.
+        /// (<see cref="ColetorDeCristais.Nivel.DefinicaoNivel.ZonasSemItensNovos"/>, pela partida). Num vão ou dentro
+        /// de uma peça ou parede, o item poderia ficar fora de alcance e segurar o fim antecipado da onda. Essa lista também
+        /// pode ter áreas aonde dá para andar, mas que não recebem itens novos (ex.: o fundo do Mercadinho).
         /// </remarks>
         /// <returns>A carne criada, ou nulo se não houver prefab ou se o ponto não aceitar itens.</returns>
         public GameObject DerrubarCarneEstragada()

@@ -30,7 +30,7 @@ namespace ColetorDeCristais.Partida
     /// <item>Num <i>Nivel</i> com vão, a onda não acaba no meio de um Bote nem com o jogador sobre o vão, tanto pelo tempo
     /// quanto pelo fim antecipado (<see cref="RegraDeQueda.SeguraOFimDaOnda"/>). Se o tempo acabar, ele fica em zero, e o
     /// jogo continua até o Bote terminar. Parar o jogador no meio do salto o deixaria sobre o vão, e ele cairia no começo
-    /// da onda seguinte. Sem vão (ex.: a Arena), a onda acaba na hora.</item>
+    /// da onda seguinte. Sem vão, a onda acaba na hora.</item>
     /// <item>Os chefes ainda não lutam (no Mercadinho, o visual aparece pelo <see cref="ApresentacaoDoChefe"/>): na vez de
     /// um chefe, qualquer tecla conta como chefe derrotado.</item>
     /// <item>Depois do fim (vitória ou derrota), qualquer tecla recarrega a cena.</item>

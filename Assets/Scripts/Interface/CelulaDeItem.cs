@@ -8,9 +8,10 @@ namespace ColetorDeCristais.Interface
 {
     /// <summary>
     /// Um item da grade da tela de pausa: a imagem e a quantidade. O selecionado ganha uma borda branca e fica um pouco
-    /// maior. O mouse em cima, o clique e a seleção por teclado ou controle viram o evento <see cref="Apontada"/>.
+    /// maior. O clique e a seleção por teclado ou controle viram o evento <see cref="Apontada"/>. O ponteiro (ex.: o
+    /// mouse) vira <see cref="PonteiroEntrou"/> e <see cref="PonteiroMoveu"/>, e o painel decide se ele troca o item.
     /// </summary>
-    public class CelulaDeItem : MonoBehaviour, IPointerEnterHandler, ISelectHandler
+    public class CelulaDeItem : MonoBehaviour, IPointerEnterHandler, IPointerMoveHandler, ISelectHandler
     {
         private const float Borda = 6f;
         private const float EscalaSelecionada = 1.06f;
@@ -22,8 +23,19 @@ namespace ColetorDeCristais.Interface
         /// <summary>O botão da célula (seleção e clique).</summary>
         public UnityEngine.UI.Button Botao { get; private set; }
 
-        /// <summary>A célula foi apontada, clicada ou selecionada.</summary>
+        /// <summary>A célula foi clicada ou selecionada.</summary>
         public event Action Apontada;
+
+        /// <summary>
+        /// O ponteiro entrou na célula, na posição dada (em pixels da tela). Também acontece com ele parado, quando a
+        /// célula aparece embaixo dele.
+        /// </summary>
+        public event Action<Vector2> PonteiroEntrou;
+
+        /// <summary>
+        /// A Unity avisou que o ponteiro se moveu em cima da célula, até a posição dada (em pixels da tela).
+        /// </summary>
+        public event Action<Vector2> PonteiroMoveu;
 
         /// <summary>Texto da quantidade: "x3".</summary>
         public static string TextoDaQuantidade(int quantidade) => $"x{quantidade}";
@@ -81,7 +93,10 @@ namespace ColetorDeCristais.Interface
         }
 
         /// <inheritdoc />
-        public void OnPointerEnter(PointerEventData evento) => Apontada?.Invoke();
+        public void OnPointerEnter(PointerEventData evento) => PonteiroEntrou?.Invoke(evento.position);
+
+        /// <inheritdoc />
+        public void OnPointerMove(PointerEventData evento) => PonteiroMoveu?.Invoke(evento.position);
 
         /// <inheritdoc />
         public void OnSelect(BaseEventData evento) => Apontada?.Invoke();

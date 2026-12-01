@@ -13,6 +13,9 @@ namespace ColetorDeCristais.Nivel
     /// <item>A cada quadro, calcula o <see cref="Empurrao"/> com a base do <c>BoxCollider</c> na posição nova e o raio
     /// (mais a pele) do <c>CharacterController</c> do jogador, move o jogador com <c>CharacterController.Move</c>
     /// (as paredes e prateleiras seguram o personagem) e só depois anda.</item>
+    /// <item>Se o personagem não tem para onde ir (<see cref="Empurrao.SemSaida"/>, com o espaço livre medido por um
+    /// <c>CapsuleCast</c>), o carrinho dá a batida, não anda nesse quadro e volta do mesmo lugar
+    /// (<see cref="VaiEVem.TempoDaVolta"/>), sem girar. Ele vira antes de faltar espaço para as duas peles.</item>
     /// <item>Quando empurra (bateu de frente), também dá a batida no <see cref="ColetorDeCristais.Corpo.CorpoDoJogador"/>:
     /// dano, tranco na direção do movimento do carrinho e invulnerabilidade. Encostar de lado não faz nada.</item>
     /// <item>Se a investida ricocheteou neste carrinho, ele não dá a batida até ela acabar (mas continua empurrando). Se
@@ -31,6 +34,15 @@ namespace ColetorDeCristais.Nivel
         [Tooltip("Adianto do ciclo, de 0 a 1 (0,5 começa no ponto da volta), para os carrinhos não andarem juntos.")]
         [Range(0f, 1f)]
         [SerializeField] private float fase;
+
+        // A cápsula da medida é um pouco menor, para não contar o que só encosta de lado.
+        private const float FolgaDaMedida = 0.01f;
+
+        // Até cerca de 45 graus da frente, a superfície segura o personagem. Mais inclinada, ele desliza nela.
+        private const float FrenteMinima = 0.7f;
+
+        // Reaproveitado, para a medida não criar lixo na memória.
+        private static readonly RaycastHit[] Acertos = new RaycastHit[16];
 
         private ControladorDoNivel _nivel;
         private Collider _colisor;
@@ -61,17 +73,25 @@ namespace ColetorDeCristais.Nivel
 
         private void Update()
         {
-            if (!_nivel.EmJogo)
+            if (_nivel.EmJogo)
             {
+                Andar(Time.deltaTime * FatorDaBarreira());
+            }
+        }
+
+        private void Andar(float segundos)
+        {
+            var velocidade = _nivel.Definicao.VelocidadeDosCarrinhos;
+            var anterior = transform.position;
+            var nova = VaiEVem.Posicao(_inicio, _fim, velocidade, _tempo + segundos, fase);
+            // Empurra antes de andar, para o carrinho não entrar no personagem. Se ele não tem para onde ir, vira.
+            if (Empurrar(new Vector2(nova.x - anterior.x, nova.z - anterior.z), new Vector2(nova.x, nova.z)))
+            {
+                _tempo = VaiEVem.TempoDaVolta(Vector3.Distance(_inicio, _fim), velocidade, _tempo, fase);
                 return;
             }
 
-            _tempo += Time.deltaTime * FatorDaBarreira();
-            var anterior = transform.position;
-            var nova = VaiEVem.Posicao(_inicio, _fim, _nivel.Definicao.VelocidadeDosCarrinhos, _tempo, fase);
-            // Empurra antes de andar: se o carrinho entrasse no personagem primeiro, o CharacterController
-            // resolveria a sobreposição subindo em cima dele (e, sem gravidade, ficaria lá em cima).
-            Empurrar(new Vector2(nova.x - anterior.x, nova.z - anterior.z), new Vector2(nova.x, nova.z));
+            _tempo += segundos;
             transform.position = nova;
         }
 
@@ -90,12 +110,13 @@ namespace ColetorDeCristais.Nivel
             return barreira.FatorDeVelocidade(baseDoCarrinho.DistanciaAte(new Vector2(jogador.x, jogador.z)));
         }
 
-        private void Empurrar(Vector2 movimento, Vector2 posicao)
+        // Empurra o personagem e dá a batida. Devolve true se ele continuar na frente, sem ter para onde ir.
+        private bool Empurrar(Vector2 movimento, Vector2 posicao)
         {
             var controle = _nivel.ControleDoJogador;
             if (controle == null || !controle.enabled)
             {
-                return;
+                return false;
             }
 
             var baseDoCarrinho = new Retangulo(posicao + _deslocamentoDaBase, _tamanhoDaBase);
@@ -107,27 +128,71 @@ namespace ColetorDeCristais.Nivel
             // Usa a maior entre a pele com e sem escala: sobrar folga só empurra um pouco mais.
             var pele = controle.skinWidth * Mathf.Max(1f, Mathf.Abs(escala.x));
             var empurrao = Empurrao.Calcular(baseDoCarrinho, movimento, new Vector2(jogador.x, jogador.z), raio, pele + 0.01f);
-            if (empurrao == Vector2.zero)
+            if (empurrao != Vector2.zero)
             {
-                return;
+                controle.Move(new Vector3(empurrao.x, 0f, empurrao.y));
+                jogador = controle.transform.position;
             }
 
-            controle.Move(new Vector3(empurrao.x, 0f, empurrao.y));
+            var noChao = new Vector2(jogador.x, jogador.z);
+            var baseAnterior = new Retangulo(posicao - movimento + _deslocamentoDaBase, _tamanhoDaBase);
+            // Só mede o espaço com o carrinho perto do personagem.
+            var necessario = Empurrao.EspacoNecessario(controle.skinWidth);
+            var espacoLivre = movimento != Vector2.zero && baseDoCarrinho.DistanciaAte(noChao) < raio + necessario
+                ? EspacoLivre(controle, raio, movimento.normalized, necessario)
+                : float.PositiveInfinity;
+            var semSaida = Empurrao.SemSaida(baseAnterior, baseDoCarrinho, noChao, raio, controle.skinWidth, espacoLivre);
+            if (empurrao == Vector2.zero && !semSaida)
+            {
+                return false;
+            }
+
             // Um ricochete neste carrinho, na batida da investida ou agora, troca a batida pelo desvio.
             var investida = _nivel.InvestidaDoJogador;
             if (investida != null && (investida.RicocheteouEm(_colisor)
                     || investida.TentarRicochetear(new Vector3(movimento.x, 0f, movimento.y), _colisor)))
             {
-                return;
+                return semSaida;
             }
 
             // Bateu de frente: o personagem leva dano e é jogado para trás, na direção em que o carrinho anda.
-            // O empurrão continua a cada quadro, para o carrinho nunca entrar no personagem.
+            // O empurrão continua a cada quadro em que o carrinho o alcança, mesmo sem uma nova batida.
             var corpo = _nivel.CorpoDoJogador;
             if (corpo != null)
             {
                 corpo.ReceberBatida(movimento);
             }
+
+            return semSaida;
+        }
+
+        // Quanto o personagem pode andar na direção dada até algo que o segure (infinito se não houver nada no alcance).
+        private float EspacoLivre(CharacterController controle, float raio, Vector2 direcao, float alcance)
+        {
+            var raioDaMedida = Mathf.Max(raio - FolgaDaMedida, 0.001f);
+            var meia = Mathf.Max(controle.height * Mathf.Abs(controle.transform.lossyScale.y) * 0.5f - raio, 0f);
+            var centro = controle.transform.TransformPoint(controle.center);
+            var sentido = new Vector3(direcao.x, 0f, direcao.y);
+            var quantos = Physics.CapsuleCastNonAlloc(centro + Vector3.down * meia, centro + Vector3.up * meia, raioDaMedida,
+                sentido, Acertos, alcance + FolgaDaMedida, Physics.AllLayers, QueryTriggerInteraction.Ignore);
+            if (quantos == Acertos.Length)
+            {
+                // Lista cheia: o mais perto pode ter ficado de fora.
+                return 0f;
+            }
+
+            var menor = float.PositiveInfinity;
+            for (var i = 0; i < quantos; i++)
+            {
+                var acerto = Acertos[i];
+                if (acerto.collider != _colisor && !acerto.collider.transform.IsChildOf(controle.transform)
+                    && Vector3.Dot(acerto.normal, sentido) < -FrenteMinima)
+                {
+                    menor = Mathf.Min(menor, Mathf.Max(acerto.distance - FolgaDaMedida, 0f));
+                }
+            }
+
+            return menor;
         }
     }
 }

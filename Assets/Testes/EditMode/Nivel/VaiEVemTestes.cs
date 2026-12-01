@@ -66,6 +66,54 @@ namespace ColetorDeCristais.Testes.Nivel
             Assert.AreEqual(Inicio, VaiEVem.Posicao(Inicio, Inicio, 2f, 3f));
         }
 
+        [TestCase(1f, 0f)]
+        [TestCase(3.25f, 0f)]
+        [TestCase(1f, 1f / 3f)]
+        [TestCase(2f, 5f / 6f)]
+        [TestCase(0.4f, 1f)]
+        [TestCase(5000.3f, 0.5f)]
+        public void TempoDaVolta_MesmoLugarNoOutroSentido(float tempo, float fase)
+        {
+            var volta = VaiEVem.TempoDaVolta(4.5f, 2f, tempo, fase);
+
+            Assert.That(volta, Is.InRange(0f, 4.5f), "menos de um ciclo");
+            var lugar = VaiEVem.Percorrido(4.5f, 2f, tempo, fase);
+            Assert.AreEqual(lugar, VaiEVem.Percorrido(4.5f, 2f, volta, fase), 0.002f, "sem pular");
+            var antes = VaiEVem.Percorrido(4.5f, 2f, tempo + 0.1f, fase) - lugar;
+            var depois = VaiEVem.Percorrido(4.5f, 2f, volta + 0.1f, fase) - lugar;
+            Assert.AreEqual(0.2f, Mathf.Abs(antes), 0.002f, "velocidade antes");
+            Assert.AreEqual(-antes, depois, 0.003f, "mesma velocidade, no outro sentido");
+        }
+
+        [Test]
+        public void TempoDaVolta_VoltaAteAPontaESegueOVaiEVem()
+        {
+            // Vira com 2 m percorridos: 1 s até o início e, depois, o percurso inteiro.
+            var volta = VaiEVem.TempoDaVolta(4.5f, 2f, 1f);
+
+            Assert.AreEqual(0f, VaiEVem.Percorrido(4.5f, 2f, volta + 1f), Tolerancia, "no início");
+            Assert.AreEqual(4.5f, VaiEVem.Percorrido(4.5f, 2f, volta + 3.25f), Tolerancia, "na outra ponta");
+        }
+
+        [TestCase(0f)]
+        [TestCase(2.25f)]
+        public void TempoDaVolta_NasPontas_FicaNoMesmoLugar(float tempo)
+        {
+            var volta = VaiEVem.TempoDaVolta(4.5f, 2f, tempo);
+
+            Assert.AreEqual(VaiEVem.Percorrido(4.5f, 2f, tempo), VaiEVem.Percorrido(4.5f, 2f, volta), Tolerancia);
+        }
+
+        [Test]
+        public void TempoDaVolta_DistanciaZeroEValoresInvalidos()
+        {
+            Assert.AreEqual(0f, VaiEVem.TempoDaVolta(0f, 2f, 3f));
+            Assert.Throws<ArgumentException>(() => VaiEVem.TempoDaVolta(-1f, 2f, 0f));
+            Assert.Throws<ArgumentException>(() => VaiEVem.TempoDaVolta(4f, 0f, 0f));
+            Assert.Throws<ArgumentException>(() => VaiEVem.TempoDaVolta(4f, 2f, -1f));
+            Assert.Throws<ArgumentException>(() => VaiEVem.TempoDaVolta(4f, 2f, 0f, -0.1f));
+        }
+
         [Test]
         public void ValoresInvalidos_LancamExcecao()
         {

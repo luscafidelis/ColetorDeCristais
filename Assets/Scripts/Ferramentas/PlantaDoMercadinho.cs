@@ -149,8 +149,8 @@ namespace ColetorDeCristais.Ferramentas
         public const float LarguraDaColuna = 0.726f;
 
         /// <summary>
-        /// Altura da colisão das paredes e das peças, mais altas que os modelos. Sem gravidade, um personagem grande subia
-        /// nas colisões baixas, ficava no alto e podia passar por cima das paredes.
+        /// Altura da colisão das paredes, das peças e dos carrinhos, mais altas que os modelos. Sem gravidade, um
+        /// personagem grande subia nas colisões baixas, ficava no alto e podia passar por cima das paredes.
         /// </summary>
         public const float AlturaDaColisao = 6f;
 

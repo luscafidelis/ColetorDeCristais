@@ -15,7 +15,7 @@ namespace ColetorDeCristais.Partida
     /// <item>Roda depois das ofertas e antes da investida e da partida (<see cref="DefaultExecutionOrderAttribute"/>).
     /// Com uma oferta aberta ou pendente, a pausa não abre. Com a pausa aberta, nenhuma oferta abre.</item>
     /// <item>A pausa (<see cref="PausaDoJogo"/>) não desliga os controles do jogador, porque isso cancelaria um Bote
-    /// sobre o vão. O botão do Bote fica bloqueado e só volta no quadro seguinte ao fechamento.</item>
+    /// em andamento. O botão do Bote fica bloqueado e só volta no quadro seguinte ao fechamento.</item>
     /// <item>No quadro em que a pausa abre, ainda passa tempo. Por isso, a partida também confere
     /// <see cref="Aberta"/>: a onda não acaba com a pausa aberta. Uma derrota nesse quadro fecha a pausa.</item>
     /// <item>O botão só abre a pausa se a onda já estava em andamento no quadro anterior. Assim, quando ele vale como
@@ -150,15 +150,20 @@ namespace ColetorDeCristais.Partida
                 return;
             }
 
-            Painel.Esconder();
+            // O jogo volta primeiro: um erro no painel ou nos avisos não o deixa parado.
+            _pausa.Retomar();
+            _quadroDoFechamento = Time.frameCount;
+            if (Painel != null)
+            {
+                Painel.Esconder();
+            }
+
             if (_avisoLido != null && ReferenceEquals(_avisoLido, _avisos.Fila.Atual))
             {
                 _avisos.Fila.Dispensar();
             }
 
             _avisoLido = null;
-            _pausa.Retomar();
-            _quadroDoFechamento = Time.frameCount;
         }
 
         private void LiberarEntrada()

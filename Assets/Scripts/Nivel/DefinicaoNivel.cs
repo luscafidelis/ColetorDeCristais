@@ -33,7 +33,7 @@ namespace ColetorDeCristais.Nivel
         [Min(0f)]
         [SerializeField] private float folgaDosItensNovos;
 
-        [Tooltip("Áreas onde nenhum item novo é sorteado, além dos vãos (ex.: prateleiras, área bônus). Desenhe com folga.")]
+        [Tooltip("Áreas onde nenhum item novo é sorteado, além dos vãos (ex.: prateleiras, paredes). Desenhe com folga.")]
         [SerializeField] private List<Retangulo> areasSemItensNovos = new List<Retangulo>();
 
         [Tooltip("Áreas cujos itens não contam para o fim antecipado da onda (ex.: a área bônus). Só valem com " +
