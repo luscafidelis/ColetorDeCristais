@@ -113,6 +113,7 @@ python -m unittest discover -s ferramentas
 | `Assets/Scripts/Partida/` | Partida em ondas (namespace `ColetorDeCristais.Partida`): `CicloDaPartida`, `ParametrosDaPartida`, `EstadoDaPartida`, `ComposicaoDaOnda` , `GeradorDePosicoes` e `RegraDoFimAntecipado` (C# puro), `DefinicaoPartida` (ScriptableObject), `ControladorDaPartida`, `ApresentacaoDoChefe` e `PausaDaPartida` (`MonoBehaviour`). Ver "Partida, ondas e chefes" e "Avisos de itens e pausa" abaixo |
 | `Assets/Scripts/Interface/` | HUD, telas e cartazes (namespace `ColetorDeCristais.Interface`): `IndicadorDeHabilidade`, `EstadoDaHabilidade`, `ModoDoCartaz`, `MedidasDosCartazes`, `MedidasDoAviso`, `MedidasDaPausa`, `MedidasDoCartazDeParede` e `PonteiroParado` (C# puro), `HudDaPartida`, `PainelDeEscolha`, `PainelDeItens`, `CelulaDeItem`, `AvisoDoItem`, `CartazDeOferta`, `CartazDeParede` e `FaixaDoCartaz` (componentes), `ElementosDeInterface` (funções comuns para criar a interface por código) e `SistemaDeEventos` (o `EventSystem` das telas). Ver "HUD", "Experiência e evolução", "Avisos de itens e pausa" e "Mercadinho" abaixo |
 | `Assets/Scripts/Corpo/` | Corpo do personagem (namespace `ColetorDeCristais.Corpo`): `RegraDeTamanho`, `Tranco`, `Invulnerabilidade`, `DanoNoCorpo`, `ParametrosDeDano`, `ResultadoDaBatida`, `SorteioDeDrop` e `BarreiraDeGelo` (C# puro), `DefinicaoCorpo` e `DefinicaoBarreira` (ScriptableObject), `CorpoDoJogador` e `BarreiraDoJogador` (`MonoBehaviour`). Ver "Corpo e tamanho" abaixo |
+| `Assets/Scripts/Combate/` | Vida dos inimigos (namespace `ColetorDeCristais.Combate`): `Vida` e `ResultadoDoDano` (C# puro) e `VidaDoInimigo` (`MonoBehaviour`). Ver "Vida dos inimigos" abaixo |
 | `Assets/Scripts/Nivel/` | Elementos de nível (namespace `ColetorDeCristais.Nivel`): `Retangulo`, `VaiEVem`, `Empurrao`, `RegraDeQueda` e `EstadoDaPrateleira` (C# puro), `DefinicaoNivel` (ScriptableObject), `ControladorDoNivel`, `CarrinhoVaiEVem`, `PrateleiraSecreta` e `ImpactoDaInvestida` (`MonoBehaviour`). Ver "Mercadinho" abaixo |
 | `Assets/Testes/EditMode/` | Testes EditMode. Assembly `ColetorDeCristais.Testes.EditMode`, namespace `ColetorDeCristais.Testes`; referencia `ColetorDeCristais`, `UnityEngine.UI` (para testar as telas e os cartazes) e `Unity.InputSystem` (para testar a ação de pausa) e só compila na Editor. Subpastas espelham as de `Assets/Scripts/` (ex.: `Atributos/`, `Movimento/`). `Apoio/` tem o código comum aos testes: `MontagemDeTeste` (cria objetos e lê assets), `CaracteresDaFonte` (lê no arquivo da fonte quais caracteres ela tem) e `AjusteDoTexto` (confere se um texto cabe na área dele) |
 | `Assets/Scenes/Mercadinho.unity` | A cena principal (primeira do Build Profile), montada pelo `MontadorDoMercadinho`: o Mercadinho, jogador, câmera, luz. Ver "Mercadinho" |
@@ -567,6 +568,23 @@ Os valores ficam no asset `Assets/Dados/Habilidades/Investida` e podem ser ajust
 3. **Jogador:** adicione `Investida Do Jogador` ao `Jogador`. Em *Acao Investida*, escolha `Player/Investida`; em *Definicao*, o asset `Investida`.
 4. **Item:** o café (passo 7 de "Cristais coletáveis").
 5. **Anel:** material `Assets/Materiais/AnelInvestida` (URP Unlit, ciano (0,2; 0,9; 1)). No `Jogador`, um filho vazio `AnelDaInvestida` com `Mesh Filter`, `Mesh Renderer` (desligado, material `AnelInvestida`, sem sombras) e `Indicador Da Investida` (*Investida* o `Jogador`).
+
+## Vida dos inimigos
+**Como funciona:** um inimigo começa com a vida cheia, perde o dano de cada acerto e morre quando ela acaba, uma única vez. A mesma base serve para inimigos comuns e chefes. Hoje, nenhuma cena tem inimigos com vida e nada no jogo causa dano a eles. A vida do Carniça é o tamanho dele (ver "Corpo e tamanho").
+
+**Código** (`Assets/Scripts/Combate/`):
+- `Vida` (C# puro, testada em EditMode): `Maxima`, `Atual`, `Acabou` e `ReceberDano(dano)`. A vida nunca fica negativa. Dano zero, ou depois que ela acaba, é ignorado. Vida máxima não finita ou que não seja maior que zero, e dano negativo ou não finito, geram `ArgumentException`.
+- `ResultadoDoDano` (enum): `Ignorado`, `Dano` (perdeu vida e continua vivo) ou `Morte`.
+- `VidaDoInimigo` (`MonoBehaviour`, um por objeto): cria a `Vida` no `Awake`, com a *Vida Maxima* do Inspector (1 por padrão).
+  - `ReceberDano(dano)` devolve o `ResultadoDoDano`. `Maxima`, `Atual`, `Morto` e `PodeReceberDano` são só leitura. A vida só muda por `ReceberDano`, então os avisos não são pulados.
+  - `LevouDano` avisa a cada dano, inclusive o que mata. O valor é o dano do acerto, que pode ser maior que a vida que restava. `Morreu` avisa uma vez, depois dele. Nos dois avisos, a vida já está atualizada.
+  - Com o componente ou o objeto desligado, o dano é ignorado. Com uma *Vida Maxima* inválida, aparece um erro no Console, e o inimigo não recebe dano nem morre.
+  - O componente não desliga, não apaga nem anima o inimigo: isso fica com quem escuta os avisos.
+
+**Decisões técnicas:**
+- Um resto de até 0,01% da vida máxima conta como zero. Sem isso, o arredondamento dos números poderia exigir um acerto a mais (ex.: três danos de 1/3 contra a vida 1). A tolerância é proporcional, então funciona igual com vidas grandes e pequenas.
+
+**Para dar vida a um inimigo:** adicione `Vida Do Inimigo` ao objeto dele, ajuste a *Vida Maxima* e escute `LevouDano` e `Morreu` no script do inimigo.
 
 ## Ímã
 **Como funciona no jogo:** o ímã é a primeira habilidade passiva. Ele começa bloqueado e é liberado, até o fim da partida, ao pegar a rosquinha. Depois disso, sem botão, os itens perto do personagem são puxados até ele e coletados normalmente (pelo mesmo trigger de sempre). Cada tipo de item tem um nível de atração (`AtracaoDoIma` na definição):
