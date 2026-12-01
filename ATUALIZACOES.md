@@ -841,6 +841,29 @@ Nos testes em Play Mode, nenhum erro ou aviso apareceu no Console. O combate ain
 
 ---
 
+## 30. Ajustes no Mercadinho
+
+### Limites do banheiro e da limpeza
+
+**Para quem joga:** nada muda. Nos tamanhos possíveis hoje, quem entra andando no banheiro ou na limpeza consegue sair. Só fica preso quem **cresce lá dentro até 2,125 ou mais**, até diminuir.
+
+**Por dentro:**
+- **Tamanhos possíveis:** com os efeitos atuais, são sempre múltiplos de 1/24. O 2,1, que entrou no banheiro e não saiu num teste da entrada 26, não é um deles. Os mais próximos são 2,083 e 2,125.
+- **Testes:** `PassagensDoMercadinhoTestes` anda com o `CharacterController` pelas colisões da cena montada, sem os carrinhos. A cena abre à parte e fecha sem salvar. Os testes de caminho da planta continuam, mas não usam a física.
+
+**Validação:** 1333 testes EditMode passando (eram 1309). Os novos conferem, nas duas salas:
+- entrar e sair nos tamanhos 1 e de 1,958 a 2,083, com a entrada em 5 posições;
+- não entrar em 2,125, 2,208 e 2,417, nem sair andando quando começa dentro;
+- ir do início até a sala e voltar, nos tamanhos 1/3, 1, 2 e 2,083.
+
+Em Play Mode, pela CLI, com um controle virtual a 60 quadros por segundo e com os carrinhos, os itens e as ofertas desligados. As posições e os tamanhos foram definidos por código, e as saídas foram testadas andando e, quando isso não bastou, com Botes:
+- **Salas:** nas duas, entrou e saiu até 2,095. Em 2,099, entrou em 1 de 5 tentativas e precisou de um pequeno desvio para sair. De 2,1 a 2,417, não entrou, nem saiu quando começou dentro. Ao crescer até 2,125 ou mais no meio da porta da limpeza, também ficou preso.
+- **Outras saídas:** de 2 a 2,417, pela entrada do meio e pelos dois caminhos até o café, sempre conseguiu voltar, mesmo quando parou antes do ponto final.
+
+Nesses testes, nenhum erro ou aviso apareceu no Console. Crescer dentro das salas durante uma partida e a saída com o teclado e o controle de verdade ainda não foram testados.
+
+---
+
 ## Como registrar uma nova atualização
 1. Acrescente uma seção no fim, com o próximo número, seguindo o mesmo formato: **Para quem joga**, **Por dentro** e **Validação**, com o número de testes passando.
 2. Não registre aqui planejamento, cronograma ou dados pessoais (veja a regra no `CLAUDE.md`).
