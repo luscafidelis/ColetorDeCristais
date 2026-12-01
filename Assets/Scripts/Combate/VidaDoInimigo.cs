@@ -16,7 +16,7 @@ namespace ColetorDeCristais.Combate
     /// </list>
     /// </remarks>
     [DisallowMultipleComponent]
-    public class VidaDoInimigo : MonoBehaviour
+    public class VidaDoInimigo : MonoBehaviour, IRecebeDano
     {
         [Tooltip("Vida no começo (maior que zero).")]
         [SerializeField] private float vidaMaxima = 1f;

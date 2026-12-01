@@ -123,6 +123,95 @@ namespace ColetorDeCristais.Testes.Habilidades
         }
 
         [Test]
+        public void RicochetesUsados_ContaOsQueAconteceram_EZeraNaProxima()
+        {
+            var investida = Iniciada(Vector3.forward, 2);
+            Assert.AreEqual(0, investida.RicochetesUsados);
+            investida.TentarRicochetear(Vector3.back);
+            Assert.AreEqual(1, investida.RicochetesUsados);
+            investida.TentarRicochetear(Vector3.back);
+            Assert.AreEqual(1, investida.RicochetesUsados, "recusado: estava se afastando");
+            investida.TentarRicochetearNoAcerto(Vector3.forward);
+            Assert.AreEqual(2, investida.RicochetesUsados);
+            investida.TentarRicochetearNoAcerto(Vector3.back);
+            Assert.AreEqual(2, investida.RicochetesUsados, "recusado: sem ricochetes");
+
+            investida.Cancelar();
+            Assert.AreEqual(2, investida.RicochetesUsados);
+            investida.Atualizar(5f);
+            Assert.IsTrue(investida.TentarIniciar(Vector3.forward, 3.5f, DoJogo, 1));
+            Assert.AreEqual(0, investida.RicochetesUsados);
+        }
+
+        [Test]
+        public void PodeBater_DuranteEAteOUltimoTrecho()
+        {
+            Assert.IsFalse(new Investida().PodeBater);
+            var investida = Iniciada(Vector3.forward, 0);
+            Assert.IsTrue(investida.PodeBater);
+            investida.Atualizar(0.25f);
+            Assert.IsFalse(investida.EmAndamento);
+            Assert.IsTrue(investida.PodeBater, "último trecho");
+            investida.Atualizar(0.02f);
+            Assert.IsFalse(investida.PodeBater);
+
+            var cancelada = Iniciada(Vector3.forward, 0);
+            cancelada.Atualizar(0.1f);
+            cancelada.Cancelar();
+            Assert.IsFalse(cancelada.PodeBater);
+        }
+
+        [TestCase(90f, true)]
+        [TestCase(5f, true)]
+        [TestCase(1f, true)]
+        [TestCase(0f, false)]
+        [TestCase(-5f, false)]
+        [TestCase(-90f, false)]
+        public void VaiContra_EmQualquerAngulo_MesmoSemRicochetes(float graus, bool esperado)
+        {
+            var normal = Quaternion.Euler(0f, graus, 0f) * Vector3.right;
+            Assert.AreEqual(esperado, Iniciada(Vector3.forward, 0).VaiContra(normal));
+            Assert.IsFalse(new Investida().VaiContra(normal), "parada");
+        }
+
+        [Test]
+        public void NoAcerto_RicocheteiaDeRaspaoENaNormalInclinada()
+        {
+            var raspando = Quaternion.Euler(0f, 5f, 0f) * Vector3.right;
+            var investida = Iniciada(Vector3.forward, 1);
+            investida.Atualizar(0.2f);
+            Assert.IsTrue(investida.TentarRicochetearNoAcerto(raspando));
+            AssertVetor(Vector3.Reflect(Vector3.forward, raspando) * Trecho, investida.Atualizar(1f));
+
+            var inclinada = new Vector3(0f, 0.9f, -0.4f).normalized;
+            Assert.IsTrue(Iniciada(Vector3.forward, 1).TentarRicochetearNoAcerto(inclinada));
+        }
+
+        [Test]
+        public void NoAcerto_NaoRicocheteia_SemIrContraOuSemRicochetes()
+        {
+            var investida = Iniciada(Vector3.forward, 1);
+            Assert.IsFalse(investida.TentarRicochetearNoAcerto(Vector3.up), "sem parte horizontal");
+            Assert.IsFalse(investida.TentarRicochetearNoAcerto(Vector3.forward), "se afastando");
+            Assert.IsFalse(investida.TentarRicochetearNoAcerto(Vector3.right), "paralela");
+            Assert.AreEqual(1, investida.RicochetesRestantes);
+            Assert.AreEqual(0, investida.RicochetesUsados);
+
+            Assert.IsFalse(Iniciada(Vector3.forward, 0).TentarRicochetearNoAcerto(Vector3.back), "sem ricochetes");
+            Assert.IsFalse(new Investida().TentarRicochetearNoAcerto(Vector3.back), "parada");
+        }
+
+        [Test]
+        public void NormalInvalida_ErroMesmoParada(
+            [Values(float.NaN, float.PositiveInfinity, float.NegativeInfinity)] float valor)
+        {
+            var normal = new Vector3(0f, valor, -1f);
+            Assert.Throws<ArgumentException>(() => new Investida().VaiContra(normal));
+            Assert.Throws<ArgumentException>(() => new Investida().TentarRicochetear(normal));
+            Assert.Throws<ArgumentException>(() => new Investida().TentarRicochetearNoAcerto(normal));
+        }
+
+        [Test]
         public void ValoresInvalidos_Erro()
         {
             var investida = new Investida();
