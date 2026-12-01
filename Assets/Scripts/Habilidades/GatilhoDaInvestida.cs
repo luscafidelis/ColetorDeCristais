@@ -25,11 +25,19 @@ namespace ColetorDeCristais.Habilidades
         public float Carga { get; private set; }
 
         /// <summary>
-        /// Parte da distância que a carga cheia acrescenta: <c>1 - 1/(1 + quantidade)</c>. Com 1, 2 e 3 itens:
+        /// Bônus da carga cheia, usado na distância e no dano: <c>1 - 1/(1 + quantidade)</c>. Com 1, 2 e 3 itens:
         /// +50%, +67% e +75%. Nunca chega a +100%.
         /// </summary>
         /// <param name="quantidade">Quantos itens de carga o personagem tem; zero ou menos não dá bônus.</param>
         public static float BonusMaximo(float quantidade) => quantidade > 0f ? 1f - 1f / (1f + quantidade) : 0f;
+
+        /// <summary>
+        /// Bônus de uma carga, usado na distância e no dano: a parte carregada do <see cref="BonusMaximo"/>.
+        /// </summary>
+        /// <param name="carga">Quanto está carregado; abaixo de 0 conta como 0, e acima de 1, como 1.</param>
+        /// <param name="quantidade">Quantos itens de carga o personagem tem; zero ou menos não dá bônus.</param>
+        public static float Bonus(float carga, float quantidade) =>
+            Math.Max(0f, Math.Min(1f, carga)) * BonusMaximo(quantidade);
 
         /// <summary>Atualiza com o estado do botão neste quadro.</summary>
         /// <param name="apertou">Se o botão foi apertado neste quadro.</param>

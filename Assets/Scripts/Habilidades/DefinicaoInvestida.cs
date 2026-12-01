@@ -29,6 +29,18 @@ namespace ColetorDeCristais.Habilidades
         [Min(0f)]
         [SerializeField] private float tempoDeCarga = 1f;
 
+        [Tooltip("Dano de um acerto com o tamanho e a velocidade de referência, sem carga.")]
+        [Min(0.01f)]
+        [SerializeField] private float danoDeReferencia = 1f;
+
+        [Tooltip("Tamanho em que vale o dano de referência. O dano acompanha a raiz do tamanho.")]
+        [Min(0.01f)]
+        [SerializeField] private float tamanhoDeReferencia = 1f / 3f;
+
+        [Tooltip("Velocidade de movimento, em m/s, em que vale o dano de referência. O dano acompanha a velocidade.")]
+        [Min(0.01f)]
+        [SerializeField] private float velocidadeDeReferencia = 3.5f;
+
         /// <summary>Menor recarga possível, em segundos. Nunca é maior que a recarga do asset.</summary>
         public float RecargaMinima => Mathf.Min(recargaMinima, recarga);
 
@@ -38,5 +50,10 @@ namespace ColetorDeCristais.Habilidades
         /// <summary>Os valores do asset.</summary>
         /// <exception cref="System.ArgumentException">Se algum valor for inválido.</exception>
         public ParametrosDeInvestida Parametros => new ParametrosDeInvestida(multiplicadorDeVelocidade, duracao, recarga);
+
+        /// <summary>Os valores do dano.</summary>
+        /// <exception cref="System.ArgumentException">Se algum valor do dano for inválido.</exception>
+        public ParametrosDeDanoDaInvestida ParametrosDeDano =>
+            new ParametrosDeDanoDaInvestida(danoDeReferencia, tamanhoDeReferencia, velocidadeDeReferencia);
     }
 }

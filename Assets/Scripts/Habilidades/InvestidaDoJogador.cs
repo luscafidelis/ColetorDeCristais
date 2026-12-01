@@ -287,7 +287,7 @@ namespace ColetorDeCristais.Habilidades
             Recarga.ValorBase = parametros.Recarga;
             Duracao.ValorBase = parametros.Duracao;
 
-            var bonus = Mathf.Clamp01(carga) * GatilhoDaInvestida.BonusMaximo(ItensDeCarga.ValorFinal);
+            var bonus = GatilhoDaInvestida.Bonus(carga, ItensDeCarga.ValorFinal);
             var daCarga = new Modificador(bonus, TipoModificador.PercentualMultiplicativo, origem: this);
             Duracao.AdicionarModificador(daCarga);
             var duracao = Duracao.ValorFinal;

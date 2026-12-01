@@ -26,6 +26,18 @@ namespace ColetorDeCristais.Testes.Habilidades
         public void BonusMaximo_FormulaDosItens(float quantidade, float esperado) =>
             Assert.AreEqual(esperado, GatilhoDaInvestida.BonusMaximo(quantidade), Tolerancia);
 
+        [TestCase(0f, 1f, 0f)]
+        [TestCase(0.5f, 1f, 0.25f)]
+        [TestCase(1f, 1f, 0.5f)]
+        [TestCase(0.5f, 3f, 0.375f)]
+        [TestCase(1f, 3f, 0.75f)]
+        [TestCase(-1f, 1f, 0f)]
+        [TestCase(9f, 1f, 0.5f)]
+        [TestCase(1f, 0f, 0f)]
+        [TestCase(1f, -1f, 0f)]
+        public void Bonus_ParteCarregadaDoMaximo(float carga, float quantidade, float esperado) =>
+            Assert.AreEqual(esperado, GatilhoDaInvestida.Bonus(carga, quantidade), Tolerancia);
+
         [Test]
         public void SemItens_DisparaAoApertar()
         {
