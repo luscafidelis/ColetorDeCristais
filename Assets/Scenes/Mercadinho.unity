@@ -951,7 +951,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9063e8ab00ea4f043bafdbaf267e6fc3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ColetorDeCristais::ColetorDeCristais.Partida.ControladorDaPartida
-  definicao: {fileID: 11400000, guid: e346ab653ccc8dd47a20252111c70166, type: 2}
+  definicao: {fileID: 11400000, guid: cad16f4b4320be340a49aaaf684826f6, type: 2}
   jogador: {fileID: 2136594509}
   grupoDeItens: {fileID: 67245933}
   nivel: {fileID: 11400000, guid: b559a6435604d394c806f21624fea04d, type: 2}

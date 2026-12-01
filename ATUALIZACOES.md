@@ -892,6 +892,18 @@ Nenhuma subida nem sobreposição com os carrinhos, as peças ou as paredes. Qua
 
 Nesses testes, nenhum erro ou aviso apareceu no Console. Alguns casos dos carrinhos nos tamanhos grandes não tinham lugar para o Carniça e não foram testados. Ainda não foi conferido com o teclado e o controle de verdade, nem numa partida inteira.
 
+### Partida própria do Mercadinho
+
+**Para quem joga:** nada muda. O Mercadinho e a Arena continuam com 3 ondas de 120 s e os mesmos itens.
+
+**Por dentro:**
+- **Assets:** o Mercadinho usa o asset novo `PartidaDoMercadinho`, uma cópia do `Partida`, que continua na Arena. Antes, as duas cenas usavam o mesmo asset. Agora, mudar a partida de uma não muda a outra.
+- **Cenas:** no Mercadinho, só mudou a ligação com esse asset. A cena da Arena não mudou. O `MontadorDoMercadinho` confere se o asset novo existe e o liga a cada montagem.
+
+**Validação:** 1364 testes EditMode passando (eram 1362). Os novos e os ajustados conferem se cada cena usa só a própria partida, as ondas do Mercadinho e todos os valores da partida da Arena.
+
+Em Play Mode, pela CLI, com o fim do tempo, a tecla para continuar, a mudança de tamanho e a batida feitos por código. Nas duas cenas, a partida passou pelas 3 ondas, com 14 itens novos na onda 2 e 22 na 3, pelos chefes e pela vitória. Depois, recomeçou na mesma cena, na onda 1, com o cronômetro reiniciado. Com o tamanho em 0,2, uma batida levou à derrota, e a partida recomeçou do mesmo jeito. Nenhum erro ou aviso apareceu no Console. Ainda não foi conferido com o teclado e o controle de verdade.
+
 ---
 
 ## Como registrar uma nova atualização

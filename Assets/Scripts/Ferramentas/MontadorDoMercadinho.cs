@@ -43,8 +43,8 @@ namespace ColetorDeCristais.Ferramentas
         /// <summary>Caminho do asset de nível da cena.</summary>
         public const string CaminhoDoNivel = "Assets/Dados/Nivel/Mercadinho.asset";
 
-        /// <summary>Caminho da partida da cena (3 ondas, a mesma da Arena).</summary>
-        public const string CaminhoDaPartida = "Assets/Dados/Partida/Partida.asset";
+        /// <summary>Caminho da partida da cena (3 ondas). A Arena usa outra, a <c>Partida</c>.</summary>
+        public const string CaminhoDaPartida = "Assets/Dados/Partida/PartidaDoMercadinho.asset";
 
         /// <summary>Caminho dos valores da câmera da cena.</summary>
         public const string CaminhoDaCamera = "Assets/Dados/Camera/Mercadinho.asset";

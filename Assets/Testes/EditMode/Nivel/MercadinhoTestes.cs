@@ -20,10 +20,13 @@ namespace ColetorDeCristais.Testes.Nivel
     public class MercadinhoTestes
     {
         private const string CenaDaArena = "Assets/Scenes/Arena.unity";
+        private const string CaminhoDaPartidaDaArena = "Assets/Dados/Partida/Partida.asset";
 
         private static DefinicaoNivel Nivel => MontagemDeTeste.Asset<DefinicaoNivel>(MontadorDoMercadinho.CaminhoDoNivel);
 
         private static DefinicaoPartida Partida => MontagemDeTeste.Asset<DefinicaoPartida>(MontadorDoMercadinho.CaminhoDaPartida);
+
+        private static DefinicaoPartida PartidaDaArena => MontagemDeTeste.Asset<DefinicaoPartida>(CaminhoDaPartidaDaArena);
 
         [Test]
         public void Build_MercadinhoPrimeiro_ArenaDepois_ComOsGuidsDasCenas()
@@ -39,15 +42,44 @@ namespace ColetorDeCristais.Testes.Nivel
         }
 
         [Test]
-        public void Cenas_MercadinhoUsaONivel_EAsDuasUsamAPartidaDeTresOndas()
+        public void Cenas_MercadinhoUsaONivel_ECadaUmaUsaSoAPropriaPartida()
+        {
+            CollectionAssert.Contains(AssetDatabase.GetDependencies(MontadorDoMercadinho.CaminhoDaCena, true),
+                MontadorDoMercadinho.CaminhoDoNivel);
+            CollectionAssert.AreEqual(new[] { MontadorDoMercadinho.CaminhoDaPartida },
+                PartidasDaCena(MontadorDoMercadinho.CaminhoDaCena));
+            CollectionAssert.AreEqual(new[] { CaminhoDaPartidaDaArena }, PartidasDaCena(CenaDaArena));
+        }
+
+        private static IEnumerable<string> PartidasDaCena(string cena) => AssetDatabase.GetDependencies(cena, true)
+            .Where(caminho => AssetDatabase.GetMainAssetTypeAtPath(caminho) == typeof(DefinicaoPartida));
+
+        [Test]
+        public void PartidaDoMercadinho_TresOndasDe120Segundos_SemFimAntecipado()
         {
             Assert.AreEqual(3, Partida.Parametros.QuantidadeDeOndas);
+            Assert.AreEqual(120f, Partida.Parametros.DuracaoDaOnda);
             Assert.IsFalse(Partida.EncerrarAoColetarTudo, "a onda vai até o fim do tempo");
-            var mercadinho = AssetDatabase.GetDependencies(MontadorDoMercadinho.CaminhoDaCena, true);
-            CollectionAssert.Contains(mercadinho, MontadorDoMercadinho.CaminhoDoNivel);
-            CollectionAssert.Contains(mercadinho, MontadorDoMercadinho.CaminhoDaPartida);
-            CollectionAssert.DoesNotContain(mercadinho, "Assets/Dados/Partida/PartidaTutorial.asset");
-            CollectionAssert.Contains(AssetDatabase.GetDependencies(CenaDaArena, true), MontadorDoMercadinho.CaminhoDaPartida);
+        }
+
+        [Test]
+        public void PartidaDaArena_TresOndasDe120Segundos_ComOsItensDela()
+        {
+            var partida = PartidaDaArena;
+
+            Assert.AreEqual(3, partida.Parametros.QuantidadeDeOndas);
+            Assert.AreEqual(120f, partida.Parametros.DuracaoDaOnda);
+            Assert.AreEqual(0.5f, partida.EsperaAntesDeContinuar);
+            Assert.IsFalse(partida.EncerrarAoColetarTudo, "a onda vai até o fim do tempo");
+            Assert.AreEqual(4, partida.CristaisDeExperienciaNaPrimeiraOnda);
+            Assert.AreEqual("Cristal_Experiencia", partida.PrefabDeExperiencia.name);
+            CollectionAssert.AreEqual(new[] { "Comida_Carne", "Comida_Peixe", "Comida_Peixe", "Comida_Coxa", "Comida_Coxa" },
+                partida.ComidasPorOnda.Select(prefab => prefab.name));
+            CollectionAssert.AreEqual(new[] { "Comida_Cafe", "Comida_Rosquinha" },
+                partida.ItensDeHabilidade.Select(prefab => prefab.name));
+            Assert.AreEqual(8f, partida.LimiteDaArea);
+            Assert.AreEqual(1.5f, partida.DistanciaMinima);
+            Assert.AreEqual(0.8f, partida.AlturaDosItens);
         }
 
         [Test]
@@ -294,13 +326,13 @@ namespace ColetorDeCristais.Testes.Nivel
             {
                 foreach (var nivel in new[] { null, semArea })
                 {
-                    var itens = ColocarItens(nivel, 3);
+                    var itens = ColocarItens(nivel, 3, PartidaDaArena);
 
                     Assert.AreEqual(22, itens.Count);
                     foreach (var p in itens)
                     {
-                        Assert.That(Mathf.Abs(p.x), Is.LessThanOrEqualTo(Partida.LimiteDaArea), $"{p}");
-                        Assert.That(Mathf.Abs(p.y), Is.LessThanOrEqualTo(Partida.LimiteDaArea), $"{p}");
+                        Assert.That(Mathf.Abs(p.x), Is.LessThanOrEqualTo(PartidaDaArena.LimiteDaArea), $"{p}");
+                        Assert.That(Mathf.Abs(p.y), Is.LessThanOrEqualTo(PartidaDaArena.LimiteDaArea), $"{p}");
                     }
                 }
             }
@@ -341,8 +373,11 @@ namespace ColetorDeCristais.Testes.Nivel
             Assert.That(Vector2.Distance(esperado.Tamanho, atual.Tamanho), Is.LessThan(0.0001f), $"tamanho {atual.Tamanho}");
         }
 
-        /// <summary>Coloca os itens novos da onda, como o jogo faz, e devolve as posições deles no chão.</summary>
-        private static List<Vector2> ColocarItens(DefinicaoNivel nivel, int onda)
+        /// <summary>
+        /// Coloca os itens novos da onda, como o jogo faz, e devolve as posições deles no chão. Sem
+        /// <paramref name="definicao"/>, usa a partida do Mercadinho.
+        /// </summary>
+        private static List<Vector2> ColocarItens(DefinicaoNivel nivel, int onda, DefinicaoPartida definicao = null)
         {
             var objeto = new GameObject("PartidaDeTeste");
             var grupo = new GameObject("ItensDeTeste");
@@ -351,7 +386,7 @@ namespace ColetorDeCristais.Testes.Nivel
             {
                 jogador.transform.position = MontagemDeTeste.Origem;
                 var partida = objeto.AddComponent<ControladorDaPartida>();
-                MontagemDeTeste.Ligar(partida, "definicao", Partida);
+                MontagemDeTeste.Ligar(partida, "definicao", definicao != null ? definicao : Partida);
                 MontagemDeTeste.Ligar(partida, "jogador", jogador);
                 MontagemDeTeste.Ligar(partida, "grupoDeItens", grupo.transform);
                 MontagemDeTeste.Ligar(partida, "nivel", nivel);

@@ -203,7 +203,7 @@ namespace ColetorDeCristais.Testes.Partida
         public void NoMercadinho_SemVao_AcabaNaHora_NoMeioDoBote_ESemCair()
         {
             var mercadinho = MontagemDeTeste.Asset<DefinicaoNivel>(MontadorDoMercadinho.CaminhoDoNivel);
-            RecriarPartida("Partida", mercadinho);
+            RecriarPartida("PartidaDoMercadinho", mercadinho);
             Assert.IsEmpty(mercadinho.Vaos);
             ComecarOBote(NoSalao);
             IrPara(NoVao);
