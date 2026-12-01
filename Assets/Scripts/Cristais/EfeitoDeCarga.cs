@@ -6,7 +6,7 @@ namespace ColetorDeCristais.Cristais
 {
     /// <summary>
     /// Efeito que deixa o jogador carregar a investida, de forma permanente: soma 1 aos
-    /// <see cref="InvestidaDoJogador.ItensDeCarga"/>. Com n itens, a carga cheia aumenta a distância em
+    /// <see cref="InvestidaDoJogador.ItensDeCarga"/>. Com n itens, a carga cheia aumenta a distância e o dano em
     /// <c>1 - 1/(1 + n)</c> (<see cref="GatilhoDaInvestida.BonusMaximo"/>).
     /// Crie pelo menu <i>Assets &gt; Create &gt; Coletor de Cristais &gt; Efeitos &gt; Carga da Investida</i>.
     /// </summary>
@@ -25,7 +25,7 @@ namespace ColetorDeCristais.Cristais
 
             investida.ItensDeCarga.AdicionarModificador(new Modificador(1f, TipoModificador.Plano, origem: this));
             var bonus = GatilhoDaInvestida.BonusMaximo(investida.ItensDeCarga.ValorFinal);
-            Debug.Log($"{name}: a carga cheia aumenta a distância em {bonus:P0}.", coletor);
+            Debug.Log($"{name}: a carga cheia aumenta a distância e o dano em {bonus:P0}.", coletor);
         }
     }
 }

@@ -806,6 +806,41 @@ Nesses testes, nenhum erro ou aviso apareceu no Console. Alguns casos dos tamanh
 
 ---
 
+## 29. Bote que causa dano em inimigos
+
+**Para quem joga:** o Bote já pode causar dano e derrotar inimigos, mas **ainda não há inimigos nas cenas**, então nada muda nas partidas por enquanto. Quando houver:
+- **Dano:** cresce com o tamanho do Carniça e com a velocidade de movimento no início do Bote. No tamanho e na velocidade iniciais, sem carga, é 1. A carga do Refrigerante aumenta o dano pelo mesmo bônus da distância: até 50%, 67% e 75% com um, dois e três.
+- **Se o acerto mata:** o Bote atravessa o inimigo, sem se desviar nem perder distância, e pode derrotar vários no caminho.
+- **Se o inimigo sobrevive:** o Bote gasta um ricochete, muda de direção e recomeça a distância, como numa parede. Sem ricochetes, o acerto vale, e o Bote para no inimigo ou desliza por ele. Acertar de raspão também causa dano.
+- **Limite:** cada ricochete libera mais um acerto no mesmo inimigo. Com N ricochetes, são até N + 1 acertos em cada um. Sem acerto liberado, o inimigo vale como uma parede.
+
+Ainda não há efeito visual nem som para o dano.
+
+**Por dentro:**
+- **Vida:** `Vida` guarda as regras, e `VidaDoInimigo` as liga a um objeto e avisa o dano e a morte. A mesma base serve para inimigos comuns e chefes.
+- **Dano:** `ParametrosDeDanoDaInvestida` faz a conta, com as referências no `DefinicaoInvestida`. A distância e o dano usam o mesmo bônus de carga (`GatilhoDaInvestida.Bonus`).
+- **Acertos:** `AcertosDaInvestida` decide se o Bote atravessa, ricocheteia, é segurado pelo inimigo ou ignora o contato. O `InvestidaDoJogador` trata os contatos na ordem em que acontecem.
+- **Travessia:** com a morte, o personagem deixa de colidir com o inimigo (`Physics.IgnoreCollision`), volta ao começo do passo e o repete.
+- **Batidas em prateleiras:** o passo descartado poderia deslizar até uma prateleira e derrubar um item. Agora, o `ImpactoDaInvestida` usa o aviso `InvestidaDoJogador.Bateu`, que só inclui as batidas do passo que vale.
+- **Inimigos que andam até o personagem:** os scripts deles podem usar `InvestidaDoJogador.TocarInimigo`, com as mesmas regras.
+
+**Validação:** 1309 testes EditMode passando (eram 1086). Os novos conferem:
+- a vida, os avisos, a conta do dano, a carga e os valores inválidos;
+- o limite de acertos, o raspão, os ricochetes e os contatos em que o inimigo vale como parede;
+- com o `CharacterController` de verdade e inimigos parados: atravessar um ou vários, sobreviver, vários tamanhos e taxas de quadros, inimigos com vários colisores, o cancelamento e a retirada do inimigo durante os avisos e as batidas do passo descartado.
+
+Em Play Mode, pela CLI, a 60 e a 30 quadros por segundo, com inimigos criados só durante o teste numa área vazia com chão, fora do mapa. Posições, tamanhos, ricochetes e vidas foram definidos por código, com as ofertas desligadas e os itens escondidos:
+- **Inimigos parados:** 900 casos, de 1/12 a 2, com 0, 1 e 2 ricochetes, de frente e de lado, com caixas, cápsulas e `CharacterController`. O dano foi sempre o esperado. Ao matar, o Bote percorreu os 4,375 m sem se desviar. Com o inimigo vivo, usou o ricochete quando havia e nunca entrou nele.
+- **Vários acertos:** com uma parede atrás e 0, 1, 2, 4 e 8 ricochetes, foram 1, 1, 2, 3 e 5 acertos num inimigo parado, nos tamanhos 1/3 e 1. Numa fila, o Bote matou 4 inimigos e acertou o quinto. Depois de acabar dentro de um inimigo morto, o Carniça não foi empurrado e andou normalmente. Andar contra um inimigo vivo não causou dano.
+- **Inimigos andando:** 1296 casos, nos tamanhos 1/3 e 1, vindo, fugindo e cruzando a 1, 3 e 5 m/s. Em todos, houve pelo menos um acerto e nenhum além do limite. Ao matar, não houve desvio. Com 0,3 de *Step Offset* (o padrão), inimigos vivos com `CharacterController` subiram no Carniça de tamanho 1/3 num Bote sem ricochetes, sem sobreposição real nos 6 casos de frente medidos à parte. Com 0, não subiram em outros 6. O `TocarInimigo` só foi conferido nos testes EditMode.
+- **Regras do jogo:** com um controle virtual, a carga cheia com 1, 2 e 3 Refrigerantes deu 1,5, 1,67 e 1,75 de dano. A pausa parou o Bote antes do inimigo e depois da morte dele (a 30 quadros por segundo, as duas foram depois da morte), e ele terminou a distância inteira. Com o tempo da onda zerado por código durante o Bote, inclusive por quem escutava a morte, ele parou sem acertar outro inimigo, e a onda seguinte começou normalmente.
+- **Prateleiras e paredes:** em cada taxa de quadros, 12 peças do Mercadinho derrubaram um item cada, 6 delas com um inimigo morto no caminho. Uma prateleira de teste alcançada só pelo passo descartado não derrubou nada. O Bote parou ou ricocheteou numa parede de teste, conforme os ricochetes.
+- **Carrinhos:** o roteiro da entrada 28, nos corredores do hortifrúti, central e Direita2, rodou de novo: 880 casos a 60 quadros por segundo e 878 a 30. Os resultados foram iguais aos de antes.
+
+Nos testes em Play Mode, nenhum erro ou aviso apareceu no Console. O combate ainda não foi conferido com o teclado e o controle de verdade, nem numa partida, porque as cenas não têm inimigos.
+
+---
+
 ## Como registrar uma nova atualização
 1. Acrescente uma seção no fim, com o próximo número, seguindo o mesmo formato: **Para quem joga**, **Por dentro** e **Validação**, com o número de testes passando.
 2. Não registre aqui planejamento, cronograma ou dados pessoais (veja a regra no `CLAUDE.md`).

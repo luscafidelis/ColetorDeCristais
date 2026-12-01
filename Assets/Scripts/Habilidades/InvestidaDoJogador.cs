@@ -1,5 +1,8 @@
+using System;
 using System.Collections.Generic;
 using ColetorDeCristais.Atributos;
+using ColetorDeCristais.Combate;
+using ColetorDeCristais.Corpo;
 using ColetorDeCristais.Movimento;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -25,6 +28,9 @@ namespace ColetorDeCristais.Habilidades
     /// <item><b>Ricochete:</b> qualquer superfície vertical sólida serve (paredes, peças do mercado, carrinhos). Com
     /// ricochetes, o avanço do quadro é dividido em passos curtos, para a batida não deslizar muito pela superfície
     /// antes de mudar a direção. Sem ricochetes, o avanço é um passo só e a parede o segura.</item>
+    /// <item><b>Inimigos:</b> o que tem <see cref="VidaDoInimigo"/> (no objeto do colisor ou num pai dele) segue as
+    /// regras da <see cref="AcertosDaInvestida"/>. Se o inimigo morre, o personagem deixa de colidir com ele, volta ao
+    /// começo do passo e o repete, então não se desvia nem perde distância.</item>
     /// <item><see cref="EntradaBloqueada"/> ignora o botão sem desligar o componente: desligar cancelaria a investida
     /// em andamento, e o personagem cairia se estivesse sobre um vão.</item>
     /// </list>
@@ -45,13 +51,38 @@ namespace ColetorDeCristais.Habilidades
         [Tooltip("Valores da investida (asset DefinicaoInvestida).")]
         [SerializeField] private DefinicaoInvestida definicao;
 
+        // Uma batida do passo atual. Sem inimigo, é uma parede, uma peça, um carrinho ou o chão.
+        private readonly struct Batida
+        {
+            public Batida(Collider colisor, Vector3 normal, VidaDoInimigo inimigo)
+            {
+                Colisor = colisor;
+                Normal = normal;
+                Inimigo = inimigo;
+                EmInimigo = inimigo != null;
+            }
+
+            public Collider Colisor { get; }
+
+            public Vector3 Normal { get; }
+
+            public VidaDoInimigo Inimigo { get; }
+
+            // Guardado à parte: um inimigo destruído depois da batida passa a ser igual a nulo.
+            public bool EmInimigo { get; }
+        }
+
         private CharacterController _controlador;
         private MovimentoDoJogador _movimento;
+        private CorpoDoJogador _corpo;
+        private AcertosDaInvestida _acertos;
         private bool _suspendeuMovimento;
         private bool _travouOsPes;
-        private bool _bateu;
-        private Vector3 _normalDaBatida;
-        private Collider _colisorDaBatida;
+        private float _velocidadeNoInicio;
+        private float _bonusDaCarga;
+        private int _indiceDoObstaculo;
+        private readonly List<Batida> _batidas = new List<Batida>();
+        private readonly List<(Collider Colisor, Vector3 Posicao)> _obstaculosBatidos = new List<(Collider, Vector3)>();
         private readonly HashSet<Collider> _ondeRicocheteou = new HashSet<Collider>();
         private readonly HashSet<object> _bloqueios = new HashSet<object>();
 
@@ -93,9 +124,16 @@ namespace ColetorDeCristais.Habilidades
         /// <summary>
         /// Verdadeiro só durante o <c>CharacterController.Move</c> do avanço da investida: as batidas
         /// (<c>OnControllerColliderHit</c>) que acontecem nesse momento são da investida. Inclui o último quadro,
-        /// quando <see cref="EmInvestida"/> já ficou falso.
+        /// quando <see cref="EmInvestida"/> já ficou falso. O passo pode ser descartado e refeito, então quem reage a uma
+        /// batida usa o <see cref="Bateu"/>.
         /// </summary>
         public bool AplicandoInvestida { get; private set; }
+
+        /// <summary>
+        /// Avisa cada batida do avanço em algo que não é um inimigo, com o colisor e a posição do personagem na hora. Vem
+        /// depois do passo e não inclui as batidas de um passo descartado (ver a parte dos inimigos acima).
+        /// </summary>
+        public event Action<Collider, Vector3> Bateu;
 
         /// <summary>Libera a investida (chamado pelo efeito do item coletável).</summary>
         public void Liberar() => Investida.Liberar();
@@ -104,6 +142,8 @@ namespace ColetorDeCristais.Habilidades
         {
             _controlador = GetComponent<CharacterController>();
             _movimento = GetComponent<MovimentoDoJogador>();
+            _corpo = GetComponent<CorpoDoJogador>();
+            _acertos = new AcertosDaInvestida(Investida);
             if (definicao == null)
             {
                 Debug.LogError($"{name}: a investida não tem DefinicaoInvestida; ela não vai funcionar.", this);
@@ -193,25 +233,182 @@ namespace ColetorDeCristais.Habilidades
 
         private void Mover(Vector3 deslocamento)
         {
-            _bateu = false;
-            AplicandoInvestida = true;
-            _controlador.Move(deslocamento);
-            AplicandoInvestida = false;
-            if (_bateu)
+            var inicio = transform.position;
+            while (true)
             {
-                Ricochetear(_normalDaBatida, _colisorDaBatida);
+                _batidas.Clear();
+                _obstaculosBatidos.Clear();
+                _indiceDoObstaculo = -1;
+                AplicandoInvestida = true;
+                _controlador.Move(deslocamento);
+                AplicandoInvestida = false;
+                if (!TratarBatidas())
+                {
+                    break;
+                }
+
+                // O inimigo que morreu parou ou desviou este passo: repete do começo, agora sem ele no caminho.
+                transform.position = inicio;
+                Physics.SyncTransforms();
+            }
+
+            foreach (var (colisor, posicao) in _obstaculosBatidos)
+            {
+                if (colisor != null)
+                {
+                    Bateu?.Invoke(colisor, posicao);
+                }
             }
         }
 
         private void OnControllerColliderHit(ControllerColliderHit batida)
         {
-            // Um Move pode bater em mais de uma coisa (ex.: o chão e a parede): vale a batida mais de frente.
-            if (AplicandoInvestida
-                && (!_bateu || Vector3.Dot(batida.normal, transform.forward) < Vector3.Dot(_normalDaBatida, transform.forward)))
+            if (!AplicandoInvestida)
             {
-                _bateu = true;
-                _normalDaBatida = batida.normal;
-                _colisorDaBatida = batida.collider;
+                return;
+            }
+
+            var inimigo = batida.collider.GetComponentInParent<VidaDoInimigo>();
+            if (inimigo == null)
+            {
+                _obstaculosBatidos.Add((batida.collider, transform.position));
+
+                // Um Move pode bater em mais de um obstáculo (ex.: o chão e a parede): vale a batida mais de frente.
+                if (_indiceDoObstaculo >= 0)
+                {
+                    var anterior = _batidas[_indiceDoObstaculo].Normal;
+                    if (Vector3.Dot(batida.normal, transform.forward) >= Vector3.Dot(anterior, transform.forward))
+                    {
+                        return;
+                    }
+
+                    _batidas.RemoveAt(_indiceDoObstaculo);
+                }
+
+                _indiceDoObstaculo = _batidas.Count;
+            }
+
+            _batidas.Add(new Batida(batida.collider, batida.normal, inimigo));
+        }
+
+        // Trata as batidas do passo na ordem em que aconteceram, até um ricochete: o que veio depois dele só aconteceu
+        // porque o personagem deslizou. Devolve true se um inimigo morto parou ou desviou o passo e já não faz mais isso.
+        private bool TratarBatidas()
+        {
+            foreach (var batida in _batidas)
+            {
+                if (!batida.EmInimigo)
+                {
+                    if (Ricochetear(batida.Normal, batida.Colisor))
+                    {
+                        return false;
+                    }
+
+                    continue;
+                }
+
+                if (batida.Inimigo == null)
+                {
+                    continue;
+                }
+
+                var reacao = ReagirAoInimigo(batida.Inimigo, batida.Normal, batida.Colisor, out var liberou);
+                // Quem escuta a morte pode ter cancelado a investida (ex.: fim da onda): nesse caso, ela para aqui.
+                if (reacao == ReacaoAoInimigo.Atravessa && liberou && Investida.PodeBater)
+                {
+                    return true;
+                }
+
+                if (reacao == ReacaoAoInimigo.Ricocheteia)
+                {
+                    return false;
+                }
+            }
+
+            return false;
+        }
+
+        private ReacaoAoInimigo ReagirAoInimigo(VidaDoInimigo inimigo, Vector3 normal, Collider colisor, out bool liberou)
+        {
+            liberou = false;
+            var reacao = _acertos.Tocar(inimigo, normal, CalcularDano());
+            if (reacao == ReacaoAoInimigo.Ricocheteia)
+            {
+                RegistrarRicochete(colisor);
+            }
+            else if (reacao == ReacaoAoInimigo.Atravessa)
+            {
+                liberou = DeixarDeColidir(inimigo, colisor);
+            }
+
+            return reacao;
+        }
+
+        // Faz o personagem deixar de colidir com um inimigo morto. Devolve true se isso liberou o colisor tocado. Se ele já
+        // estava liberado, ou se não deu para liberar, devolve false, para o passo não se repetir sem fim.
+        private bool DeixarDeColidir(VidaDoInimigo inimigo, Collider tocado)
+        {
+            var jaLiberado = Colide(tocado) && Physics.GetIgnoreCollision(_controlador, tocado);
+
+            // Quem escuta a morte pode já ter destruído o inimigo, só o componente dele ou só o colisor.
+            if (inimigo != null)
+            {
+                foreach (var colisor in inimigo.GetComponentsInChildren<Collider>())
+                {
+                    // Um filho com a própria vida é outro inimigo.
+                    if (Colide(colisor) && colisor.GetComponentInParent<VidaDoInimigo>() == inimigo)
+                    {
+                        Physics.IgnoreCollision(_controlador, colisor);
+                    }
+                }
+            }
+
+            if (!Colide(tocado))
+            {
+                return true;
+            }
+
+            Physics.IgnoreCollision(_controlador, tocado);
+            return !jaLiberado && Physics.GetIgnoreCollision(_controlador, tocado);
+        }
+
+        private static bool Colide(Collider colisor) =>
+            colisor != null && colisor.enabled && !colisor.isTrigger && colisor.gameObject.activeInHierarchy;
+
+        /// <summary>
+        /// Trata o contato com um inimigo que andou até o personagem durante a investida. Os contatos causados pelo avanço
+        /// do personagem já são tratados por este componente.
+        /// </summary>
+        /// <param name="inimigo">O inimigo tocado.</param>
+        /// <param name="normal">Para onde a superfície do inimigo aponta (para fora dele).</param>
+        /// <param name="colisor">Colisor do inimigo que tocou o personagem. Pode ser nulo.</param>
+        /// <returns>O que a investida faz; <see cref="ReacaoAoInimigo.Ignora"/> fora de uma investida. Se for
+        /// <see cref="ReacaoAoInimigo.Atravessa"/>, o personagem deixa de colidir com o inimigo.</returns>
+        /// <exception cref="ArgumentNullException">Se o inimigo for nulo durante uma investida.</exception>
+        /// <exception cref="ArgumentException">Se a normal não for finita durante uma investida.</exception>
+        public ReacaoAoInimigo TocarInimigo(VidaDoInimigo inimigo, Vector3 normal, Collider colisor) =>
+            Investida.EmAndamento ? ReagirAoInimigo(inimigo, normal, colisor, out _) : ReacaoAoInimigo.Ignora;
+
+        /// <summary>
+        /// O dano que um acerto causaria agora: usa a velocidade e a carga da última investida que começou e o tamanho
+        /// atual. É zero antes da primeira, sem definição ou com valores inválidos nela.
+        /// </summary>
+        public float CalcularDano()
+        {
+            if (definicao == null)
+            {
+                return 0f;
+            }
+
+            try
+            {
+                var tamanho = _corpo != null ? _corpo.Tamanho.ValorFinal : transform.localScale.y;
+                return definicao.ParametrosDeDano.Calcular(tamanho, _velocidadeNoInicio, _bonusDaCarga);
+            }
+            catch (ArgumentException erro)
+            {
+                Debug.LogError($"{name}: valores inválidos para o dano em {definicao.name} ({erro.Message}); a investida não causa dano.", this);
+                return 0f;
             }
         }
 
@@ -234,13 +431,18 @@ namespace ColetorDeCristais.Habilidades
                 return false;
             }
 
+            RegistrarRicochete(colisor);
+            return true;
+        }
+
+        private void RegistrarRicochete(Collider colisor)
+        {
             if (colisor != null)
             {
                 _ondeRicocheteou.Add(colisor);
             }
 
             transform.rotation = Quaternion.LookRotation(Investida.Velocidade, Vector3.up);
-            return true;
         }
 
         /// <summary>Descarta a carga sem disparar nem gastar a recarga (ex.: o personagem levou uma batida).</summary>
@@ -266,11 +468,15 @@ namespace ColetorDeCristais.Habilidades
 
             var direcao = Investida.CalcularDirecao(_movimento.LerEntrada(), transform.forward, CalculadoraDeMovimento.EntradaMinima);
             var ricochetes = Mathf.FloorToInt(Ricochetes.ValorFinal);
-            if (!Investida.TentarIniciar(direcao, _movimento.Velocidade.ValorFinal, CalcularParametros(carga), ricochetes))
+            var velocidade = _movimento.Velocidade.ValorFinal;
+            if (!Investida.TentarIniciar(direcao, velocidade, CalcularParametros(carga), ricochetes))
             {
                 return false;
             }
 
+            _velocidadeNoInicio = velocidade;
+            _bonusDaCarga = GatilhoDaInvestida.Bonus(carga, ItensDeCarga.ValorFinal);
+            _acertos.Reiniciar();
             _ondeRicocheteou.Clear();
             transform.rotation = Quaternion.LookRotation(direcao, Vector3.up);
             AjustarSuspensao(true);

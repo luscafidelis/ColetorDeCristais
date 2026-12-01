@@ -7,27 +7,28 @@ namespace ColetorDeCristais.Nivel
     /// No jogador: avisa a <see cref="PrateleiraSecreta"/> que o personagem bateu nela durante uma investida.
     /// </summary>
     /// <remarks>
-    /// Usa o <c>OnControllerColliderHit</c> do <c>CharacterController</c> e só conta as batidas do deslocamento
-    /// da investida (<see cref="InvestidaDoJogador.AplicandoInvestida"/>), não as do andar.
+    /// Só recebe as batidas do deslocamento da investida (<see cref="InvestidaDoJogador.Bateu"/>), não as do andar nem
+    /// as de um passo descartado.
     /// </remarks>
     [RequireComponent(typeof(CharacterController), typeof(InvestidaDoJogador))]
     public class ImpactoDaInvestida : MonoBehaviour
     {
         private InvestidaDoJogador _investida;
 
-        private void Awake() => _investida = GetComponent<InvestidaDoJogador>();
-
-        private void OnControllerColliderHit(ControllerColliderHit batida)
+        private void OnEnable()
         {
-            if (!_investida.AplicandoInvestida)
-            {
-                return;
-            }
+            _investida = GetComponent<InvestidaDoJogador>();
+            _investida.Bateu += Avisar;
+        }
 
-            var prateleira = batida.collider.GetComponent<PrateleiraSecreta>();
+        private void OnDisable() => _investida.Bateu -= Avisar;
+
+        private static void Avisar(Collider colisor, Vector3 personagem)
+        {
+            var prateleira = colisor.GetComponent<PrateleiraSecreta>();
             if (prateleira != null)
             {
-                prateleira.ReceberBatida(transform.position, true);
+                prateleira.ReceberBatida(personagem, true);
             }
         }
     }
