@@ -425,18 +425,46 @@ namespace ColetorDeCristais.Testes.Ferramentas
             var daParede = planta.Geladeiras[3];
 
             Assert.AreEqual(4, planta.Geladeiras.Count);
-            Assert.AreEqual(0f, Vector2.Distance(new Vector2(2.1f, 1.232f), ilha.Minimo), Tolerancia);
-            Assert.AreEqual(0f, Vector2.Distance(new Vector2(8.9f, 2f), ilha.Maximo), Tolerancia);
+            Assert.AreEqual(0f, Vector2.Distance(new Vector2(2.1f, 1.412f), ilha.Minimo), Tolerancia);
+            Assert.AreEqual(0f, Vector2.Distance(new Vector2(8.9f, 2.18f), ilha.Maximo), Tolerancia);
             Assert.AreEqual(4, PlantaDoMercadinho.Dividir(ilha, PlantaDoMercadinho.TamanhoDaGeladeira).Count);
             Assert.AreEqual(4.1f, ilha.Minimo.x - planta.BalcoesDeOfertas[0].Maximo.x, Tolerancia, "até as Ofertas");
             Assert.AreEqual(2.1f, PlantaDoMercadinho.MetadeDaLargura - ilha.Maximo.x, Tolerancia, "até a parede leste");
-            Assert.That(ilha.Minimo.y - planta.GondolasDaDireita[0].Maximo.y,
-                Is.GreaterThanOrEqualTo(PlantaDoMercadinho.LarguraMinimaDoCorredor), "até as gôndolas");
+            foreach (var gondola in planta.GondolasDaDireita)
+            {
+                Assert.AreEqual(2.052f, ilha.Minimo.y - gondola.Maximo.y, Tolerancia, "até as gôndolas");
+            }
 
             Assert.AreEqual(0f, Vector2.Distance(new Vector2(0.8f, 4.232f), daParede.Minimo), Tolerancia);
             Assert.AreEqual(0f, Vector2.Distance(new Vector2(4f, 5f), daParede.Maximo), Tolerancia);
             Assert.AreEqual(2, PlantaDoMercadinho.Dividir(daParede, PlantaDoMercadinho.TamanhoDaGeladeira).Count);
-            Assert.AreEqual(2.232f, daParede.Minimo.y - ilha.Maximo.y, Tolerancia, "entre a ilha e as da parede");
+            Assert.AreEqual(2.052f, daParede.Minimo.y - ilha.Maximo.y, Tolerancia, "entre a ilha e as da parede");
+        }
+
+        [TestCase(1.8f)]
+        [TestCase(2.1f)]
+        [TestCase(2.3f)]
+        public void GondolasDaDireita_BebidasPrateleiraCaixasECarrinhosAcompanham(float largura)
+        {
+            var planta = new PlantaDoMercadinho(largura);
+
+            Assert.AreEqual(3, planta.GondolasDaDireita.Count);
+            for (var i = 0; i < planta.GondolasDaDireita.Count; i++)
+            {
+                var gondola = planta.GondolasDaDireita[i];
+                var bebidas = planta.PontasDasGondolas[planta.GondolasDaEsquerda.Count + i];
+                Assert.AreEqual(-0.64f, gondola.Maximo.y, Tolerancia);
+                Assert.AreEqual(-5.76f, gondola.Minimo.y, Tolerancia);
+                Assert.AreEqual(gondola.Minimo.y, bebidas.Maximo.y, Tolerancia, "bebidas encostadas na gôndola");
+                Assert.AreEqual(2.15f, bebidas.Minimo.y - planta.Caixas[i].Maximo.y, Tolerancia, "até o caixa");
+            }
+
+            Assert.AreEqual(-0.64f, planta.PrateleiraDaParede.Maximo.y, Tolerancia);
+            foreach (var corredor in planta.Corredores.Skip(3))
+            {
+                var frente = corredor.BaseDoCarrinhoEm(corredor.ZDoFim).Maximo.y;
+                Assert.AreEqual(0.6f, planta.GondolasDaDireita[0].Maximo.y - frente, Tolerancia, corredor.Nome);
+            }
         }
 
         [TestCase(1.8f)]

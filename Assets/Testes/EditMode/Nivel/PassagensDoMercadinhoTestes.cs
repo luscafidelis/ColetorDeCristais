@@ -20,6 +20,10 @@ namespace ColetorDeCristais.Testes.Nivel
     public class PassagensDoMercadinhoTestes
     {
         private const float PassoPorQuadro = 3.5f / 60f;
+
+        // Um pouco mais que a pele do controlador (0,08 m), que ele mantém até a parede ao andar contra ela.
+        private const float DistanciaDaChegada = 0.1f;
+
         private const float ZAoSulDasPortas = 3.4f;
         private const float ZDentroDasSalas = 6.8f;
 
@@ -69,13 +73,13 @@ namespace ColetorDeCristais.Testes.Nivel
             for (var i = 0; i < quadros; i++)
             {
                 var falta = alvo - Posicao;
-                if (falta.magnitude < 0.05f) return true;
+                if (falta.magnitude < DistanciaDaChegada) return true;
 
                 var passo = Vector2.ClampMagnitude(falta, PassoPorQuadro);
                 _jogador.Move(new Vector3(passo.x, 0f, passo.y));
             }
 
-            return (alvo - Posicao).magnitude < 0.05f;
+            return (alvo - Posicao).magnitude < DistanciaDaChegada;
         }
 
         /// <summary>Anda em linha reta por <paramref name="quadros"/> quadros, escorregando pelo que encontrar.</summary>
@@ -141,7 +145,7 @@ namespace ColetorDeCristais.Testes.Nivel
 
         [Test]
         public void Salas_DoInicioAteASala_EDeVolta(
-            [Values("banheiro", "limpeza")] string nome, [Values(8, 24, 48, 50)] int tamanhoEm24Avos)
+            [Values("banheiro", "limpeza")] string nome, [Values(8, 24, 48, 49)] int tamanhoEm24Avos)
         {
             var (porta, area) = Sala(nome);
             var x = (porta.x + porta.y) * 0.5f;
@@ -161,6 +165,89 @@ namespace ColetorDeCristais.Testes.Nivel
             Assert.IsTrue(Andar(aoNorteDoCorredor, 600), "norte do salão, na volta");
             Assert.IsTrue(Andar(aLesteDasOfertas, 600), "leste das Ofertas, na volta");
             Assert.IsTrue(Andar(_planta.Inicio, 600), "início, na volta");
+        }
+
+        /// <summary>Os cantos da volta na ilha de geladeiras, pelo meio das passagens, no sentido sul, leste e norte.</summary>
+        private Vector2[] CantosDaVoltaNaIlha()
+        {
+            var ilha = _planta.Geladeiras[2];
+            var zAoSul = (_planta.GondolasDaDireita[0].Maximo.y + ilha.Minimo.y) * 0.5f;
+            var zAoNorte = (ilha.Maximo.y + _planta.Geladeiras[3].Minimo.y) * 0.5f;
+            var xALeste = (ilha.Maximo.x + PlantaDoMercadinho.MetadeDaLargura) * 0.5f;
+            return new[]
+            {
+                new Vector2(0f, zAoSul), new Vector2(xALeste, zAoSul),
+                new Vector2(xALeste, zAoNorte), new Vector2(0f, zAoNorte),
+            };
+        }
+
+        [Test]
+        public void Ilha_AteOTamanho49De24_VoltaCompletaNosDoisSentidos(
+            [Values(8, 24, 41, 42, 48, 49)] int tamanhoEm24Avos, [Values] bool inverso)
+        {
+            var cantos = CantosDaVoltaNaIlha();
+            if (inverso) System.Array.Reverse(cantos);
+            Colocar(cantos[0], tamanhoEm24Avos);
+
+            foreach (var canto in cantos.Skip(1).Append(cantos[0]))
+            {
+                Assert.IsTrue(Andar(canto, 600), $"até {canto}, parou em {Posicao}");
+            }
+        }
+
+        [Test]
+        public void Ilha_APartirDe50De24_NaoPassaAoSulNemAoNorte([Values(50, 51, 53)] int tamanhoEm24Avos)
+        {
+            var cantos = CantosDaVoltaNaIlha();
+
+            Colocar(cantos[0], tamanhoEm24Avos);
+            Assert.IsFalse(Andar(cantos[1], 600), "ao sul da ilha");
+
+            Colocar(cantos[3], tamanhoEm24Avos);
+            Assert.IsFalse(Andar(cantos[2], 600), "ao norte da ilha");
+        }
+
+        /// <summary>O meio da passagem entre as bebidas das gôndolas da direita e os caixas.</summary>
+        private float ZDaPassagemDosCaixas =>
+            (_planta.PontasDasGondolas[2].Minimo.y + _planta.Caixas[0].Maximo.y) * 0.5f;
+
+        [Test]
+        public void Salas_PeloUltimoCorredorDaDireita_ChegaEVoltaAteOTamanho50De24(
+            [Values("banheiro", "limpeza")] string nome, [Values(24, 50, 51)] int tamanhoEm24Avos)
+        {
+            var (porta, area) = Sala(nome);
+            var x = (porta.x + porta.y) * 0.5f;
+            var aLesteDaIlha = CantosDaVoltaNaIlha()[1];
+            var ultimoCorredor = _planta.Corredores[5].X;
+            var caminho = new[]
+            {
+                _planta.Inicio,
+                new Vector2(_planta.Corredores[2].X, _planta.Inicio.y),
+                new Vector2(_planta.Corredores[2].X, ZDaPassagemDosCaixas),
+                new Vector2(ultimoCorredor, ZDaPassagemDosCaixas),
+                new Vector2(ultimoCorredor, aLesteDaIlha.y),
+                // Um pouco ao norte do meio da passagem, longe da ponta da prateleira da parede.
+                new Vector2(aLesteDaIlha.x, aLesteDaIlha.y + 0.15f),
+                new Vector2(aLesteDaIlha.x, ZAoSulDasPortas),
+                new Vector2(x, ZAoSulDasPortas),
+                new Vector2(x, area.Minimo.y + 1.1f),
+            };
+
+            Colocar(caminho[0], tamanhoEm24Avos);
+
+            var completou = caminho.Skip(1).Concat(caminho.Reverse().Skip(1)).All(ponto => Andar(ponto, 600));
+            Assert.AreEqual(tamanhoEm24Avos <= 50, completou, $"parou em {Posicao}");
+        }
+
+        [Test]
+        public void Caixas_PassagemAteOTamanho51De24([Values(24, 50, 51, 52, 53)] int tamanhoEm24Avos)
+        {
+            var aOeste = new Vector2(_planta.Corredores[2].X, ZDaPassagemDosCaixas);
+            var aLeste = new Vector2(_planta.Corredores[5].X, ZDaPassagemDosCaixas);
+
+            Colocar(aOeste, tamanhoEm24Avos);
+
+            Assert.AreEqual(tamanhoEm24Avos <= 51, Andar(aLeste, 600) && Andar(aOeste, 600), $"parou em {Posicao}");
         }
     }
 }

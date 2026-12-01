@@ -45,7 +45,7 @@ namespace ColetorDeCristais.Ferramentas
         public const float ZDoFundo = 5f;
 
         /// <summary>
-        /// A face sul da parede da porta fechada. O balcão norte das Ofertas e a ilha de geladeiras terminam no mesmo z.
+        /// A face sul da parede da porta fechada. O balcão norte das Ofertas termina no mesmo z.
         /// </summary>
         public const float ZDaParedeDaPorta = 2f;
 
@@ -165,12 +165,14 @@ namespace ColetorDeCristais.Ferramentas
         private const float ZDoTopoDoHortifruti = -5f;
         private const float XDoInicioDasGondolasDaEsquerda = -8.2f;
         private const float XDoMeioDosPaes = -5.3f;
-        private const float ZDoTopoDasGondolasDaDireita = -0.5f;
+        private const float ZDoTopoDasGondolasDaDireita = -0.64f;
         private const float FolgaDoCarrinho = 0.3f;
 
-        // A ilha de geladeiras tem 4,1 m livres até as Ofertas e 2,1 m até a parede leste.
+        // A ilha de geladeiras tem 4,1 m livres até as Ofertas e 2,1 m até a parede leste. Ela fica no meio do espaço
+        // entre as gôndolas da direita e as geladeiras da parede, com 2,05 m de cada lado.
         private const float XDoInicioDaIlha = 2.1f;
         private const float XDoFimDaIlha = 8.9f;
+        private const float ZDoNorteDaIlha = 2.18f;
 
         // Cartaz da parede leste do fundo, acima dos freezers.
         private const float ZDoCartazDaParedeLeste = 7.6f;
@@ -373,8 +375,8 @@ namespace ColetorDeCristais.Ferramentas
             _balcoesDoAcougue.Add(Retangulo.PelosCantos(new Vector2(xDaParedeLeste - f, zDosFreezers),
                 new Vector2(xDaParedeLeste, ZDaParedeNorte)));
             EntradaDoFundo = new Vector2(xDaEntradaOeste, xDaEntradaLeste);
-            _geladeiras.Add(Retangulo.PelosCantos(new Vector2(XDoInicioDaIlha, ZDaParedeDaPorta - geladeira.y),
-                new Vector2(XDoFimDaIlha, ZDaParedeDaPorta)));
+            _geladeiras.Add(Retangulo.PelosCantos(new Vector2(XDoInicioDaIlha, ZDoNorteDaIlha - geladeira.y),
+                new Vector2(XDoFimDaIlha, ZDoNorteDaIlha)));
             _geladeiras.Add(Retangulo.PelosCantos(new Vector2(xDaEntradaLeste, ZDoFundo - geladeira.y),
                 new Vector2(xDaEntradaLeste + 2f * geladeira.x, ZDoFundo)));
 

@@ -862,6 +862,36 @@ Em Play Mode, pela CLI, com um controle virtual a 60 quadros por segundo e com o
 
 Nesses testes, nenhum erro ou aviso apareceu no Console. Crescer dentro das salas durante uma partida e a saída com o teclado e o controle de verdade ainda não foram testados.
 
+### Mais espaço em volta da ilha de geladeiras
+
+**Para quem joga:** dá para dar a volta completa na ilha de geladeiras **até o tamanho 2,042**. Antes, o maior tamanho testado que completava a volta era 1,7. Duas passagens ficaram mais estreitas: entre a ilha e as 2 geladeiras da parede, de 2,23 para 2,05 m, e entre as bebidas das gôndolas da direita e os caixas, de 2,29 para 2,15 m. Em 2,083, o caminho até as salas passa a ser pelo último corredor da direita, que tem um carrinho. Um Carniça muito grande ainda pode ficar preso se **crescer** num lugar estreito, até diminuir (os limites estão no README).
+
+**Por dentro:**
+- **Ilha:** foi 18 cm para o norte (z de 1,41 a 2,18) e tem a própria medida na planta (`ZDoNorteDaIlha`).
+- **Gôndolas da direita:** foram 14 cm para o sul (z de -5,76 a -0,64), com as bebidas, a prateleira da parede leste e a ponta norte do percurso dos 3 carrinhos (de z = -1,63 para -1,77). Os caixas não mudaram de lugar.
+- **Passagem ao sul da ilha:** foi de 1,73 para 2,05 m, a mesma medida do lado norte.
+- **Cena:** foi montada de novo. Na comparação com a anterior, só mudaram de lugar as 23 peças da ilha, das gôndolas, das bebidas e da prateleira. Também mudou o percurso dos 3 carrinhos. As outras 5 diferenças são de arredondamento. No asset do nível, só mudaram as áreas sem itens novos que acompanham essas peças.
+
+**Validação:** 1362 testes EditMode passando (eram 1333). Os novos e os ajustados conferem:
+- as medidas novas e se as bebidas, a prateleira e os carrinhos acompanham as gôndolas, com corredores de 1,8, 2,1 e 2,3 m;
+- com o `CharacterController` na cena montada, a volta na ilha nos dois sentidos, em tamanhos de 1/3 a 2,042, e a passagem dos caixas até 2,125;
+- o limite dessas passagens: 2,083 ao sul e ao norte da ilha, e 2,167 nos caixas;
+- o caminho do início até as duas salas e a volta. Ao norte da ilha, o teste agora vai até 2,042. Antes, ia até 2,083, que não passa mais ali. Um teste novo confere que 2,083 passa pelo último corredor da direita, e 2,125, não.
+
+Em Play Mode, pela CLI, com um controle virtual. Posições, tamanhos e o momento do ciclo dos carrinhos foram definidos por código. Nos testes de passagens e crescimento, a 60 quadros por segundo, os carrinhos, os itens e as ofertas estavam desligados:
+- **Passagens:** andando, a volta na ilha e o caminho ao norte dela até perto das salas funcionaram até 2,042; os corredores da direita e o caminho até perto das salas pelo último deles, até 2,083; e a passagem dos caixas, até 2,125. No tamanho seguinte, 1/24 maior, cada um deixou de funcionar.
+- **Crescer:** de 1,667 a 2,417, crescendo 1/3, 1/6, 1/8 ou 1/12, andando e com Botes, em alguns pontos e com um número limitado de tentativas de saída. Nos corredores da direita, ficou preso a partir de 2,125 e, nos caixas, a partir de 2,167 (antes, 2,292). Sem os caminhos pelos corredores da direita, também ficou preso em 2,083 ao sul da ilha e perto das salas. Com eles, num segundo teste, de 2,042 a 2,167, saiu de todos os pontos em 2,083. Em frente à segunda gôndola, só saiu depois de Botes. A partir de 2,125, ficou preso perto das salas, a leste da ilha e ao sul dela, menos em frente à primeira gôndola. Ao norte da ilha, num ponto ao lado das geladeiras da parede, sempre saiu para o oeste nesse segundo teste. Quando o tamanho de antes não cabia no lugar, o caso não foi testado.
+- **Peças:** com os carrinhos e as ofertas desligados, as 23 peças que mudaram de lugar derrubaram um item com o Bote, e o Carniça coletou todos. Cada peça foi testada com um tamanho: 0,333, 1 ou 1,667.
+
+Os testes dos carrinhos (ver a entrada 28) rodaram de novo, com as ofertas desligadas e os itens escondidos. Desta vez, todos também usaram a medida das colisões da cena, que inclui as bancadas de pães:
+- **As duas pontas dos 6 corredores:** 552 casos, de 0,33 a 2, a 60 quadros por segundo.
+- **Aperto contra as Ofertas:** 326 casos, de 0,33 a 2, a 60 quadros por segundo.
+- **Regras do jogo:** 1430 casos a 60 quadros por segundo e 1428 a 30, de 0,67 a 2, nos corredores do hortifrúti, central e nos três da direita.
+
+Nenhuma subida nem sobreposição com os carrinhos, as peças ou as paredes. Quatro viradas foram marcadas como sem obstáculo, todas na ponta sul do corredor da esquerda, com tamanho inicial 2. O registro guardou a posição de duas delas, e nas duas o Carniça estava a menos de 15 cm de uma bancada de pães. A entrada 28 já tinha quatro viradas assim.
+
+Nesses testes, nenhum erro ou aviso apareceu no Console. Alguns casos dos carrinhos nos tamanhos grandes não tinham lugar para o Carniça e não foram testados. Ainda não foi conferido com o teclado e o controle de verdade, nem numa partida inteira.
+
 ---
 
 ## Como registrar uma nova atualização
