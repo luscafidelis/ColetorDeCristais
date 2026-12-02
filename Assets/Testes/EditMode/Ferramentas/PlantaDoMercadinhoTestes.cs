@@ -841,6 +841,63 @@ namespace ColetorDeCristais.Testes.Ferramentas
             Assert.AreEqual(esperado, PlantaDoMercadinho.PisoBranco(new Vector2(x, z)), onde);
         }
 
+        [Test]
+        public void PlacasDoPiso_SemBuracos_AteOMeioDaParede_CortadasSoNasParedesChanfradas()
+        {
+            var planta = new PlantaDoMercadinho();
+            var placas = planta.PlacasDoPiso();
+            var semiplanos = planta.SemiplanosDoPiso;
+            var porCelula = placas.ToDictionary(placa => Vector2Int.FloorToInt(placa.Centro));
+
+            Assert.AreEqual(PlantaDoMercadinho.EspessuraDaParede * 0.5f, PlantaDoMercadinho.PisoEmbaixoDaParede, Tolerancia);
+            Assert.AreEqual(placas.Count, porCelula.Count, "uma placa por célula");
+
+            // Toda a parte de dentro das paredes tem piso, inclusive junto das paredes chanfradas.
+            for (var x = -10.99f; x < 11f; x += 0.04f)
+            {
+                for (var z = -12.99f; z < 9f; z += 0.04f)
+                {
+                    var ponto = new Vector2(x, z);
+                    if (planta.DistanciaParaFora(ponto) < 0f)
+                    {
+                        Assert.IsTrue(porCelula.ContainsKey(Vector2Int.FloorToInt(ponto)), $"falta piso em {ponto}");
+                    }
+                }
+            }
+
+            // Ao norte dos chanfros, as placas cobrem o retângulo do salão, inteiras e sem passar das paredes.
+            var aoNorte = placas.Where(placa => placa.Centro.y > PlantaDoMercadinho.ZDaFrenteNasLaterais).ToList();
+            Assert.AreEqual(22 * 20, aoNorte.Count);
+            Assert.IsTrue(aoNorte.All(placa => placa.Situacao == CorteDoPiso.Situacao.Inteira));
+            Assert.IsTrue(aoNorte.All(placa => planta.DistanciaParaFora(placa.Centro) < 0f));
+
+            var cortadas = placas.Where(placa => placa.Situacao == CorteDoPiso.Situacao.Cortada).ToList();
+            Assert.That(cortadas, Is.Not.Empty);
+            foreach (var placa in placas)
+            {
+                var cantos = new[]
+                {
+                    placa.Area.Minimo, placa.Area.Maximo,
+                    new Vector2(placa.Area.Minimo.x, placa.Area.Maximo.y), new Vector2(placa.Area.Maximo.x, placa.Area.Minimo.y),
+                };
+                var alemDoPiso = cantos.Max(canto => semiplanos.Max(semiplano => semiplano.AlemDoPiso(canto)));
+                if (placa.Situacao == CorteDoPiso.Situacao.Inteira)
+                {
+                    Assert.That(alemDoPiso, Is.LessThanOrEqualTo(Tolerancia), $"{placa.Centro} inteira até o meio da parede");
+                }
+                else
+                {
+                    Assert.That(placa.Centro.y, Is.LessThan(PlantaDoMercadinho.ZDaFrenteNasLaterais), $"{placa.Centro} na frente");
+                    Assert.That(alemDoPiso, Is.GreaterThan(Tolerancia), $"{placa.Centro} passa do meio da parede");
+                    Assert.IsFalse(placa.Branca, $"{placa.Centro} de madeira");
+                }
+            }
+
+            // As placas cortadas são simétricas, como a frente do mercado.
+            CollectionAssert.AreEquivalent(cortadas.Select(placa => Vector2Int.RoundToInt(placa.Centro * 2f)),
+                cortadas.Select(placa => Vector2Int.RoundToInt(new Vector2(-placa.Centro.x, placa.Centro.y) * 2f)));
+        }
+
         [TestCase(1.2f)]
         [TestCase(2.1f)]
         public void AreaDosItensNovos_AteAParedeNorte_ComAFolgaDasParedes(float largura)

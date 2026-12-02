@@ -7,6 +7,7 @@ using ColetorDeCristais.Evolucao;
 using ColetorDeCristais.Interface;
 using ColetorDeCristais.Nivel;
 using ColetorDeCristais.Partida;
+using Unity.Collections;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -352,6 +353,69 @@ namespace ColetorDeCristais.Ferramentas
             return modelo;
         }
 
+        /// <summary>
+        /// Troca a malha de uma placa do piso pela malha cortada no fim do piso (<see cref="CorteDoPiso.Cortar"/>), com o
+        /// mesmo desenho. A malha original da Kenney não é legível; os dados dela vêm de
+        /// <see cref="MeshUtility.AcquireReadOnlyMeshData(Mesh)"/>. A malha nova fica guardada na cena.
+        /// </summary>
+        private static void CortarPlaca(GameObject placa, Transform piso, IReadOnlyList<CorteDoPiso.Semiplano> semiplanos)
+        {
+            var filtro = placa.GetComponentInChildren<MeshFilter>();
+            var original = filtro.sharedMesh;
+            var paraAPlanta = piso.worldToLocalMatrix * filtro.transform.localToWorldMatrix;
+            CorteDoPiso.Malha cortada;
+            using (var dados = MeshUtility.AcquireReadOnlyMeshData(original))
+            {
+                var malha = dados[0];
+                if (malha.subMeshCount != 1)
+                {
+                    throw new System.InvalidOperationException($"A placa {original.name} precisa ter uma submalha só.");
+                }
+
+                var vertices = malha.vertexCount;
+                using (var posicoes = new NativeArray<Vector3>(vertices, Allocator.Temp))
+                using (var normais = new NativeArray<Vector3>(vertices, Allocator.Temp))
+                using (var tangentes = new NativeArray<Vector4>(vertices, Allocator.Temp))
+                using (var uvs = new NativeArray<Vector2>(vertices, Allocator.Temp))
+                using (var triangulos = new NativeArray<int>(malha.GetSubMesh(0).indexCount, Allocator.Temp))
+                {
+                    malha.GetVertices(posicoes);
+                    malha.GetNormals(normais);
+                    var comTangentes = malha.HasVertexAttribute(UnityEngine.Rendering.VertexAttribute.Tangent);
+                    if (comTangentes)
+                    {
+                        malha.GetTangents(tangentes);
+                    }
+
+                    malha.GetUVs(0, uvs);
+                    malha.GetIndices(triangulos, 0);
+                    cortada = CorteDoPiso.Cortar(
+                        new CorteDoPiso.Malha(posicoes.ToArray(), normais.ToArray(),
+                            comTangentes ? tangentes.ToArray() : new Vector4[0], uvs.ToArray(), triangulos.ToArray()),
+                        ponto =>
+                        {
+                            var naPlanta = paraAPlanta.MultiplyPoint3x4(ponto);
+                            return new Vector2(naPlanta.x, naPlanta.z);
+                        },
+                        semiplanos);
+                }
+            }
+
+            var nova = new Mesh { name = original.name + "_cortada" };
+            nova.SetVertices(cortada.Posicoes.ToList());
+            nova.SetNormals(cortada.Normais.ToList());
+            if (cortada.Tangentes.Count > 0)
+            {
+                nova.SetTangents(cortada.Tangentes.ToList());
+            }
+
+            nova.SetUVs(0, cortada.Uvs.ToList());
+            nova.SetTriangles(cortada.Triangulos.ToList(), 0);
+            nova.RecalculateBounds();
+            filtro.sharedMesh = nova;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(filtro);
+        }
+
         private static GameObject Caixa(string nome, Transform pai, Vector3 centro, Vector3 tamanho, float giro = 0f)
         {
             var caixa = new GameObject(nome);
@@ -400,19 +464,15 @@ namespace ColetorDeCristais.Ferramentas
             visual.SetParent(mercado.transform, false);
             var piso = new GameObject("Piso").transform;
             piso.SetParent(visual, false);
-            for (var x = min.x + 0.5f; x < max.x; x += 1f)
+            // Piso de madeira no salão e branco no fundo, no banheiro, na limpeza e na área dos funcionários. Nas paredes
+            // chanfradas da frente, as placas que passam do meio da parede são cortadas nele.
+            var semiplanos = planta.SemiplanosDoPiso;
+            foreach (var placa in planta.PlacasDoPiso())
             {
-                for (var z = min.y + 0.5f; z < max.y; z += 1f)
+                var modelo = Modelo(placa.Branca ? "floor" : "floor-wood", piso, NoMundo(placa.Centro), 0f, 1f);
+                if (placa.Situacao == CorteDoPiso.Situacao.Cortada)
                 {
-                    // Nas paredes chanfradas, entra a placa com o centro até 0,1 m além da parede: a parede (0,6 m)
-                    // cobre quase todo o excesso, e não sobra buraco entre o piso e a parede.
-                    // Piso de madeira no salão e branco no fundo, no banheiro, na limpeza e na área dos funcionários.
-                    var centro = new Vector2(x, z);
-                    if (planta.DistanciaParaFora(centro) <= 0.1f)
-                    {
-                        var placa = PlantaDoMercadinho.PisoBranco(centro) ? "floor" : "floor-wood";
-                        Modelo(placa, piso, new Vector3(x, 0f, z), 0f, 1f);
-                    }
+                    CortarPlaca(modelo, piso, semiplanos);
                 }
             }
 

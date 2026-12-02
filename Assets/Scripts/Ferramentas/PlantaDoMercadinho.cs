@@ -783,6 +783,63 @@ namespace ColetorDeCristais.Ferramentas
             return Vector2.Distance(ponto, a + ab * t);
         }
 
+        /// <summary>Quanto o piso entra embaixo das paredes externas, a partir da face de dentro: até o meio delas.</summary>
+        public const float PisoEmbaixoDaParede = EspessuraDaParede * 0.5f;
+
+        /// <summary>Uma placa de 1 m do piso.</summary>
+        public readonly struct PlacaDoPiso
+        {
+            /// <summary>Cria a placa.</summary>
+            public PlacaDoPiso(Vector2 centro, CorteDoPiso.Situacao situacao)
+            {
+                Centro = centro;
+                Situacao = situacao;
+            }
+
+            /// <summary>Centro da placa no chão.</summary>
+            public Vector2 Centro { get; }
+
+            /// <summary>Se a placa fica inteira ou é cortada no meio da parede.</summary>
+            public CorteDoPiso.Situacao Situacao { get; }
+
+            /// <summary>Se a placa é branca (<see cref="PisoBranco"/>) ou de madeira.</summary>
+            public bool Branca => PisoBranco(Centro);
+
+            /// <summary>A placa vista de cima.</summary>
+            public Retangulo Area => new Retangulo(Centro, Vector2.one);
+        }
+
+        /// <summary>
+        /// Os semiplanos das paredes externas para o corte do piso: o piso vai até <see cref="PisoEmbaixoDaParede"/> além
+        /// de cada uma.
+        /// </summary>
+        public IReadOnlyList<CorteDoPiso.Semiplano> SemiplanosDoPiso => CorteDoPiso.Semiplanos(Contorno, PisoEmbaixoDaParede);
+
+        /// <summary>
+        /// As placas de 1 m do piso, numa grade com os cantos em metros inteiros, de oeste para leste e, em cada coluna,
+        /// de sul para norte. Entram as que ficam ao menos em parte dentro das paredes externas. Nas paredes chanfradas da
+        /// frente, as que passam do meio da parede são cortadas nele (<see cref="CorteDoPiso"/>), e o piso não tem buracos.
+        /// </summary>
+        public IReadOnlyList<PlacaDoPiso> PlacasDoPiso()
+        {
+            var semiplanos = SemiplanosDoPiso;
+            var placas = new List<PlacaDoPiso>();
+            for (var x = -MetadeDaLargura + 0.5f; x < MetadeDaLargura; x += 1f)
+            {
+                for (var z = ZDaEntrada + 0.5f; z < ZDaParedeNorte; z += 1f)
+                {
+                    var centro = new Vector2(x, z);
+                    var situacao = CorteDoPiso.Classificar(new Retangulo(centro, Vector2.one), semiplanos);
+                    if (situacao != CorteDoPiso.Situacao.Fora)
+                    {
+                        placas.Add(new PlacaDoPiso(centro, situacao));
+                    }
+                }
+            }
+
+            return placas;
+        }
+
         /// <summary>
         /// Indica se o piso é branco no ponto: no fundo, no banheiro, na limpeza e na área dos funcionários, até as portas
         /// e debaixo das paredes deles. No resto do mercado, o piso é de madeira.

@@ -185,23 +185,52 @@ namespace ColetorDeCristais.Testes.Nivel
             try
             {
                 var raizes = cena.GetRootGameObjects();
-                var placas = raizes.SelectMany(raiz => raiz.GetComponentsInChildren<Transform>(true))
-                    .Single(objeto => objeto.name == "Piso").Cast<Transform>()
-                    .ToDictionary(placa => Vector2Int.FloorToInt(new Vector2(placa.position.x, placa.position.z)), placa => placa.name);
+                var piso = raizes.SelectMany(raiz => raiz.GetComponentsInChildren<Transform>(true))
+                    .Single(objeto => objeto.name == "Piso");
+                var placas = piso.Cast<Transform>()
+                    .ToDictionary(placa => Vector2Int.FloorToInt(new Vector2(placa.localPosition.x, placa.localPosition.z)));
+                var esperadas = planta.PlacasDoPiso().ToDictionary(placa => Vector2Int.FloorToInt(placa.Centro));
+                CollectionAssert.AreEquivalent(esperadas.Keys, placas.Keys, "as placas da planta, sem buracos");
+
+                var semiplanos = planta.SemiplanosDoPiso;
+                var cortadas = 0;
                 foreach (var celula in placas.Keys)
                 {
-                    var centro = celula + Vector2.one * 0.5f;
-                    Assert.AreEqual(PlantaDoMercadinho.PisoBranco(centro) ? "floor" : "floor-wood", placas[celula], $"{centro}");
+                    var esperada = esperadas[celula];
+                    var placa = placas[celula];
+                    Assert.AreEqual(esperada.Branca ? "floor" : "floor-wood", placa.name, $"{esperada.Centro}");
+                    var filtro = placa.GetComponentInChildren<MeshFilter>();
+                    if (esperada.Situacao == CorteDoPiso.Situacao.Inteira)
+                    {
+                        Assert.AreEqual(placa.name, filtro.sharedMesh.name, $"{esperada.Centro}: malha da Kenney");
+                        continue;
+                    }
+
+                    // A placa cortada vai até o meio da parede, com a área da placa da planta cortada.
+                    cortadas++;
+                    var malha = filtro.sharedMesh;
+                    Assert.AreEqual(placa.name + "_cortada", malha.name, $"{esperada.Centro}");
+                    var naPlanta = malha.vertices
+                        .Select(vertice => piso.InverseTransformPoint(filtro.transform.TransformPoint(vertice)))
+                        .Select(vertice => new Vector2(vertice.x, vertice.z)).ToList();
+                    foreach (var vertice in naPlanta)
+                    {
+                        Assert.That(semiplanos.Max(semiplano => semiplano.AlemDoPiso(vertice)), Is.LessThanOrEqualTo(1e-3f),
+                            $"{esperada.Centro}: {vertice}");
+                    }
+
+                    var quadrado = new CorteDoPiso.Malha(
+                        new[] { new Vector3(-0.5f, 0f, -0.5f), new Vector3(-0.5f, 0f, 0.5f), new Vector3(0.5f, 0f, 0.5f), new Vector3(0.5f, 0f, -0.5f) },
+                        Enumerable.Repeat(Vector3.up, 4).ToArray(), new Vector4[0], new Vector2[4], new[] { 0, 1, 2, 0, 2, 3 });
+                    var esperadaCortada = CorteDoPiso.Cortar(quadrado,
+                        vertice => esperada.Centro + new Vector2(vertice.x, vertice.z), semiplanos);
+                    var area = AreaNoChao(naPlanta, malha.triangles);
+                    Assert.AreEqual(AreaNoChao(esperadaCortada.Posicoes.Select(p => esperada.Centro + new Vector2(p.x, p.z)).ToList(),
+                        esperadaCortada.Triangulos), area, 1e-3f, $"{esperada.Centro}: área");
+                    Assert.That(area, Is.GreaterThan(0f).And.LessThan(1f), $"{esperada.Centro}: área");
                 }
 
-                // Nos cantos chanfrados da frente, o piso tem falhas pequenas junto da parede: ficam fora deste teste.
-                for (var x = -10.5f; x < 11f; x += 1f)
-                {
-                    for (var z = -10.5f; z < 9f; z += 1f)
-                    {
-                        Assert.IsTrue(placas.ContainsKey(Vector2Int.FloorToInt(new Vector2(x, z))), $"falta piso em ({x}; {z})");
-                    }
-                }
+                Assert.AreEqual(esperadas.Values.Count(placa => placa.Situacao == CorteDoPiso.Situacao.Cortada), cortadas);
 
                 var chao = raizes.SelectMany(raiz => raiz.GetComponentsInChildren<BoxCollider>(true)).Single(c => c.name == "Chao");
                 var metade = chao.size * 0.5f;
@@ -317,6 +346,21 @@ namespace ColetorDeCristais.Testes.Nivel
             {
                 EditorSceneManager.ClosePreviewScene(cena);
             }
+        }
+
+        /// <summary>Área vista de cima, somando os triângulos.</summary>
+        private static float AreaNoChao(IReadOnlyList<Vector2> pontos, IReadOnlyList<int> triangulos)
+        {
+            var area = 0f;
+            for (var t = 0; t < triangulos.Count; t += 3)
+            {
+                var a = pontos[triangulos[t]];
+                var b = pontos[triangulos[t + 1]];
+                var c = pontos[triangulos[t + 2]];
+                area += Mathf.Abs((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)) * 0.5f;
+            }
+
+            return area;
         }
 
         private static Bounds Desenho(Transform modelo)

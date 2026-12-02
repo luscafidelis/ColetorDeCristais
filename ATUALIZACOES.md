@@ -979,6 +979,24 @@ Em Play Mode, pela CLI, com os carrinhos desligados, o começo da partida foi fo
 
 Em Play Mode, pela CLI, com os carrinhos desligados, o banheiro foi fotografado com a câmera do jogo. As medidas do espelho e da pia na partida são as descritas acima, e nenhum erro ou aviso apareceu no Console.
 
+### Piso até o meio das paredes chanfradas
+
+![A frente do Mercadinho, a sudeste. O piso de madeira vai até a parede chanfrada, sem buracos entre os dois](docs/atualizacoes/piso-cortado.png)
+
+**Para quem joga:** junto das duas paredes chanfradas da frente, o piso tinha 4 buracos pequenos, e algumas pontas das placas apareciam do lado de fora da parede. Agora, o piso de madeira vai até o meio dessas paredes, com o mesmo desenho, sem buracos e sem pontas do lado de fora.
+
+**Por dentro:** o `CorteDoPiso`, novo e em C# puro, diz se cada placa de 1 m fica inteira ou cortada e corta a malha dela pelas paredes, mantendo as normais, as tangentes e o desenho (UV). A `PlantaDoMercadinho` lista as placas em `PlacasDoPiso()`, com o piso indo até 0,3 m além da face de dentro das paredes, o meio delas. O `MontadorDoMercadinho` usa essa lista e guarda na cena as malhas cortadas. São 478 placas, e 14 delas são cortadas. Dessas 14, 6 são novas e fecham os buracos. Desta vez, só o piso foi aplicado à cena, com as funções do montador. Uma montagem nova deu o mesmo resultado.
+
+**Validação:** 1412 testes EditMode passando (eram 1392). Os 20 novos conferem:
+- os semiplanos, nos dois sentidos do contorno, e a recusa de contornos inválidos ou não convexos;
+- as placas inteiras, cortadas e de fora, num quadrado e numa diagonal;
+- o corte: área, desenho, normais, tangentes, frente dos triângulos, malhas em outra escala e sem tangentes;
+- na planta, que toda a parte de dentro das paredes tem piso e que só as placas junto das paredes chanfradas são cortadas, simétricas dos dois lados.
+
+O teste do piso na cena agora compara as placas com a planta e confere a área de cada placa cortada e que ela não passa do meio da parede.
+
+Em Play Mode, pela CLI, com os carrinhos desligados, os dois cantos da frente foram fotografados com a câmera do jogo, com o fundo normal e com fundo magenta. Com o magenta, os buracos e as pontas, que apareciam antes, não aparecem mais. Nenhum erro ou aviso apareceu no Console.
+
 ---
 
 ## Como registrar uma nova atualização
