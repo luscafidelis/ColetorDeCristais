@@ -86,6 +86,40 @@ namespace ColetorDeCristais.Nivel
         public static float EspacoNecessario(float pele) => 2f * pele + FolgaDoEspaco;
 
         /// <summary>
+        /// Limita um empurrão ao espaço livre na direção dele (ex.: o faxineiro, que não atravessa paredes ao ser
+        /// empurrado).
+        /// </summary>
+        /// <param name="empurrao">O empurrão de <see cref="Calcular"/>.</param>
+        /// <param name="espacoLivre">Quanto quem é empurrado pode andar na direção do empurrão (zero ou mais; infinito
+        /// vale).</param>
+        /// <param name="semSaida">Se o espaço não deu para o empurrão inteiro.</param>
+        /// <returns>O empurrão, encurtado até o espaço livre.</returns>
+        /// <exception cref="ArgumentException">Se algum valor estiver fora da faixa.</exception>
+        public static Vector2 Limitar(Vector2 empurrao, float espacoLivre, out bool semSaida)
+        {
+            if (!Finito(empurrao.x) || !Finito(empurrao.y))
+            {
+                throw new ArgumentException("O empurrão precisa ser finito.", nameof(empurrao));
+            }
+
+            if (float.IsNaN(espacoLivre) || espacoLivre < 0f)
+            {
+                throw new ArgumentException("O espaço livre precisa ser não negativo (infinito vale).", nameof(espacoLivre));
+            }
+
+            var tamanho = empurrao.magnitude;
+            if (tamanho <= 0f)
+            {
+                semSaida = false;
+                return Vector2.zero;
+            }
+
+            var andou = Mathf.Min(tamanho, espacoLivre);
+            semSaida = andou < tamanho - ErroDeConta;
+            return empurrao * (andou / tamanho);
+        }
+
+        /// <summary>
         /// Indica se o personagem, na frente do obstáculo, ficaria sem espaço se o obstáculo andasse.
         /// </summary>
         /// <remarks>

@@ -31,6 +31,8 @@ namespace ColetorDeCristais.Inimigos
     /// as bordas e o caminho reto até o Carniça (<see cref="CaminhoLivreAteOJogador"/>). Perseguindo, anda em linha reta
     /// até ele, na mesma velocidade, e para na folga. Ao desistir, volta à ronda no sentido em x para onde estava
     /// virado.</item>
+    /// <item>Um carrinho que o alcança o empurra (<see cref="SerEmpurrado"/>) na direção em que anda, sem dano. Ele não
+    /// atravessa o que está atrás: sem espaço, o carrinho vira.</item>
     /// </list>
     /// </remarks>
     [RequireComponent(typeof(CapsuleCollider))]
@@ -57,6 +59,9 @@ namespace ColetorDeCristais.Inimigos
 
         // Quanto além do passo e da folga a medida olha.
         private const float AlcanceExtra = 0.5f;
+
+        // Distância extra, em metros, para ele ficar fora do carrinho que o empurra.
+        private const float FolgaDoEmpurrao = 0.01f;
 
         private static readonly int ParametroAndando = Animator.StringToHash("Andando");
         private static readonly int ParametroMorrer = Animator.StringToHash("Morrer");
@@ -239,6 +244,36 @@ namespace ColetorDeCristais.Inimigos
             transform.position += new Vector3(deslocamento, 0f, 0f);
             UltimoPasso = new Vector2(deslocamento, 0f);
             return true;
+        }
+
+        /// <summary>
+        /// Empurrado por um carrinho que andou e o alcançou (chamado pelo <see cref="CarrinhoVaiEVem"/>; público para
+        /// testes pela CLI): sai da frente na direção do movimento do carrinho, sem dano e sem atravessar o que estiver
+        /// atrás.
+        /// </summary>
+        /// <param name="baseDoCarrinho">Base do carrinho já na posição nova.</param>
+        /// <param name="movimento">Quanto o carrinho andou neste quadro, no chão.</param>
+        /// <param name="carrinho">O carrinho, que não conta como obstáculo na medida (pode ser nulo).</param>
+        /// <returns>Se ele ficou sem espaço para sair da frente (o carrinho não deve andar).</returns>
+        public bool SerEmpurrado(Retangulo baseDoCarrinho, Vector2 movimento, Transform carrinho)
+        {
+            if (Morto || _colisor == null || !_colisor.enabled)
+            {
+                return false;
+            }
+
+            var empurrao = Empurrao.Calcular(baseDoCarrinho, movimento, NoChao(transform.position), Raio, FolgaDoEmpurrao);
+            if (empurrao == Vector2.zero)
+            {
+                return false;
+            }
+
+            var tamanho = empurrao.magnitude;
+            var direcao = new Vector3(empurrao.x, 0f, empurrao.y) / tamanho;
+            var livre = EspacoLivre(direcao, tamanho + FolgaDoEmpurrao, carrinho);
+            var passo = Empurrao.Limitar(empurrao, livre, out var semSaida);
+            transform.position += new Vector3(passo.x, 0f, passo.y);
+            return semSaida;
         }
 
         // Um passo em linha reta até o Carniça, virado para ele.

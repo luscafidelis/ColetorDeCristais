@@ -109,6 +109,47 @@ namespace ColetorDeCristais.Testes.Nivel
         }
 
         [Test]
+        public void Limitar_ComEspaco_EmpurraoInteiro()
+        {
+            var passo = Empurrao.Limitar(new Vector2(0f, 0.05f), 1f, out var semSaida);
+
+            Assert.AreEqual(0.05f, passo.y, Tolerancia);
+            Assert.IsFalse(semSaida);
+        }
+
+        [Test]
+        public void Limitar_SemEspacoSuficiente_ParaNoEspacoESemSaida()
+        {
+            var passo = Empurrao.Limitar(new Vector2(0.03f, 0.04f), 0.02f, out var semSaida);
+
+            Assert.AreEqual(0.02f, passo.magnitude, Tolerancia);
+            Assert.AreEqual(0.6f, passo.normalized.x, Tolerancia);
+            Assert.IsTrue(semSaida);
+        }
+
+        [Test]
+        public void Limitar_EncostadoNaParede_NaoAnda()
+        {
+            Assert.AreEqual(Vector2.zero, Empurrao.Limitar(Vector2.up * 0.05f, 0f, out var semSaida));
+            Assert.IsTrue(semSaida);
+        }
+
+        [Test]
+        public void Limitar_SemEmpurrao_NadaAcontece()
+        {
+            Assert.AreEqual(Vector2.zero, Empurrao.Limitar(Vector2.zero, 0f, out var semSaida));
+            Assert.IsFalse(semSaida);
+        }
+
+        [Test]
+        public void Limitar_ValoresInvalidos_LancamExcecao()
+        {
+            Assert.Throws<ArgumentException>(() => Empurrao.Limitar(new Vector2(float.NaN, 0f), 1f, out _));
+            Assert.Throws<ArgumentException>(() => Empurrao.Limitar(Vector2.up, -1f, out _));
+            Assert.Throws<ArgumentException>(() => Empurrao.Limitar(Vector2.up, float.NaN, out _));
+        }
+
+        [Test]
         public void ValoresInvalidos_LancamExcecao()
         {
             Assert.Throws<ArgumentException>(() => Empurrao.Calcular(Carrinho, Vector2.up, Vector2.zero, 0f));

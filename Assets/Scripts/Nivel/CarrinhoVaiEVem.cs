@@ -1,3 +1,4 @@
+using ColetorDeCristais.Inimigos;
 using UnityEngine;
 
 namespace ColetorDeCristais.Nivel
@@ -22,6 +23,8 @@ namespace ColetorDeCristais.Nivel
     /// o carrinho alcançar primeiro o personagem que vinha contra ele, isso também conta como ricochete.</item>
     /// <item>Perto da <see cref="ColetorDeCristais.Corpo.BarreiraDoJogador"/>, o tempo dele passa mais devagar: ele fica
     /// lento sem pular de posição.</item>
+    /// <item>Depois do personagem, empurra os <see cref="Faxineiro"/>s que alcança (<see cref="Faxineiro.SerEmpurrado"/>),
+    /// sem dano. Se algum fica sem espaço, ele também vira, sem batida.</item>
     /// <item>A base é um retângulo alinhado aos eixos: o carrinho não gira.</item>
     /// </list>
     /// </remarks>
@@ -43,6 +46,12 @@ namespace ColetorDeCristais.Nivel
 
         // Reaproveitado, para a medida não criar lixo na memória.
         private static readonly RaycastHit[] Acertos = new RaycastHit[16];
+
+        // Até onde, além da base, ele procura faxineiros para empurrar, em metros.
+        private const float MargemDosVizinhos = 0.5f;
+
+        // Reaproveitado, como os acertos.
+        private static readonly Collider[] Vizinhos = new Collider[16];
 
         private ControladorDoNivel _nivel;
         private Collider _colisor;
@@ -85,7 +94,9 @@ namespace ColetorDeCristais.Nivel
             var anterior = transform.position;
             var nova = VaiEVem.Posicao(_inicio, _fim, velocidade, _tempo + segundos, fase);
             // Empurra antes de andar, para o carrinho não entrar no personagem. Se ele não tem para onde ir, vira.
-            if (Empurrar(new Vector2(nova.x - anterior.x, nova.z - anterior.z), new Vector2(nova.x, nova.z)))
+            var movimento = new Vector2(nova.x - anterior.x, nova.z - anterior.z);
+            var posicao = new Vector2(nova.x, nova.z);
+            if (Empurrar(movimento, posicao) || EmpurrarFaxineiros(movimento, posicao))
             {
                 _tempo = VaiEVem.TempoDaVolta(Vector3.Distance(_inicio, _fim), velocidade, _tempo, fase);
                 return;
@@ -161,6 +172,34 @@ namespace ColetorDeCristais.Nivel
             if (corpo != null)
             {
                 corpo.ReceberBatida(movimento);
+            }
+
+            return semSaida;
+        }
+
+        // Empurra os faxineiros que o carrinho alcança, sem dano. Devolve true se algum ficar sem ter para onde ir.
+        private bool EmpurrarFaxineiros(Vector2 movimento, Vector2 posicao)
+        {
+            if (movimento == Vector2.zero)
+            {
+                return false;
+            }
+
+            var baseDoCarrinho = new Retangulo(posicao + _deslocamentoDaBase, _tamanhoDaBase);
+            var limites = _colisor.bounds;
+            var centro = new Vector3(baseDoCarrinho.Centro.x, limites.center.y, baseDoCarrinho.Centro.y);
+            var meio = new Vector3(_tamanhoDaBase.x * 0.5f + MargemDosVizinhos, limites.extents.y,
+                _tamanhoDaBase.y * 0.5f + MargemDosVizinhos);
+            var quantos = Physics.OverlapBoxNonAlloc(centro, meio, Vizinhos, Quaternion.identity, Physics.AllLayers,
+                QueryTriggerInteraction.Ignore);
+            var semSaida = false;
+            for (var i = 0; i < quantos; i++)
+            {
+                var faxineiro = Vizinhos[i].GetComponent<Faxineiro>();
+                if (faxineiro != null && faxineiro.SerEmpurrado(baseDoCarrinho, movimento, transform))
+                {
+                    semSaida = true;
+                }
             }
 
             return semSaida;
