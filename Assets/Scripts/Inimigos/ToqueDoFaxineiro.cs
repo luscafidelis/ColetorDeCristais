@@ -64,11 +64,11 @@ namespace ColetorDeCristais.Inimigos
         /// Indica se o faxineiro está andando na direção do Carniça: só então o contato vai para as regras do Bote como um
         /// inimigo que anda até o personagem. Os contatos do próprio avanço do Bote já são tratados por ele.
         /// </summary>
-        /// <param name="deslocamento">Quanto ele andou em x neste quadro (com sinal).</param>
+        /// <param name="passo">Quanto ele andou neste quadro, no chão (zero se não andou).</param>
         /// <param name="faxineiro">Centro do faxineiro no chão.</param>
         /// <param name="jogador">Centro do Carniça no chão.</param>
-        public static bool AndaParaOJogador(float deslocamento, Vector2 faxineiro, Vector2 jogador) =>
-            deslocamento * (jogador.x - faxineiro.x) > 0f;
+        public static bool AndaParaOJogador(Vector2 passo, Vector2 faxineiro, Vector2 jogador) =>
+            Vector2.Dot(passo, jogador - faxineiro) > 0f;
 
         /// <summary>Escolhe o que o toque faz.</summary>
         /// <param name="encostou">Se encostaram (de <see cref="Encostou"/>).</param>

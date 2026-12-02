@@ -39,6 +39,15 @@ namespace ColetorDeCristais.Inimigos
         [Min(0.01f)]
         [SerializeField] private float tamanhoParaComer = 1.5f;
 
+        [Header("Perseguição")]
+        [Tooltip("Distância entre as bordas, em metros, em que ele começa a perseguir o Carniça (com o caminho livre).")]
+        [Min(0f)]
+        [SerializeField] private float distanciaParaPerseguir = 3f;
+
+        [Tooltip("Distância entre as bordas, em metros, a partir da qual ele desiste de perseguir.")]
+        [Min(0f)]
+        [SerializeField] private float distanciaParaDesistir = 5f;
+
         [Header("Itens")]
         [Tooltip("Prefab da carne que ele derruba ao morrer.")]
         [SerializeField] private GameObject prefabDaCarne;
@@ -100,6 +109,12 @@ namespace ColetorDeCristais.Inimigos
 
         /// <summary>Menor tamanho do Carniça que come o faxineiro só de encostar.</summary>
         public float TamanhoParaComer => tamanhoParaComer;
+
+        /// <summary>Distância entre as bordas em que ele começa a perseguir o Carniça, em metros.</summary>
+        public float DistanciaParaPerseguir => distanciaParaPerseguir;
+
+        /// <summary>Distância entre as bordas a partir da qual ele desiste de perseguir, em metros.</summary>
+        public float DistanciaParaDesistir => distanciaParaDesistir;
 
         /// <summary>Prefab da carne que ele derruba ao morrer.</summary>
         public GameObject PrefabDaCarne => prefabDaCarne;

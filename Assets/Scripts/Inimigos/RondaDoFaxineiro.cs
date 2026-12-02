@@ -33,6 +33,19 @@ namespace ColetorDeCristais.Inimigos
         /// <summary>Sentido atual: <c>+1</c> (leste) ou <c>-1</c> (oeste).</summary>
         public int Sentido { get; private set; }
 
+        /// <summary>Muda o sentido sem andar (ex.: ao voltar à ronda depois de uma perseguição).</summary>
+        /// <param name="sentido">Positivo: leste; negativo: oeste.</param>
+        /// <exception cref="ArgumentException">Se o sentido for zero ou não for finito.</exception>
+        public void Apontar(float sentido)
+        {
+            if (!Finito(sentido) || sentido == 0f)
+            {
+                throw new ArgumentException("O sentido precisa ser positivo (leste) ou negativo (oeste).", nameof(sentido));
+            }
+
+            Sentido = sentido > 0f ? 1 : -1;
+        }
+
         /// <summary>Indica se o último passo não andou nada (sem espaço nos dois sentidos ou passo zero).</summary>
         public bool Parado { get; private set; }
 

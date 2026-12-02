@@ -1,3 +1,4 @@
+using System;
 using ColetorDeCristais.Combate;
 using ColetorDeCristais.Habilidades;
 using ColetorDeCristais.Nivel;
@@ -6,7 +7,8 @@ using UnityEngine;
 namespace ColetorDeCristais.Inimigos
 {
     /// <summary>
-    /// O faxineiro, inimigo do Mercadinho: ronda de leste a oeste, vira logo antes de bater em algo e cai com o Bote.
+    /// O faxineiro, inimigo do Mercadinho: ronda de leste a oeste, vira logo antes de bater em algo, persegue o Carniça
+    /// quando ele chega perto e cai com o Bote.
     /// </summary>
     /// <remarks>
     /// <list type="bullet">
@@ -25,6 +27,10 @@ namespace ColetorDeCristais.Inimigos
     /// nível no pai, não há toque.</item>
     /// <item>Com um bloqueio pronto na barreira de gelo, perto do Carniça, ele anda mais devagar, como os carrinhos: a
     /// distância vai do centro do Carniça até a borda do faxineiro.</item>
+    /// <item>Perseguição (<see cref="Mover"/>): pelas regras da <see cref="PerseguicaoDoFaxineiro"/>, com a distância entre
+    /// as bordas e o caminho reto até o Carniça (<see cref="CaminhoLivreAteOJogador"/>). Perseguindo, anda em linha reta
+    /// até ele, na mesma velocidade, e para na folga. Ao desistir, volta à ronda no sentido em x para onde estava
+    /// virado.</item>
     /// </list>
     /// </remarks>
     [RequireComponent(typeof(CapsuleCollider))]
@@ -69,8 +75,11 @@ namespace ColetorDeCristais.Inimigos
         /// <summary>Valores do faxineiro.</summary>
         public DefinicaoFaxineiro Definicao => definicao;
 
-        /// <summary>Quanto ele andou em x no último <see cref="Andar"/> (com sinal; zero se não andou).</summary>
-        public float UltimoDeslocamento { get; private set; }
+        /// <summary>A perseguição do Carniça. Criada no <c>Start</c>; nula sem definição ou com valores inválidos.</summary>
+        public PerseguicaoDoFaxineiro Perseguicao { get; private set; }
+
+        /// <summary>Quanto ele andou no último passo, no chão (x = X, y = Z do mundo; zero se não andou).</summary>
+        public Vector2 UltimoPasso { get; private set; }
 
         /// <summary>Indica se ele morreu.</summary>
         public bool Morto => _vida != null && _vida.Morto;
@@ -98,6 +107,14 @@ namespace ColetorDeCristais.Inimigos
             }
 
             _nivel = GetComponentInParent<ControladorDoNivel>();
+            try
+            {
+                Perseguicao = new PerseguicaoDoFaxineiro(definicao.DistanciaParaPerseguir, definicao.DistanciaParaDesistir);
+            }
+            catch (ArgumentException erro)
+            {
+                Debug.LogError($"{name}: valores inválidos de perseguição em {definicao.name} ({erro.Message}); ele não persegue.", this);
+            }
         }
 
         private void OnDestroy()
@@ -128,7 +145,7 @@ namespace ColetorDeCristais.Inimigos
             }
 
             var emJogo = _nivel == null || _nivel.EmJogo;
-            var andando = emJogo && Andar(segundos * FatorDaBarreira());
+            var andando = emJogo && Mover(segundos * FatorDaBarreira());
             if (emJogo)
             {
                 Tocar();
@@ -140,12 +157,67 @@ namespace ColetorDeCristais.Inimigos
             }
         }
 
+        /// <summary>
+        /// Persegue o Carniça ou anda a ronda pelo tempo dado (público para testes pela CLI). Atualiza a perseguição com a
+        /// distância entre as bordas e, só quando ela permite perseguir, com o caminho até ele. Sem o Carniça (sem nível
+        /// no pai ou com o personagem desligado), desiste.
+        /// </summary>
+        /// <param name="segundos">Tempo do passo (não negativo).</param>
+        /// <returns>Se ele andou alguma coisa.</returns>
+        public bool Mover(float segundos)
+        {
+            if (definicao == null || Morto)
+            {
+                UltimoPasso = Vector2.zero;
+                return false;
+            }
+
+            if (Perseguicao != null)
+            {
+                var estava = Perseguicao.Perseguindo;
+                var controle = _nivel != null ? _nivel.ControleDoJogador : null;
+                if (controle == null || !controle.enabled || !controle.gameObject.activeInHierarchy)
+                {
+                    Perseguicao.Parar();
+                }
+                else
+                {
+                    var distancia = ToqueDoFaxineiro.Folga(NoChao(transform.position), Raio,
+                        NoChao(controle.transform.position), RaioDe(controle));
+                    var perto = distancia <= Perseguicao.DistanciaParaDesistir;
+                    Perseguicao.Atualizar(distancia, perto && CaminhoLivreAte(controle));
+                }
+
+                if (Perseguicao.Perseguindo)
+                {
+                    return Perseguir(segundos, controle);
+                }
+
+                if (estava)
+                {
+                    VoltarARonda();
+                }
+            }
+
+            return Andar(segundos);
+        }
+
+        /// <summary>
+        /// Indica se nada além do Carniça está no caminho reto até ele, medido com a cápsula do faxineiro (público para
+        /// testes pela CLI). Falso sem o Carniça.
+        /// </summary>
+        public bool CaminhoLivreAteOJogador()
+        {
+            var controle = _nivel != null ? _nivel.ControleDoJogador : null;
+            return controle != null && CaminhoLivreAte(controle);
+        }
+
         /// <summary>Anda a ronda pelo tempo dado (público para testes pela CLI).</summary>
         /// <param name="segundos">Tempo do passo (não negativo).</param>
         /// <returns>Se ele andou alguma coisa.</returns>
         public bool Andar(float segundos)
         {
-            UltimoDeslocamento = 0f;
+            UltimoPasso = Vector2.zero;
             if (definicao == null || Morto)
             {
                 return false;
@@ -165,8 +237,65 @@ namespace ColetorDeCristais.Inimigos
             }
 
             transform.position += new Vector3(deslocamento, 0f, 0f);
-            UltimoDeslocamento = deslocamento;
+            UltimoPasso = new Vector2(deslocamento, 0f);
             return true;
+        }
+
+        // Um passo em linha reta até o Carniça, virado para ele.
+        private bool Perseguir(float segundos, CharacterController controle)
+        {
+            UltimoPasso = Vector2.zero;
+            var ateOJogador = NoChao(controle.transform.position) - NoChao(transform.position);
+            if (ateOJogador.sqrMagnitude < 1e-8f)
+            {
+                return false;
+            }
+
+            var direcao = new Vector3(ateOJogador.x, 0f, ateOJogador.y).normalized;
+            transform.rotation = Quaternion.LookRotation(direcao);
+            var distancia = definicao.Velocidade * segundos;
+            var folga = definicao.FolgaParaVirar;
+            var livre = EspacoLivre(direcao, distancia + folga + AlcanceExtra);
+            var passo = PerseguicaoDoFaxineiro.Passo(ateOJogador, distancia, livre, folga);
+            if (passo == Vector2.zero)
+            {
+                return false;
+            }
+
+            transform.position += new Vector3(passo.x, 0f, passo.y);
+            UltimoPasso = passo;
+            return true;
+        }
+
+        // Volta à ronda no sentido em x para onde estava virado (indo para o norte ou o sul, mantém o sentido de antes).
+        private void VoltarARonda()
+        {
+            var x = transform.forward.x;
+            if (Mathf.Abs(x) > 0.01f)
+            {
+                Ronda.Apontar(x);
+            }
+
+            Virar();
+        }
+
+        private bool CaminhoLivreAte(CharacterController controle)
+        {
+            var ateOJogador = NoChao(controle.transform.position) - NoChao(transform.position);
+            var distancia = ateOJogador.magnitude;
+            if (distancia < 1e-4f)
+            {
+                return true;
+            }
+
+            var direcao = new Vector3(ateOJogador.x, 0f, ateOJogador.y) / distancia;
+            return float.IsPositiveInfinity(EspacoLivre(direcao, distancia, controle.transform));
+        }
+
+        private static float RaioDe(CharacterController controle)
+        {
+            var escala = controle.transform.lossyScale;
+            return controle.radius * Mathf.Max(Mathf.Abs(escala.x), Mathf.Abs(escala.z));
         }
 
         /// <summary>
@@ -188,9 +317,7 @@ namespace ColetorDeCristais.Inimigos
 
             var meu = NoChao(transform.position);
             var jogador = NoChao(controle.transform.position);
-            var escalaDoJogador = controle.transform.lossyScale;
-            var raioDoJogador = controle.radius * Mathf.Max(Mathf.Abs(escalaDoJogador.x), Mathf.Abs(escalaDoJogador.z));
-            var folga = ToqueDoFaxineiro.Folga(meu, Raio, jogador, raioDoJogador);
+            var folga = ToqueDoFaxineiro.Folga(meu, Raio, jogador, RaioDe(controle));
             if (!ToqueDoFaxineiro.Encostou(folga, definicao.AlcanceDoToque))
             {
                 return ReacaoAoToque.Nenhuma;
@@ -199,7 +326,7 @@ namespace ColetorDeCristais.Inimigos
             var direcao = ToqueDoFaxineiro.DirecaoDoTranco(meu, jogador, Ronda.Sentido);
             var investida = _nivel.InvestidaDoJogador;
             var emBote = investida != null && investida.EmInvestida;
-            var tratado = emBote && ToqueDoFaxineiro.AndaParaOJogador(UltimoDeslocamento, meu, jogador)
+            var tratado = emBote && ToqueDoFaxineiro.AndaParaOJogador(UltimoPasso, meu, jogador)
                 && investida.TocarInimigo(_vida, new Vector3(direcao.x, 0f, direcao.y), _colisor) != ReacaoAoInimigo.Ignora;
             if (Morto)
             {
@@ -247,14 +374,22 @@ namespace ColetorDeCristais.Inimigos
         /// Quanto ele pode andar no sentido dado (+1 leste, −1 oeste) até algo que o segure, olhando até o alcance
         /// (infinito se não houver nada).
         /// </summary>
-        public float EspacoLivre(int sentido, float alcance)
+        public float EspacoLivre(int sentido, float alcance) => EspacoLivre(new Vector3(sentido, 0f, 0f), alcance);
+
+        /// <summary>
+        /// Quanto ele pode andar na direção dada (no chão, de comprimento 1) até algo que o segure, olhando até o alcance
+        /// (infinito se não houver nada).
+        /// </summary>
+        /// <param name="direcao">Direção do movimento, de comprimento 1.</param>
+        /// <param name="alcance">Até onde olhar, em metros.</param>
+        /// <param name="ignorar">Um objeto que não segura (com os filhos), como o Carniça ao medir o caminho até ele.</param>
+        public float EspacoLivre(Vector3 direcao, float alcance, Transform ignorar = null)
         {
             var escala = transform.lossyScale;
             var raio = _colisor.radius * Mathf.Max(Mathf.Abs(escala.x), Mathf.Abs(escala.z));
             var altura = Mathf.Max(_colisor.height * Mathf.Abs(escala.y), 2f * raio);
             var meia = altura * 0.5f - raio;
             var centro = transform.TransformPoint(_colisor.center);
-            var direcao = new Vector3(sentido, 0f, 0f);
             var quantos = Physics.CapsuleCastNonAlloc(centro + Vector3.down * meia, centro + Vector3.up * meia,
                 Mathf.Max(raio - FolgaDaMedida, 0.001f), direcao, Acertos, alcance + FolgaDaMedida, Physics.AllLayers,
                 QueryTriggerInteraction.Ignore);
@@ -268,7 +403,8 @@ namespace ColetorDeCristais.Inimigos
             for (var i = 0; i < quantos; i++)
             {
                 var acerto = Acertos[i];
-                if (acerto.collider.transform.IsChildOf(transform) || acerto.normal.y > ChaoMinimo)
+                if (acerto.collider.transform.IsChildOf(transform) || acerto.normal.y > ChaoMinimo
+                    || (ignorar != null && acerto.collider.transform.IsChildOf(ignorar)))
                 {
                     continue;
                 }

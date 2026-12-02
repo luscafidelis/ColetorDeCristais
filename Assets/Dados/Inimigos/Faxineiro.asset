@@ -19,6 +19,8 @@ MonoBehaviour:
   danoDoToque: 0.083333336
   distanciaDoTranco: 1.5
   tamanhoParaComer: 1.5
+  distanciaParaPerseguir: 3
+  distanciaParaDesistir: 5
   prefabDaCarne: {fileID: 4283690500632034485, guid: 6936ad3d04d7eb74f99467444e46c529, type: 3}
   carnes: 1
   dropAleatorio: 1

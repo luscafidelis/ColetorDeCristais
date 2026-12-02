@@ -64,13 +64,17 @@ namespace ColetorDeCristais.Testes.Inimigos
             Assert.AreEqual(0f, direcao.y, Tolerancia);
         }
 
-        [TestCase(0.025f, 1f, true)]
-        [TestCase(-0.025f, 1f, false)]
-        [TestCase(-0.025f, -1f, true)]
-        [TestCase(0f, 1f, false)]
-        public void AndaParaOJogador_PeloSentidoDoPasso(float deslocamento, float xDoJogador, bool esperado)
+        [TestCase(0.025f, 0f, 1f, 0.2f, true)]
+        [TestCase(-0.025f, 0f, 1f, 0.2f, false)]
+        [TestCase(-0.025f, 0f, -1f, 0.2f, true)]
+        [TestCase(0f, 0f, 1f, 0.2f, false)]
+        [TestCase(0f, 0.025f, 0.1f, 1f, true)]
+        [TestCase(0f, 0.025f, 1f, -0.2f, false)]
+        [TestCase(0.02f, 0.015f, 1f, 1f, true)]
+        public void AndaParaOJogador_PelaDirecaoDoPasso(float x, float z, float xDoJogador, float zDoJogador, bool esperado)
         {
-            Assert.AreEqual(esperado, ToqueDoFaxineiro.AndaParaOJogador(deslocamento, Vector2.zero, new Vector2(xDoJogador, 0.2f)));
+            Assert.AreEqual(esperado,
+                ToqueDoFaxineiro.AndaParaOJogador(new Vector2(x, z), Vector2.zero, new Vector2(xDoJogador, zDoJogador)));
         }
 
         [Test]

@@ -171,6 +171,8 @@ namespace ColetorDeCristais.Testes.Inimigos
             Assert.AreEqual(1f / 12f, _definicao.DanoDoToque);
             Assert.AreEqual(1.5f, _definicao.DistanciaDoTranco);
             Assert.AreEqual(1.5f, _definicao.TamanhoParaComer);
+            Assert.AreEqual(3f, _definicao.DistanciaParaPerseguir);
+            Assert.AreEqual(5f, _definicao.DistanciaParaDesistir);
             Assert.AreEqual(1, _definicao.Carnes);
             Assert.IsTrue(_definicao.DropAleatorio);
             Assert.AreEqual(0.5f, _definicao.ChanceDeProduto);
