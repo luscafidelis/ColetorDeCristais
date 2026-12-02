@@ -38,6 +38,9 @@ namespace ColetorDeCristais.Nivel
         /// <summary>Valores do nível.</summary>
         public DefinicaoNivel Definicao => definicao;
 
+        /// <summary>Partida da cena (nula se não houver).</summary>
+        public ControladorDaPartida Partida => partida;
+
         /// <summary>Controle de física do jogador (nulo se faltar).</summary>
         public CharacterController ControleDoJogador { get; private set; }
 

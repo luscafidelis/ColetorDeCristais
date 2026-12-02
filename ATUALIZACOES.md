@@ -999,6 +999,40 @@ Em Play Mode, pela CLI, com os carrinhos desligados, os dois cantos da frente fo
 
 ---
 
+## 31. Faxineiro, o primeiro inimigo
+
+![O Carniça no salão norte do Mercadinho, na onda 2. Um faxineiro, o funcionário da limpeza de uniforme verde, vem por trás dele, quase encostando](docs/atualizacoes/faxineiro-perseguindo.png)
+
+**Para quem joga:** nas ondas 2 e 3 do Mercadinho, os faxineiros entram em cena. São os funcionários da limpeza, do tamanho do Carniça no começo da partida.
+- **Entrada:** no começo da onda 2 entra um, e depois um a cada 20 s, se houver menos de 3 vivos. Eles entram fora da tela, no salão. São no máximo 15 por partida.
+- **Ronda:** andam de leste a oeste a 1,5 m/s e viram logo antes de bater em algo.
+- **Perseguição:** quando o Carniça chega a 3 m e nada está no caminho, o faxineiro vai até ele em linha reta, na mesma velocidade. Ele desiste a 5 m ou quando algo fecha o caminho.
+- **Toque:** encostar num faxineiro fora do Bote tira 1/12 do tamanho e joga o Carniça 1,5 m para trás, com o resto igual à batida de um carrinho. A partir do tamanho 1,5, o Carniça come o faxineiro só de encostar. Um bloqueio pronto da barreira de gelo segura o toque, e perto dela o faxineiro anda 50% mais devagar.
+- **Bote:** 1 Bote derruba o faxineiro. Morto ou comido, ele derruba 1 carne e, com a mesma chance, um produto ou 2 cristais de experiência. Ele não dá experiência própria. O corpo fica 1 s caído e some.
+- **Carrinhos:** empurram o faxineiro, sem dano. Sem espaço atrás dele, o carrinho volta.
+- Fora das ondas, eles param, e os vivos continuam na onda seguinte.
+
+**Por dentro:**
+- **Faxineiro:** o prefab `Faxineiro` usa o `character-employee` do Mini Shop, com as animações de andar, parar e morrer. Ele anda pelo `transform` e mede o espaço com um `CapsuleCast`. As regras ficam em C# puro: `RondaDoFaxineiro`, `PerseguicaoDoFaxineiro`, `ToqueDoFaxineiro` e `ItensDoFaxineiro`. Os valores estão no asset `Faxineiro`.
+- **Toque:** a batida fraca usa `CorpoDoJogador.ReceberBatida(direcao, dano, distanciaDoTranco)`, com a mesma barreira, invulnerabilidade e carne estragada da batida dos carrinhos.
+- **Itens:** o `DropDoFaxineiro` sorteia e derruba os itens com a `QuedaDoItem`.
+- **Carrinhos:** o `CarrinhoVaiEVem` chama `Faxineiro.SerEmpurrado`, que limita o empurrão ao espaço livre (`Empurrao.Limitar`).
+- **Reaparecimento:** a `RegraDoReaparecimento` decide a hora, e o `ReaparecimentoDosFaxineiros`, no objeto `Nivel`, acha o lugar e cria o faxineiro. Os valores estão no asset `ReaparecimentoDosFaxineiros`. O `MontadorDoMercadinho` liga o componente a cada montagem. Desta vez, só essa configuração do montador foi aplicada à cena.
+
+**Validação:** 1606 testes EditMode passando (eram 1412). Os novos conferem a ronda, a perseguição, o toque, os itens, o empurrão dos carrinhos e o reaparecimento, com os valores inválidos, além do prefab, dos assets e da cena do Mercadinho.
+
+Em Play Mode, pela CLI, os faxineiros foram criados ou postos no lugar por código:
+- **Ronda:** andou 6 m em 4 s e virou antes das paredes, dos móveis e do Carniça parado, com cerca de 8 cm de folga. Na pausa e no chefe, parou.
+- **Toque:** a batida fraca, o tranco de 1,5 m, a barreira (bloqueio e lentidão pela metade) e comer a partir do tamanho 1,5 deram os valores esperados. Durante o Bote, o toque não machucou.
+- **Itens:** em 40 mortes, 21 deram um produto e 19 deram cristais, sem nenhum item encostado em algo sólido. Os itens de uma morte no salão foram coletados.
+- **Perseguição:** começou a 2,98 m, alcançou e bateu no Carniça parado, desistiu a 5 m e não perseguiu com uma parede no caminho.
+- **Carrinhos:** o faxineiro foi empurrado sem dano e sem entrar no carrinho nem nas paredes. Contra uma parede de teste, o carrinho voltou.
+- **Reaparecimento:** na onda 1, ninguém entrou. Na onda 2, entraram aos 0, 20 e 40 s, todos fora da vista da câmera, longe do Carniça e sem nada sólido no lugar. A vez dos 60 s se perdeu com 3 vivos, e, depois de uma morte, a dos 80 s criou outro. No chefe da onda 2, ninguém entrou, e os vivos pararam. Na onda 3, o relógio continuou e criou o seguinte perto dos 18 s.
+
+A imagem acima é da câmera do jogo, com o faxineiro posto no salão por código. Nos testes em Play Mode, nenhum erro ou aviso apareceu no Console. O faxineiro ainda não foi conferido com o teclado e o controle de verdade.
+
+---
+
 ## Como registrar uma nova atualização
 1. Acrescente uma seção no fim, com o próximo número, seguindo o mesmo formato: **Para quem joga**, **Por dentro** e **Validação**, com o número de testes passando.
 2. Não registre aqui planejamento, cronograma ou dados pessoais (veja a regra no `CLAUDE.md`).

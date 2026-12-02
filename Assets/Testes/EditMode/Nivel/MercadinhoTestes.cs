@@ -5,6 +5,7 @@ using ColetorDeCristais.Corpo;
 using ColetorDeCristais.Cristais;
 using ColetorDeCristais.Ferramentas;
 using ColetorDeCristais.Habilidades;
+using ColetorDeCristais.Inimigos;
 using ColetorDeCristais.Nivel;
 using ColetorDeCristais.Partida;
 using ColetorDeCristais.Testes.Apoio;
@@ -398,6 +399,34 @@ namespace ColetorDeCristais.Testes.Nivel
                         Assert.That(new SerializedObject(peca).FindProperty("alturaDaPeca").floatValue, Is.InRange(1f, 1.7f), nome);
                     }
                 }
+            }
+            finally
+            {
+                EditorSceneManager.ClosePreviewScene(cena);
+            }
+        }
+
+        [Test]
+        public void Cena_ReaparecimentoDosFaxineiros_NoNivel_ComACameraEOGrupoVazio()
+        {
+            var cena = EditorSceneManager.OpenPreviewScene(MontadorDoMercadinho.CaminhoDaCena);
+            try
+            {
+                var raizes = cena.GetRootGameObjects();
+                var nivel = raizes.Single(raiz => raiz.name == "Nivel");
+                var reaparecimento = nivel.GetComponent<ReaparecimentoDosFaxineiros>();
+                Assert.IsNotNull(reaparecimento);
+                var serializado = new SerializedObject(reaparecimento);
+                Assert.AreEqual(MontagemDeTeste.Asset<DefinicaoReaparecimento>(MontadorDoMercadinho.CaminhoDoReaparecimento),
+                    serializado.FindProperty("definicao").objectReferenceValue);
+                var camera = (Camera)serializado.FindProperty("cameraDoJogo").objectReferenceValue;
+                Assert.IsNotNull(camera);
+                Assert.AreEqual("Main Camera", camera.name);
+                var grupo = (Transform)serializado.FindProperty("grupo").objectReferenceValue;
+                Assert.AreEqual(nivel.transform.Find("Faxineiros"), grupo);
+                Assert.AreEqual(0, grupo.childCount, "os faxineiros só entram em jogo");
+                Assert.AreEqual(1, raizes.Sum(raiz => raiz.GetComponentsInChildren<ReaparecimentoDosFaxineiros>(true).Length));
+                Assert.AreEqual(0, raizes.Sum(raiz => raiz.GetComponentsInChildren<Faxineiro>(true).Length));
             }
             finally
             {

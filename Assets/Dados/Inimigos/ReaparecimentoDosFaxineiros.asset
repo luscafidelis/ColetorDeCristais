@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 593e940dc0f67de4aaf52a3dd681c93c, type: 3}
+  m_Name: ReaparecimentoDosFaxineiros
+  m_EditorClassIdentifier: ColetorDeCristais::ColetorDeCristais.Inimigos.DefinicaoReaparecimento
+  prefab: {fileID: 3599405628949718564, guid: 3cdde0876e0cede40b3610ad63a5de52, type: 3}
+  primeiraOnda: 2
+  intervalo: 20
+  maximoDeVivos: 3
+  margemDaTela: 1
+  folgaEmVolta: 0.1
+  tentativas: 200

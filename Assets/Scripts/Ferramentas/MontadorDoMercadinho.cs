@@ -4,6 +4,7 @@ using System.Linq;
 using ColetorDeCristais.Corpo;
 using ColetorDeCristais.Enquadramento;
 using ColetorDeCristais.Evolucao;
+using ColetorDeCristais.Inimigos;
 using ColetorDeCristais.Interface;
 using ColetorDeCristais.Nivel;
 using ColetorDeCristais.Partida;
@@ -23,8 +24,8 @@ namespace ColetorDeCristais.Ferramentas
     /// <para>Remonta a cena, que precisa existir com os objetos do jogo (jogador, partida, câmera, HUD): refaz as
     /// paredes, o piso, as peças, os móveis, os carrinhos, os itens, a posição do jogador, a do chefe e a câmera, e grava
     /// a <see cref="DefinicaoNivel"/> <c>Mercadinho</c> com as áreas e os limites da câmera. O nível não tem vãos. A partida
-    /// (3 ondas), a câmera, a experiência, as ofertas, os avisos de itens, a pausa e a barreira de gelo também são ligados
-    /// aqui, sem duplicar os componentes nas próximas montagens.</para>
+    /// (3 ondas), a câmera, a experiência, as ofertas, os avisos de itens, a pausa, a barreira de gelo e o reaparecimento
+    /// dos faxineiros também são ligados aqui, sem duplicar os componentes nas próximas montagens.</para>
     /// <para>Os cartazes das paredes (<see cref="CartazDeParede"/>) vêm de <see cref="CartazesDasParedes"/>, que liga os
     /// lugares da planta às ofertas de cada parede. Eles só são desenhados em Play Mode.</para>
     /// <para>As fileiras que derrubam itens viram uma peça por modelo, cada uma com a colisão, a
@@ -58,6 +59,9 @@ namespace ColetorDeCristais.Ferramentas
 
         /// <summary>Caminho dos valores da câmera da cena.</summary>
         public const string CaminhoDaCamera = "Assets/Dados/Camera/Mercadinho.asset";
+
+        /// <summary>Asset com os valores do reaparecimento dos faxineiros.</summary>
+        public const string CaminhoDoReaparecimento = "Assets/Dados/Inimigos/ReaparecimentoDosFaxineiros.asset";
 
         /// <summary>Ofertas dos cartazes da parede nordeste (nomes dos assets), de oeste para leste.</summary>
         public static readonly IReadOnlyList<string> OfertasDaParedeNordeste = new[] { "OpcaoCarne", "OpcaoCoxa" };
@@ -263,6 +267,11 @@ namespace ColetorDeCristais.Ferramentas
                 return $"Falta a ação Player/Pausar em {CaminhoDaEntrada}; nada mudou.";
             }
 
+            if (AssetDatabase.LoadAssetAtPath<DefinicaoReaparecimento>(CaminhoDoReaparecimento) == null)
+            {
+                return $"Falta o reaparecimento dos faxineiros em {CaminhoDoReaparecimento}; nada mudou.";
+            }
+
             // Os assets são carregados depois de abrir a cena: trocar de cena pode descarregar os que não estão em uso.
             var cena = ativa.path == CaminhoDaCena ? ativa : EditorSceneManager.OpenScene(CaminhoDaCena, OpenSceneMode.Single);
             var definicao = AssetDatabase.LoadAssetAtPath<DefinicaoNivel>(CaminhoDoNivel);
@@ -280,6 +289,7 @@ namespace ColetorDeCristais.Ferramentas
             PosicionarJogadorEChefe(planta);
             ConfigurarCamera(planta);
             ConfigurarEvolucao();
+            ConfigurarFaxineiros(nivel);
             GravarNivel(planta, definicao);
 
             Ligar(nivel.GetComponent<ControladorDoNivel>(), "definicao", definicao);
@@ -293,6 +303,18 @@ namespace ColetorDeCristais.Ferramentas
             AssetDatabase.SaveAssets();
             return $"{CaminhoDaCena} montada: corredores de {planta.LarguraDoCorredor:0.00} m, " +
                    $"corredor central de {planta.LarguraDoCorredorCentral:0.00} m.";
+        }
+
+        /// <summary>
+        /// Liga o <see cref="ReaparecimentoDosFaxineiros"/> no objeto <c>Nivel</c>: a definição, a câmera principal e o
+        /// grupo <c>Nivel/Faxineiros</c>, vazio na cena.
+        /// </summary>
+        private static void ConfigurarFaxineiros(GameObject nivel)
+        {
+            var reaparecimento = Componente<ReaparecimentoDosFaxineiros>(nivel);
+            Ligar(reaparecimento, "definicao", AssetDatabase.LoadAssetAtPath<DefinicaoReaparecimento>(CaminhoDoReaparecimento));
+            Ligar(reaparecimento, "cameraDoJogo", Achar("Main Camera").GetComponent<Camera>());
+            Ligar(reaparecimento, "grupo", Filho(nivel, "Faxineiros"));
         }
 
         /// <summary>Sobe o cronômetro da <see cref="HudDaPartida"/> (no objeto <c>Partida</c>).</summary>
