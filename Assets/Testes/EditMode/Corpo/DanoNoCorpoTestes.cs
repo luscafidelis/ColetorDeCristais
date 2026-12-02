@@ -128,6 +128,41 @@ namespace ColetorDeCristais.Testes.Corpo
         }
 
         [Test]
+        public void ComDanoETranco_TrocaSoEssesDois()
+        {
+            var fraca = Jogo.ComDanoETranco(1f / 12f, 1.5f);
+
+            Assert.AreEqual(1f / 12f, fraca.Dano);
+            Assert.AreEqual(1.5f, fraca.DistanciaDoTranco);
+            Assert.AreEqual(Jogo.TamanhoMinimo, fraca.TamanhoMinimo);
+            Assert.AreEqual(Jogo.DuracaoDoTranco, fraca.DuracaoDoTranco);
+            Assert.AreEqual(Jogo.TempoDeInvulnerabilidade, fraca.TempoDeInvulnerabilidade);
+            Assert.AreEqual(1f / 6f, Jogo.Dano, "o original não muda");
+        }
+
+        [Test]
+        public void ComDanoETranco_BatidaMaisFraca()
+        {
+            var tamanho = new Atributo(1f / 3f, valorMinimo: 0f);
+            var dano = new DanoNoCorpo();
+
+            dano.ReceberBatida(tamanho, Vector2.up, Jogo.ComDanoETranco(1f / 12f, 1.5f));
+
+            Assert.AreEqual(0.25f, tamanho.ValorFinal, 0.0001f);
+            Assert.IsTrue(dano.Tranco.EmAndamento);
+            Assert.IsTrue(dano.Invulnerabilidade.Ativa);
+        }
+
+        [Test]
+        public void ComDanoETranco_ValoresInvalidos_Lancam()
+        {
+            Assert.Throws<ArgumentException>(() => Jogo.ComDanoETranco(-0.1f, 1.5f));
+            Assert.Throws<ArgumentException>(() => Jogo.ComDanoETranco(0.1f, -1f));
+            Assert.Throws<ArgumentException>(() => Jogo.ComDanoETranco(float.NaN, 1.5f));
+            Assert.Throws<ArgumentException>(() => Jogo.ComDanoETranco(0.1f, float.PositiveInfinity));
+        }
+
+        [Test]
         public void Parametros_ValoresInvalidos_Lancam()
         {
             Assert.Throws<ArgumentException>(() => new ParametrosDeDano(-0.1f, 0f, 2f, 0.25f, 1f));

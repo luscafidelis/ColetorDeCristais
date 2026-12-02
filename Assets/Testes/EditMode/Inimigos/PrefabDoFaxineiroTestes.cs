@@ -87,6 +87,10 @@ namespace ColetorDeCristais.Testes.Inimigos
             Assert.AreEqual(1.5f, definicao.Velocidade);
             Assert.AreEqual(0.1f, definicao.FolgaParaVirar);
             Assert.AreEqual(1f, definicao.TempoCaido);
+            Assert.AreEqual(0.15f, definicao.AlcanceDoToque);
+            Assert.AreEqual(1f / 12f, definicao.DanoDoToque);
+            Assert.AreEqual(1.5f, definicao.DistanciaDoTranco);
+            Assert.AreEqual(1.5f, definicao.TamanhoParaComer);
         }
 
         [Test]

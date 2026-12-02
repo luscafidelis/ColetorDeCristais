@@ -48,6 +48,16 @@ namespace ColetorDeCristais.Corpo
             TempoDeInvulnerabilidade = tempoDeInvulnerabilidade;
         }
 
+        /// <summary>
+        /// Os mesmos valores com outro dano e outra distância do tranco (ex.: a batida mais fraca do faxineiro). O tamanho
+        /// mínimo, a duração do tranco e a invulnerabilidade continuam os mesmos.
+        /// </summary>
+        /// <param name="dano">Zero ou mais.</param>
+        /// <param name="distanciaDoTranco">Zero ou mais.</param>
+        /// <exception cref="ArgumentException">Se algum valor estiver fora da faixa ou não for finito.</exception>
+        public ParametrosDeDano ComDanoETranco(float dano, float distanciaDoTranco) =>
+            new ParametrosDeDano(dano, TamanhoMinimo, distanciaDoTranco, DuracaoDoTranco, TempoDeInvulnerabilidade);
+
         private static void ValidarNaoNegativo(float valor, string nome)
         {
             if (float.IsNaN(valor) || float.IsInfinity(valor) || valor < 0f)

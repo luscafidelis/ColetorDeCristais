@@ -1,4 +1,5 @@
 using ColetorDeCristais.Combate;
+using ColetorDeCristais.Habilidades;
 using ColetorDeCristais.Nivel;
 using UnityEngine;
 
@@ -19,6 +20,11 @@ namespace ColetorDeCristais.Inimigos
     /// passam pelo corpo), toca a animação de morrer, fica caído pelo <see cref="DefinicaoFaxineiro.TempoCaido"/> e
     /// some.</item>
     /// <item>O <c>Animator</c> do modelo recebe o bool <c>Andando</c> e o gatilho <c>Morrer</c>.</item>
+    /// <item>Toque: a cada quadro da onda, depois de andar, confere se encostou no Carniça (<see cref="Tocar"/>), pelas
+    /// regras da <see cref="ToqueDoFaxineiro"/>. Os componentes do Carniça vêm do <see cref="ControladorDoNivel"/>. Sem
+    /// nível no pai, não há toque.</item>
+    /// <item>Com um bloqueio pronto na barreira de gelo, perto do Carniça, ele anda mais devagar, como os carrinhos: a
+    /// distância vai do centro do Carniça até a borda do faxineiro.</item>
     /// </list>
     /// </remarks>
     [RequireComponent(typeof(CapsuleCollider))]
@@ -62,6 +68,9 @@ namespace ColetorDeCristais.Inimigos
 
         /// <summary>Valores do faxineiro.</summary>
         public DefinicaoFaxineiro Definicao => definicao;
+
+        /// <summary>Quanto ele andou em x no último <see cref="Andar"/> (com sinal; zero se não andou).</summary>
+        public float UltimoDeslocamento { get; private set; }
 
         /// <summary>Indica se ele morreu.</summary>
         public bool Morto => _vida != null && _vida.Morto;
@@ -118,8 +127,14 @@ namespace ColetorDeCristais.Inimigos
                 return;
             }
 
-            var andando = (_nivel == null || _nivel.EmJogo) && Andar(segundos);
-            if (animador != null)
+            var emJogo = _nivel == null || _nivel.EmJogo;
+            var andando = emJogo && Andar(segundos * FatorDaBarreira());
+            if (emJogo)
+            {
+                Tocar();
+            }
+
+            if (animador != null && !Morto)
             {
                 animador.SetBool(ParametroAndando, andando);
             }
@@ -130,6 +145,7 @@ namespace ColetorDeCristais.Inimigos
         /// <returns>Se ele andou alguma coisa.</returns>
         public bool Andar(float segundos)
         {
+            UltimoDeslocamento = 0f;
             if (definicao == null || Morto)
             {
                 return false;
@@ -149,8 +165,83 @@ namespace ColetorDeCristais.Inimigos
             }
 
             transform.position += new Vector3(deslocamento, 0f, 0f);
+            UltimoDeslocamento = deslocamento;
             return true;
         }
+
+        /// <summary>
+        /// Confere o toque com o Carniça e faz o que ele manda (público para testes pela CLI). Se o faxineiro andou até o
+        /// Carniça durante um Bote, o contato vai primeiro para as regras do Bote
+        /// (<see cref="InvestidaDoJogador.TocarInimigo"/>). Depois, um Carniça grande o bastante o come, e um menor, fora de
+        /// um Bote, leva a batida fraca.
+        /// </summary>
+        /// <returns>O que o toque fez (<see cref="ReacaoAoToque.Nenhuma"/> sem nível, sem definição, morto ou sem
+        /// encostar).</returns>
+        public ReacaoAoToque Tocar()
+        {
+            var controle = _nivel != null ? _nivel.ControleDoJogador : null;
+            var corpo = _nivel != null ? _nivel.CorpoDoJogador : null;
+            if (definicao == null || Morto || controle == null || corpo == null)
+            {
+                return ReacaoAoToque.Nenhuma;
+            }
+
+            var meu = NoChao(transform.position);
+            var jogador = NoChao(controle.transform.position);
+            var escalaDoJogador = controle.transform.lossyScale;
+            var raioDoJogador = controle.radius * Mathf.Max(Mathf.Abs(escalaDoJogador.x), Mathf.Abs(escalaDoJogador.z));
+            var folga = ToqueDoFaxineiro.Folga(meu, Raio, jogador, raioDoJogador);
+            if (!ToqueDoFaxineiro.Encostou(folga, definicao.AlcanceDoToque))
+            {
+                return ReacaoAoToque.Nenhuma;
+            }
+
+            var direcao = ToqueDoFaxineiro.DirecaoDoTranco(meu, jogador, Ronda.Sentido);
+            var investida = _nivel.InvestidaDoJogador;
+            var emBote = investida != null && investida.EmInvestida;
+            var tratado = emBote && ToqueDoFaxineiro.AndaParaOJogador(UltimoDeslocamento, meu, jogador)
+                && investida.TocarInimigo(_vida, new Vector3(direcao.x, 0f, direcao.y), _colisor) != ReacaoAoInimigo.Ignora;
+            if (Morto)
+            {
+                return ReacaoAoToque.Nenhuma;
+            }
+
+            var reacao = ToqueDoFaxineiro.Escolher(true, emBote, tratado, corpo.Tamanho.ValorFinal, definicao.TamanhoParaComer);
+            if (reacao == ReacaoAoToque.Comer)
+            {
+                _vida.ReceberDano(_vida.Atual);
+            }
+            else if (reacao == ReacaoAoToque.Bater)
+            {
+                corpo.ReceberBatida(direcao, definicao.DanoDoToque, definicao.DistanciaDoTranco);
+            }
+
+            return reacao;
+        }
+
+        // Quanto a barreira do Carniça muda a velocidade, pela distância do centro dele até a borda do faxineiro.
+        private float FatorDaBarreira()
+        {
+            var barreira = _nivel != null ? _nivel.BarreiraDoJogador : null;
+            if (barreira == null)
+            {
+                return 1f;
+            }
+
+            var distancia = Vector2.Distance(NoChao(transform.position), NoChao(barreira.transform.position)) - Raio;
+            return barreira.FatorDeVelocidade(Mathf.Max(distancia, 0f));
+        }
+
+        private float Raio
+        {
+            get
+            {
+                var escala = transform.lossyScale;
+                return _colisor.radius * Mathf.Max(Mathf.Abs(escala.x), Mathf.Abs(escala.z));
+            }
+        }
+
+        private static Vector2 NoChao(Vector3 ponto) => new Vector2(ponto.x, ponto.z);
 
         /// <summary>
         /// Quanto ele pode andar no sentido dado (+1 leste, −1 oeste) até algo que o segure, olhando até o alcance

@@ -19,8 +19,10 @@ namespace ColetorDeCristais.Corpo
     /// <see cref="ColetorDeCristais.Cristais.EfeitoDeTamanho"/>).</item>
     /// <item>A altura do centro só é ajustada quando o tamanho muda, para não brigar com quem mexe na altura
     /// (ex.: a descida da queda no vão).</item>
-    /// <item>Uma batida (<see cref="ReceberBatida"/>) encolhe, joga o personagem para trás com
-    /// <c>CharacterController.Move</c> (as paredes seguram) e o deixa piscando, sem novo dano, por um tempo.
+    /// <item>Uma batida (<see cref="ReceberBatida(Vector2)"/>) encolhe, joga o personagem para trás com
+    /// <c>CharacterController.Move</c> (as paredes seguram) e o deixa piscando, sem novo dano, por um tempo. Uma batida
+    /// pode ter outro dano e outra distância do tranco (<see cref="ReceberBatida(Vector2, float, float)"/>, a do
+    /// faxineiro); o resto segue as mesmas regras.
     /// Abaixo do tamanho mínimo, chama <see cref="ControladorDaPartida.DerrotarJogador"/>.</item>
     /// <item>Com um bloqueio pronto na <see cref="BarreiraDoJogador"/> (opcional), a batida não causa dano, não dá tranco
     /// e não derruba carne estragada: só gasta o bloqueio e deixa o personagem invulnerável.</item>
@@ -102,7 +104,21 @@ namespace ColetorDeCristais.Corpo
         /// </summary>
         /// <param name="direcao">Para onde o personagem é jogado, no chão (x = X, y = Z do mundo).</param>
         /// <returns>O que a batida fez.</returns>
-        public ResultadoDaBatida ReceberBatida(Vector2 direcao)
+        public ResultadoDaBatida ReceberBatida(Vector2 direcao) => ReceberBatida(direcao, null, null);
+
+        /// <summary>
+        /// Recebe uma batida com outro dano e outra distância do tranco (ex.: a do faxineiro). O resto é igual ao de
+        /// <see cref="ReceberBatida(Vector2)"/>: invulnerabilidade, barreira, derrota e carne estragada.
+        /// </summary>
+        /// <param name="direcao">Para onde o personagem é jogado, no chão (x = X, y = Z do mundo).</param>
+        /// <param name="dano">Quanto a batida tira do tamanho (zero ou mais).</param>
+        /// <param name="distanciaDoTranco">Distância do tranco, em metros (zero ou mais).</param>
+        /// <returns>O que a batida fez. Com valores inválidos, registra um erro e devolve
+        /// <see cref="ResultadoDaBatida.Ignorada"/>.</returns>
+        public ResultadoDaBatida ReceberBatida(Vector2 direcao, float dano, float distanciaDoTranco) =>
+            ReceberBatida(direcao, (float?)dano, distanciaDoTranco);
+
+        private ResultadoDaBatida ReceberBatida(Vector2 direcao, float? dano, float? distanciaDoTranco)
         {
             if (!isActiveAndEnabled || definicao == null)
             {
@@ -113,10 +129,14 @@ namespace ColetorDeCristais.Corpo
             try
             {
                 parametros = definicao.ParametrosDeDano;
+                if (dano.HasValue)
+                {
+                    parametros = parametros.ComDanoETranco(dano.Value, distanciaDoTranco.Value);
+                }
             }
             catch (ArgumentException erro)
             {
-                Debug.LogError($"{name}: valores inválidos em {definicao.name} ({erro.Message}); a batida não causou dano.", this);
+                Debug.LogError($"{name}: valores inválidos na batida ({erro.Message}); ela não causou dano.", this);
                 return ResultadoDaBatida.Ignorada;
             }
 
@@ -150,7 +170,7 @@ namespace ColetorDeCristais.Corpo
 
         /// <summary>
         /// Derruba uma carne estragada onde o personagem está: ela sobe e cai no chão. Chamado por
-        /// <see cref="ReceberBatida"/> quando o sorteio acerta; público para testes pela CLI.
+        /// <see cref="ReceberBatida(Vector2)"/> quando o sorteio acerta; público para testes pela CLI.
         /// </summary>
         /// <remarks>
         /// Não cai nada se o ponto estiver num vão ou numa área sem itens novos do nível

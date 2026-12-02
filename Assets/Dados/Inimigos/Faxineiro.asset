@@ -15,3 +15,7 @@ MonoBehaviour:
   velocidade: 1.5
   folgaParaVirar: 0.1
   tempoCaido: 1
+  alcanceDoToque: 0.15
+  danoDoToque: 0.083333336
+  distanciaDoTranco: 1.5
+  tamanhoParaComer: 1.5
