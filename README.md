@@ -114,6 +114,7 @@ python -m unittest discover -s ferramentas
 | `Assets/Scripts/Interface/` | HUD, telas e cartazes (namespace `ColetorDeCristais.Interface`): `IndicadorDeHabilidade`, `EstadoDaHabilidade`, `ModoDoCartaz`, `MedidasDosCartazes`, `MedidasDoAviso`, `MedidasDaPausa`, `MedidasDoCartazDeParede` e `PonteiroParado` (C# puro), `HudDaPartida`, `PainelDeEscolha`, `PainelDeItens`, `CelulaDeItem`, `AvisoDoItem`, `CartazDeOferta`, `CartazDeParede` e `FaixaDoCartaz` (componentes), `ElementosDeInterface` (funções comuns para criar a interface por código) e `SistemaDeEventos` (o `EventSystem` das telas). Ver "HUD", "Experiência e evolução", "Avisos de itens e pausa" e "Mercadinho" abaixo |
 | `Assets/Scripts/Corpo/` | Corpo do personagem (namespace `ColetorDeCristais.Corpo`): `RegraDeTamanho`, `Tranco`, `Invulnerabilidade`, `DanoNoCorpo`, `ParametrosDeDano`, `ResultadoDaBatida`, `SorteioDeDrop` e `BarreiraDeGelo` (C# puro), `DefinicaoCorpo` e `DefinicaoBarreira` (ScriptableObject), `CorpoDoJogador` e `BarreiraDoJogador` (`MonoBehaviour`). Ver "Corpo e tamanho" abaixo |
 | `Assets/Scripts/Combate/` | Vida dos inimigos (namespace `ColetorDeCristais.Combate`): `IRecebeDano`, `Vida` e `ResultadoDoDano` (C# puro) e `VidaDoInimigo` (`MonoBehaviour`). Ver "Vida dos inimigos" abaixo |
+| `Assets/Scripts/Inimigos/` | Inimigos (namespace `ColetorDeCristais.Inimigos`): `RondaDoFaxineiro` (C# puro), `DefinicaoFaxineiro` (ScriptableObject) e `Faxineiro` (`MonoBehaviour`). Ver "Faxineiro" abaixo |
 | `Assets/Scripts/Nivel/` | Elementos de nível (namespace `ColetorDeCristais.Nivel`): `Retangulo`, `VaiEVem`, `Empurrao`, `RegraDeQueda` e `EstadoDaPrateleira` (C# puro), `DefinicaoNivel` (ScriptableObject), `ControladorDoNivel`, `CarrinhoVaiEVem`, `PrateleiraSecreta` e `ImpactoDaInvestida` (`MonoBehaviour`). Ver "Mercadinho" abaixo |
 | `Assets/Testes/EditMode/` | Testes EditMode. Assembly `ColetorDeCristais.Testes.EditMode`, namespace `ColetorDeCristais.Testes`; referencia `ColetorDeCristais`, `UnityEngine.UI` (para testar as telas e os cartazes) e `Unity.InputSystem` (para testar a ação de pausa) e só compila na Editor. Subpastas espelham as de `Assets/Scripts/` (ex.: `Atributos/`, `Movimento/`). `Apoio/` tem o código comum aos testes: `MontagemDeTeste` (cria objetos e lê assets), `CaracteresDaFonte` (lê no arquivo da fonte quais caracteres ela tem) e `AjusteDoTexto` (confere se um texto cabe na área dele) |
 | `Assets/Scenes/Mercadinho.unity` | A cena principal (primeira do Build Profile), montada pelo `MontadorDoMercadinho`: o Mercadinho, jogador, câmera, luz. Ver "Mercadinho" |
@@ -129,6 +130,7 @@ python -m unittest discover -s ferramentas
 | `Assets/Prefabs/Cristal_Experiencia.prefab` | Prefab Variant de `Cristal` para os cristais de experiência: definição `Experiencia` e visual com 1/4 do tamanho (ver "Cristais coletáveis") |
 | `Assets/Prefabs/VisualMontrengo.prefab` | Visual do jogador: o modelo do Carniça com a `DeformacaoProcedural`, sem colisão (ver "Visual do jogador (Carniça)") |
 | `Assets/Prefabs/VisualChefeTutorial.prefab` | Visual do chefe do Mercadinho (o Meat Monstrosity), animado e sem colisão. No Mercadinho, a instância `ChefeTutorial` aparece na vez do chefe (ver "Partida, ondas e chefes") |
+| `Assets/Prefabs/Faxineiro.prefab` | O faxineiro, primeiro inimigo do Mercadinho: colisão, vida, ronda e o modelo `character-employee` animado. Ainda não entra nas cenas (ver "Faxineiro") |
 | `Assets/Prefabs/ArenaVisualKenney.prefab` | Visual da Arena: piso e paredes do Mini Shop, sem colisão (ver "Movimento do personagem") |
 | `Assets/Prefabs/Produto_Lata.prefab`, `Produto_Refrigerante.prefab`, `Produto_Garrafa.prefab`, `Produto_Biscoito.prefab`, `Produto_Pao.prefab`, `Produto_Tomate.prefab`, `Produto_Picole.prefab` | Prefab Variants de `Cristal` com modelos do Food Kit: os produtos que caem das peças do Mercadinho |
 | `Assets/Terceiros/Kenney/` | Assets de terceiros da Kenney (CC0): `FoodKit/`, `MiniShop/` e `FurnitureKit/`, em FBX, com o `License.txt` de cada pacote. Os modelos dos dois primeiros usam o material `colormap` do próprio FBX, com a textura `Textures/colormap.png` (ver "Tema e paleta"). Os 10 do `FurnitureKit`, usados nos móveis do Mercadinho, têm só cores nos materiais do próprio FBX, sem textura. Créditos em [`CREDITOS.md`](CREDITOS.md) |
@@ -136,10 +138,11 @@ python -m unittest discover -s ferramentas
 | `Assets/Terceiros/Lu1X-F34/MeatMonstrosity/` | Modelo do chefe do Mercadinho (CC BY 4.0, crédito obrigatório): `Meat.fbx` (com esqueleto e as animações `idle_2` e `walk`), `Texturas/` (`Meat1_Color`, `Meat2_Color`, 1K), `Materiais/` (`Chefe_Carne1`, `Chefe_Carne2`, URP Lit) e `LICENSE.txt` com a atribuição e as modificações |
 | `Assets/Terceiros/EduardoRamalho/OfertaDoDia/` | Fonte **Oferta do Dia**, usada na tela de ofertas, no cartaz lateral, na tela de pausa e nos cartazes das paredes: `Oferta-do-Dia.ttf` e o PDF com os termos, sem modificação, e `LICENSE.txt` com o resumo. Há uma pendência sobre a inclusão do arquivo (ver "Créditos e licenças") |
 | `Assets/Icones/` | As 19 imagens dos cartazes (PNG com fundo transparente, importadas como sprite, com mipmaps), criadas pelo `GeradorDeIcones`: 17 a partir dos modelos do Food Kit, e `Cristal` e `CarneEstragada` a partir dos prefabs `Cristal_Experiencia` e `Comida_CarneEstragada` |
-| `Assets/Animacoes/` | Animator Controllers: `ChefeTutorial` (estados `Parado`, o padrão, e `Andando`, sem transições) |
+| `Assets/Animacoes/` | Animator Controllers: `ChefeTutorial` (estados `Parado`, o padrão, e `Andando`, sem transições) e `Faxineiro` (`Parado`, `Andando` e `Morrendo`; ver "Faxineiro") |
 | `Assets/Dados/Cristais/` | Assets `DefinicaoCristal`: `Carne` (a carne crua, que faz crescer), `CarneEstragada` (cresce menos), `CristalBase` (a definição padrão do prefab base, sem efeito), `Peixe`, `Coxa`, `Cafe`, `Rosquinha`, `Experiencia` (cristais de experiência) e os produtos derrubados: `Lata`, `Refrigerante`, `Garrafa`, `Biscoito`, `Pao`, `Tomate` e `Picole`. Em `Efeitos/`, os assets de efeito, usados pelos itens do chão e pelas ofertas (ver "Cristais coletáveis" e "Experiência e evolução") |
 | `Assets/Dados/Evolucao/` | `Evolucao` (`DefinicaoEvolucao`: metas, quantidade de ofertas e lista de itens) e uma `OpcaoDeEvolucao` para cada cartaz: os das 12 ofertas (`OpcaoCarne`, `OpcaoCafe`...) e 7 só de aviso, sem efeitos e fora da lista (`CartazLata`, `CartazGarrafa`, `CartazBiscoito`, `CartazTomate`, `CartazPicole`, `CartazCristal` e `CartazCarneEstragada`) |
 | `Assets/Dados/Corpo/` | Assets `Corpo` (`DefinicaoCorpo`): o tamanho inicial e mínimo do personagem e o dano das batidas (tranco e invulnerabilidade); e `Barreira` (`DefinicaoBarreira`): a recarga, o raio, a lentidão e o anel da barreira de gelo |
+| `Assets/Dados/Inimigos/` | Asset `Faxineiro` (`DefinicaoFaxineiro`): a velocidade, a folga para virar e o tempo caído do faxineiro |
 | `Assets/Dados/Habilidades/` | Assets de valores das habilidades: `Investida` (`DefinicaoInvestida`) e `Ima` (`DefinicaoIma`) |
 | `Assets/Dados/Partida/` | Assets `DefinicaoPartida`, com o cronômetro, as ondas e os itens novos de cada onda: `PartidaDoMercadinho` (3 ondas), `Partida` (a da Arena, 3 ondas, também usada em testes) e `PartidaTutorial` (1 onda com fim antecipado), que nenhuma cena usa, só os testes `EscolhaDeEvolucaoTestes`, `FimDaOndaComBoteTestes` e `PausaDaPartidaTestes` |
 | `Assets/Dados/Camera/` | Asset `Mercadinho` (`DefinicaoCamera`): os ângulos, o zoom, a suavidade, as margens da tela e a cor do fundo da câmera do Mercadinho. Os limites dela ficam no asset de nível |
@@ -600,7 +603,7 @@ Os valores ficam no asset `Assets/Dados/Habilidades/Investida` e podem ser ajust
 5. **Anel:** material `Assets/Materiais/AnelInvestida` (URP Unlit, ciano (0,2; 0,9; 1)). No `Jogador`, um filho vazio `AnelDaInvestida` com `Mesh Filter`, `Mesh Renderer` (desligado, material `AnelInvestida`, sem sombras) e `Indicador Da Investida` (*Investida* o `Jogador`).
 
 ## Vida dos inimigos
-**Como funciona:** um inimigo começa com a vida cheia, perde o dano de cada acerto e morre quando ela acaba, uma única vez. A mesma base serve para inimigos comuns e chefes. O Bote causa dano a eles (ver "Investida"). Hoje, nenhuma cena tem inimigos com vida. A vida do Carniça é o tamanho dele (ver "Corpo e tamanho").
+**Como funciona:** um inimigo começa com a vida cheia, perde o dano de cada acerto e morre quando ela acaba, uma única vez. A mesma base serve para inimigos comuns e chefes. O Bote causa dano a eles (ver "Investida"). Hoje, nenhuma cena tem inimigos com vida; o primeiro inimigo, o faxineiro, existe só como prefab (ver "Faxineiro"). A vida do Carniça é o tamanho dele (ver "Corpo e tamanho").
 
 **Código** (`Assets/Scripts/Combate/`):
 - `Vida` (C# puro, testada em EditMode): `Maxima`, `Atual`, `Acabou` e `ReceberDano(dano)`. A vida nunca fica negativa. Dano zero, ou depois que ela acaba, é ignorado. Vida máxima não finita ou que não seja maior que zero, e dano negativo ou não finito, geram `ArgumentException`.
@@ -620,6 +623,39 @@ Os valores ficam no asset `Assets/Dados/Habilidades/Investida` e podem ser ajust
 2. Escute `LevouDano` e `Morreu` no script do inimigo. Com isso, o Bote já funciona contra ele.
 3. Se ele puder andar até o personagem durante um Bote, trate esse contato com `InvestidaDoJogador.TocarInimigo`. O Bote só percebe sozinho os contatos do próprio avanço.
 4. Se ele andar com um `CharacterController`, cuidado com o *Step Offset*. Nos testes, com 0,3 (o padrão), um inimigo vivo que vinha de frente subiu no Carniça de tamanho 1/3, parado nele num Bote sem ricochetes. Com 0, não subiu.
+
+## Faxineiro
+**Como funciona no jogo:** o faxineiro é o primeiro inimigo do Mercadinho, o funcionário da limpeza. Por enquanto, ele existe só como prefab e ainda não entra nas cenas.
+- **Ronda:** anda de leste a oeste a **1,5 m/s** e vira logo antes de bater em algo (paredes, peças, móveis, outro faxineiro ou o Carniça), deixando **0,1 m** de folga. Preso dos dois lados, fica parado. Os itens do chão não o seguram.
+- **Vida 1:** cai com 1 Bote no tamanho e na velocidade iniciais (ver "Investida" e "Vida dos inimigos"). O Bote atravessa o faxineiro que morre.
+- **Morte:** toca a animação de morrer (0,33 s), fica **1 s** caído e some. Desde a morte, nada colide com o corpo.
+- **Fora de uma onda**, ele para e fica na animação parada. Na pausa e na escolha de oferta, também para, junto com o resto do jogo.
+- **Visual:** o funcionário do Mini Shop (`character-employee`), na escala 1: cerca de 0,72 m de altura, perto do Carniça no começo (0,67 m de largura).
+
+Os valores ficam no asset `Assets/Dados/Inimigos/Faxineiro` (*Velocidade* 1,5, *Folga Para Virar* 0,1 e *Tempo Caido* 1) e podem ser ajustados no Inspector.
+
+**Código** (`Assets/Scripts/Inimigos/`):
+- `RondaDoFaxineiro` (C# puro, testada em EditMode): `Sentido` (+1 leste, −1 oeste), `Parado` e `Passo(distancia, livreAFrente, livreAtras, folga)`, que devolve o deslocamento em x.
+  - Se o passo deixaria menos que a folga à frente, ele vira e anda no outro sentido.
+  - Nunca anda mais que o espaço livre menos a folga, e vira no máximo uma vez por passo.
+  - Valores inválidos geram `ArgumentException`. O espaço livre pode ser infinito.
+- `DefinicaoFaxineiro` (ScriptableObject, menu *Create > Coletor de Cristais > Definição de Faxineiro*): *Velocidade*, *Folga Para Virar* e *Tempo Caido*.
+- `Faxineiro` (`MonoBehaviour`, exige `CapsuleCollider` e `VidaDoInimigo`):
+  - **Medida e movimento:** `EspacoLivre(sentido, alcance)` mede, com um `CapsuleCast` do próprio colisor, quanto ele pode andar até algo sólido (infinito se não houver nada no alcance). Ignora os gatilhos, os próprios colisores e as superfícies viradas para cima (o piso). `Andar(segundos)` anda a ronda pelo `transform`, sem física, e o vira para o sentido em que anda. É público para testes pela CLI.
+  - **Fora de uma onda:** com um `ControladorDoNivel` no pai, ele só anda durante uma onda (`EmJogo`). Sem nível no pai, anda sempre.
+  - **Animator do modelo:** o bool `Andando` e o gatilho `Morrer`.
+  - **Morte:** escuta `VidaDoInimigo.Morreu`, desliga o colisor e some depois de `DuracaoDoCorpo`: a animação de morrer (campo *Animacao De Morrer*) mais o *Tempo Caido*.
+  - Sem definição, registra um erro e não anda.
+
+**Prefab** (`Assets/Prefabs/Faxineiro.prefab`):
+- **Raiz:** `CapsuleCollider` (raio 0,22 m, altura 0,72 m, com a base a 0,05 m do chão, para a medida não contar o piso), `Rigidbody` cinemático (o colisor se move), `VidaDoInimigo` (*Vida Maxima* 1) e `Faxineiro` (*Definicao* `Faxineiro`, *Animador* o do `Modelo` e *Animacao De Morrer* `die`).
+- **Filho `Modelo`:** o FBX `character-employee`, com um `Animator` (controlador `Assets/Animacoes/Faxineiro`, sem *Root Motion*).
+- O Animator Controller tem os estados `Parado` (`idle`, o padrão), `Andando` (`walk`) e `Morrendo` (`die`). `Parado` e `Andando` trocam pelo bool `Andando`, em 0,1 s, e qualquer estado vai para `Morrendo` pelo gatilho `Morrer`.
+- No *Model Importer* do `character-employee` (aba *Animation*), `walk` e `idle` estão com *Loop Time* ligado. O rig é `Generic`, sem avatar.
+
+**Decisões técnicas:**
+- O faxineiro anda pelo `transform`, e não com um `CharacterController`, porque ele para antes de encostar em qualquer coisa. Assim, ele não sobe no Carniça, o problema do *Step Offset* em "Vida dos inimigos".
+- A ronda mede o espaço a cada quadro, então um obstáculo que aparece na frente (ex.: o Carniça) também o faz virar. Contra o Carniça, a folga medida em Play Mode foi de cerca de 8 cm, um pouco menor que os 10 cm da *Folga Para Virar*.
 
 ## Ímã
 **Como funciona no jogo:** o ímã é a primeira habilidade passiva. Ele começa bloqueado e é liberado, até o fim da partida, ao pegar a rosquinha. Depois disso, sem botão, os itens perto do personagem são puxados até ele e coletados normalmente (pelo mesmo trigger de sempre). Cada tipo de item tem um nível de atração (`AtracaoDoIma` na definição):
