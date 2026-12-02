@@ -243,7 +243,17 @@ namespace ColetorDeCristais.Testes.Nivel
                         var arquivo = PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(modelo.GetChild(0).gameObject);
                         Assert.AreEqual(modelos[i].Caminho, arquivo, nome);
                         var desenho = Desenho(modelo);
-                        Assert.AreEqual(modelos[i].Altura, desenho.min.y, 1e-3f, $"{nome}: altura do modelo {i}");
+                        if (modelos[i].AteOTopoDaParede)
+                        {
+                            Assert.AreEqual(MontadorDoMercadinho.AlturaDoDesenhoDaParede, desenho.max.y, 1e-3f,
+                                $"{nome}: topo do modelo {i}");
+                            Assert.That(desenho.min.y, Is.GreaterThan(0f), $"{nome}: modelo {i} fora do chão");
+                        }
+                        else
+                        {
+                            Assert.AreEqual(modelos[i].Altura, desenho.min.y, 1e-3f, $"{nome}: altura do modelo {i}");
+                        }
+
                         Assert.That(desenho.min.x, Is.GreaterThanOrEqualTo(area.Minimo.x - 2e-3f), $"{nome}: modelo {i}");
                         Assert.That(desenho.max.x, Is.LessThanOrEqualTo(area.Maximo.x + 2e-3f), $"{nome}: modelo {i}");
                         Assert.That(desenho.min.z, Is.GreaterThanOrEqualTo(area.Minimo.y - 2e-3f), $"{nome}: modelo {i}");
@@ -261,6 +271,47 @@ namespace ColetorDeCristais.Testes.Nivel
                         }
                     }
                 }
+            }
+            finally
+            {
+                EditorSceneManager.ClosePreviewScene(cena);
+            }
+        }
+
+        [Test]
+        public void Cena_EspelhoDoBanheiro_ComOMesmoTamanho_DoTopoDaParedeParaBaixo()
+        {
+            var cena = EditorSceneManager.OpenPreviewScene(MontadorDoMercadinho.CaminhoDaCena);
+            try
+            {
+                var objetos = cena.GetRootGameObjects().SelectMany(raiz => raiz.GetComponentsInChildren<Transform>(true)).ToList();
+                var paredes = objetos.Where(objeto => objeto.name == "wall").Select(objeto => objeto.GetComponent<MeshRenderer>())
+                    .ToList();
+                Assert.That(paredes, Is.Not.Empty);
+                foreach (var parede in paredes)
+                {
+                    Assert.AreEqual(MontadorDoMercadinho.AlturaDoDesenhoDaParede, parede.bounds.max.y, 1e-3f, "topo da parede");
+                }
+
+                var espelho = Desenho(objetos.Single(objeto => objeto.name == "Modelo_bathroomMirror"));
+                var pia = Desenho(objetos.Single(objeto => objeto.name == "Modelo_bathroomSink"));
+                var modelo = MontadorDoMercadinho.MoveisDasAreas(new PlantaDoMercadinho()).SelectMany(movel => movel.Modelos)
+                    .Single(m => m.Caminho.EndsWith("/bathroomMirror.fbx"));
+                Assert.IsTrue(modelo.AteOTopoDaParede);
+                var temporario = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(modelo.Caminho));
+                try
+                {
+                    var tamanho = Desenho(temporario.transform).size.y * modelo.Escala;
+                    Assert.AreEqual(tamanho, espelho.size.y, 1e-3f, "mesmo tamanho");
+                }
+                finally
+                {
+                    Object.DestroyImmediate(temporario);
+                }
+
+                Assert.AreEqual(MontadorDoMercadinho.AlturaDoDesenhoDaParede, espelho.max.y, 1e-3f, "até o topo da parede");
+                Assert.That(espelho.min.y, Is.LessThan(pia.max.y), "a parte de baixo fica atrás da pia");
+                Assert.AreEqual(PlantaDoMercadinho.ZDaParedeNorte, espelho.max.z, 1e-3f, "encostado na parede");
             }
             finally
             {

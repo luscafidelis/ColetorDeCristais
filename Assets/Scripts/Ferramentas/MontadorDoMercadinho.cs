@@ -52,6 +52,9 @@ namespace ColetorDeCristais.Ferramentas
         /// </summary>
         public const float DistanciaDoCronometroAoTopo = 8f;
 
+        /// <summary>Altura do desenho das paredes: o modelo <c>wall</c> da Kenney, sem escala em Y.</summary>
+        public const float AlturaDoDesenhoDaParede = 1f;
+
         /// <summary>Caminho dos valores da câmera da cena.</summary>
         public const string CaminhoDaCamera = "Assets/Dados/Camera/Mercadinho.asset";
 
@@ -108,7 +111,7 @@ namespace ColetorDeCristais.Ferramentas
             ("Pia", new[]
             {
                 new ModeloDoMovel(PastaDosMoveis + "bathroomSink", 0.14f, 0f),
-                new ModeloDoMovel(PastaDosMoveis + "bathroomMirror", 0.14f, 0f, 0.8f, true),
+                new ModeloDoMovel(PastaDosMoveis + "bathroomMirror", 0.14f, 0f, naParede: true, ateOTopoDaParede: true),
             }),
             ("Lixeira", new[] { new ModeloDoMovel(PastaDosMoveis + "trashcan", 0.13f, 0f) }),
         };
@@ -135,15 +138,20 @@ namespace ColetorDeCristais.Ferramentas
             /// <param name="caminho">Caminho do modelo, sem a extensão.</param>
             /// <param name="escala">Escala, além da que o modelo já tem.</param>
             /// <param name="giro">Giro em Y, em graus, além do que o modelo já tem.</param>
-            /// <param name="altura">Altura do ponto mais baixo do modelo.</param>
+            /// <param name="altura">Altura do ponto mais baixo do modelo. Não vale com <paramref name="ateOTopoDaParede"/>.</param>
             /// <param name="naParede">Encostado na parede norte, e não no meio do móvel.</param>
-            public ModeloDoMovel(string caminho, float escala, float giro, float altura = 0f, bool naParede = false)
+            /// <param name="ateOTopoDaParede">
+            /// Com o ponto mais alto no topo do desenho da parede (<see cref="AlturaDoDesenhoDaParede"/>), sem mudar o tamanho.
+            /// </param>
+            public ModeloDoMovel(string caminho, float escala, float giro, float altura = 0f, bool naParede = false,
+                bool ateOTopoDaParede = false)
             {
                 Caminho = caminho + ".fbx";
                 Escala = escala;
                 Giro = giro;
                 Altura = altura;
                 NaParede = naParede;
+                AteOTopoDaParede = ateOTopoDaParede;
             }
 
             /// <summary>Caminho do modelo.</summary>
@@ -160,6 +168,11 @@ namespace ColetorDeCristais.Ferramentas
 
             /// <summary>Se fica encostado na parede norte, e não no meio do móvel.</summary>
             public bool NaParede { get; }
+
+            /// <summary>
+            /// Se o ponto mais alto fica no topo do desenho da parede. Nesse caso, a <see cref="Altura"/> não vale.
+            /// </summary>
+            public bool AteOTopoDaParede { get; }
         }
 
         /// <summary>O que cada tipo de peça derruba (um item é sorteado quando há mais de um).</summary>
@@ -778,7 +791,8 @@ namespace ColetorDeCristais.Ferramentas
             {
                 var meio = (minimo + maximo) * 0.5f;
                 var z = modelo.NaParede ? area.Tamanho.y * 0.5f - maximo.z : -meio.z;
-                emVolta.transform.localPosition += new Vector3(-meio.x, modelo.Altura - movel.localPosition.y - minimo.y, z);
+                var y = modelo.AteOTopoDaParede ? AlturaDoDesenhoDaParede - maximo.y : modelo.Altura - minimo.y;
+                emVolta.transform.localPosition += new Vector3(-meio.x, y - movel.localPosition.y, z);
             }
         }
 

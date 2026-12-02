@@ -967,6 +967,18 @@ Em Play Mode, pela CLI, com os carrinhos e as ofertas desligados, as ondas 2 e 3
 
 Em Play Mode, pela CLI, com os carrinhos desligados, o começo da partida foi fotografado em 16:9, 16:10 e 4:3 nas duas cenas. No Mercadinho, o texto ocupa de 8 a 61 pixels do topo, e todos os cartazes aparecem inteiros. Na Arena, ele continua de 60 a 113. Nenhum erro ou aviso apareceu no Console. O cronômetro ainda não foi conferido durante uma partida inteira, com a câmera em outras posições.
 
+### Espelho do banheiro mais baixo
+
+![O Carniça no banheiro. Na parede norte, o espelho termina no topo da parede, e a parte de baixo dele fica atrás da pia](docs/atualizacoes/espelho-mais-baixo.png)
+
+**Para quem joga:** o espelho do banheiro desceu e não passa mais do topo da parede. Ele tem o mesmo tamanho e vai de 0,39 m até o topo, a 1 m. A parte de baixo e a prateleira dele ficam atrás da pia, que vai até 0,78 m.
+
+**Por dentro:** o `ModeloDoMovel` do `MontadorDoMercadinho` pode ficar com o ponto mais alto no topo do desenho da parede, a `AlturaDoDesenhoDaParede`, em vez de ter a altura do ponto mais baixo. O espelho usa essa opção. Uma montagem nova do Mercadinho mudou só a posição dele. Desta vez, só essa posição foi aplicada à cena, que mudou em uma linha.
+
+**Validação:** 1392 testes EditMode passando (eram 1391). O teste novo confere na cena o topo das paredes, o tamanho do espelho igual ao do modelo, o topo dele no topo da parede, a parte de baixo atrás da pia e o espelho encostado na parede. O teste dos móveis passou a aceitar modelos que vão até o topo da parede.
+
+Em Play Mode, pela CLI, com os carrinhos desligados, o banheiro foi fotografado com a câmera do jogo. As medidas do espelho e da pia na partida são as descritas acima, e nenhum erro ou aviso apareceu no Console.
+
 ---
 
 ## Como registrar uma nova atualização
