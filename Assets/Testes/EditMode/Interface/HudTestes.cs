@@ -156,6 +156,13 @@ namespace ColetorDeCristais.Testes.Interface
         }
 
         [Test]
+        public void Mensagem_NaLutaComOChefe_Vazia()
+        {
+            Assert.AreEqual(string.Empty, HudDaPartida.TextoDaMensagem(EstadoDaPartida.LutaComChefe, 1, false));
+            Assert.AreEqual(string.Empty, HudDaPartida.TextoDaMensagem(EstadoDaPartida.LutaComChefe, 1, true));
+        }
+
+        [Test]
         public void Mensagens_SoMostramATeclaDepoisDaEspera()
         {
             StringAssert.DoesNotContain("qualquer tecla", HudDaPartida.TextoDaMensagem(EstadoDaPartida.Vitoria, 3, false));

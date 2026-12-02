@@ -15,7 +15,7 @@ namespace ColetorDeCristais.Nivel
     /// <item>Fica na raiz do nível; <see cref="CarrinhoVaiEVem"/> e <see cref="PrateleiraSecreta"/> o acham no pai.</item>
     /// <item>A queda (<see cref="RegraDeQueda"/>) é conferida no <c>LateUpdate</c>, depois da investida andar no quadro,
     /// e só durante uma onda. Ao cair, registra a derrota na partida e afunda o personagem no vão.</item>
-    /// <item>Fora de uma onda, os carrinhos param (<see cref="EmJogo"/>).</item>
+    /// <item>Fora de uma onda e da luta com um chefe, os carrinhos param (<see cref="EmJogo"/>).</item>
     /// </list>
     /// </remarks>
     public class ControladorDoNivel : MonoBehaviour
@@ -62,8 +62,11 @@ namespace ColetorDeCristais.Nivel
         /// <summary>Indica se o personagem caiu no vão.</summary>
         public bool Caiu { get; private set; }
 
-        /// <summary>Indica se o jogo está correndo (numa onda, ou sem partida na cena).</summary>
-        public bool EmJogo => partida == null || partida.Ciclo == null || partida.Ciclo.EmOnda;
+        /// <summary>
+        /// Indica se o jogo está correndo: numa onda, na luta com um chefe (<see cref="CicloDaPartida.EmJogo"/>) ou sem
+        /// partida na cena.
+        /// </summary>
+        public bool EmJogo => partida == null || partida.Ciclo == null || partida.Ciclo.EmJogo;
 
         private void Awake()
         {

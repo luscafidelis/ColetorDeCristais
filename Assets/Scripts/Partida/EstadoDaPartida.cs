@@ -17,5 +17,11 @@ namespace ColetorDeCristais.Partida
 
         /// <summary>O jogador foi derrotado (ex.: vida zerada).</summary>
         Derrota = 4,
+
+        /// <summary>
+        /// O tempo de uma onda com luta acabou e o chefe dela está em cena: o jogador continua jogando, com o cronômetro
+        /// parado, até o chefe morrer.
+        /// </summary>
+        LutaComChefe = 5,
     }
 }

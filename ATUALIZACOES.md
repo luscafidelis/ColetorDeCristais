@@ -1010,7 +1010,19 @@ Em Play Mode, pela CLI, com os carrinhos desligados, os dois cantos da frente fo
 - **Toque:** encostar num faxineiro fora do Bote tira 1/12 do tamanho e joga o Carniça 1,5 m para trás, com o resto igual à batida de um carrinho. A partir do tamanho 1,5, o Carniça come o faxineiro só de encostar. Um bloqueio pronto da barreira de gelo segura o toque, e perto dela o faxineiro anda 50% mais devagar.
 - **Bote:** 1 Bote derruba o faxineiro. Morto ou comido, ele derruba 1 carne e, com a mesma chance, um produto ou 2 cristais de experiência. Ele não dá experiência própria. O corpo fica 1 s caído e some.
 - **Carrinhos:** empurram o faxineiro, sem dano. Sem espaço atrás dele, o carrinho volta.
-- Fora das ondas, eles param, e os vivos continuam na onda seguinte.
+- Fora das ondas e da luta com o chefe, eles param, e os vivos continuam na onda seguinte.
+
+**Chefe faxineiro:** é o chefe da onda 1 do Mercadinho e o primeiro chefe que luta.
+- Quando o tempo da onda 1 acaba, ele entra fora da tela, num lugar livre do salão.
+- O jogo continua: o Carniça anda, dá o Bote, coleta e leva dano, e os carrinhos andam. O cronômetro fica em 0:00, sem mensagem no centro da tela, e a câmera continua no Carniça. Uma tecla não vence o chefe.
+- Ele tem 2× o tamanho do faxineiro (cerca de 1,44 m) e vida 3. No tamanho e na velocidade iniciais, cai com 3 Botes; com o Carniça maior ou mais rápido, com menos. Ronda, persegue e machuca como os outros.
+- Ele não pode ser comido só de encostar: um Carniça grande também leva a batida fraca.
+- Morto, derruba 4 carnes, sem drop aleatório, e a onda 2 começa na hora. Perder durante a luta é derrota, como numa onda.
+- Os chefes das ondas 2 e 3 do Mercadinho e os da Arena continuam como antes: qualquer tecla conta como vitória.
+
+![A luta com o chefe faxineiro no salão norte, com o cronômetro da onda 1 em 0:00. O chefe, um faxineiro com o dobro do tamanho, está perto do Carniça](docs/atualizacoes/chefe-faxineiro-luta.png)
+
+![Logo depois da luta, já na onda 2: o chefe faxineiro caído, com as 4 carnes que derrubou em volta dele, e o Carniça ao lado](docs/atualizacoes/chefe-faxineiro-carnes.png)
 
 **Por dentro:**
 - **Faxineiro:** o prefab `Faxineiro` usa o `character-employee` do Mini Shop, com as animações de andar, parar e morrer. Ele anda pelo `transform` e mede o espaço com um `CapsuleCast`. As regras ficam em C# puro: `RondaDoFaxineiro`, `PerseguicaoDoFaxineiro`, `ToqueDoFaxineiro` e `ItensDoFaxineiro`. Os valores estão no asset `Faxineiro`.
@@ -1018,8 +1030,10 @@ Em Play Mode, pela CLI, com os carrinhos desligados, os dois cantos da frente fo
 - **Itens:** o `DropDoFaxineiro` sorteia e derruba os itens com a `QuedaDoItem`.
 - **Carrinhos:** o `CarrinhoVaiEVem` chama `Faxineiro.SerEmpurrado`, que limita o empurrão ao espaço livre (`Empurrao.Limitar`).
 - **Reaparecimento:** a `RegraDoReaparecimento` decide a hora, e o `ReaparecimentoDosFaxineiros`, no objeto `Nivel`, acha o lugar e cria o faxineiro. Os valores estão no asset `ReaparecimentoDosFaxineiros`. O `MontadorDoMercadinho` liga o componente a cada montagem. Desta vez, só essa configuração do montador foi aplicada à cena.
+- **Luta com o chefe:** a `DefinicaoPartida` ganhou *Ondas Com Luta* (no Mercadinho, a onda 1). No fim de uma dessas ondas, o `CicloDaPartida` vai para o estado `LutaComChefe`, e não para `ChefeDaOnda`. O `EmJogo` vale na onda e na luta, e a pausa, as ofertas, os avisos dos itens, o nível e os faxineiros passaram a usá-lo.
+- **Chefe faxineiro:** o `ReaparecimentoDosFaxineiros` traz o chefe (*Prefab Do Chefe* do asset) fora da tela e, quando ele morre, chama `ControladorDaPartida.VencerLuta`, que começa a onda seguinte com os itens novos. Sem chefe para trazer, a luta acaba na hora, com um erro no Console. O prefab `FaxineiroChefe` é uma variante do `Faxineiro`, com escala 2 e vida 3, e o asset `FaxineiroChefe` desliga o drop aleatório e o *Pode Ser Comido*.
 
-**Validação:** 1606 testes EditMode passando (eram 1412). Os novos conferem a ronda, a perseguição, o toque, os itens, o empurrão dos carrinhos e o reaparecimento, com os valores inválidos, além do prefab, dos assets e da cena do Mercadinho.
+**Validação:** 1642 testes EditMode passando (eram 1412). Os novos conferem a ronda, a perseguição, o toque, os itens, o empurrão dos carrinhos, o reaparecimento e a luta com o chefe, com os valores inválidos, além dos prefabs, dos assets e da cena do Mercadinho.
 
 Em Play Mode, pela CLI, os faxineiros foram criados ou postos no lugar por código:
 - **Ronda:** andou 6 m em 4 s e virou antes das paredes, dos móveis e do Carniça parado, com cerca de 8 cm de folga. Na pausa e no chefe, parou.
@@ -1028,8 +1042,10 @@ Em Play Mode, pela CLI, os faxineiros foram criados ou postos no lugar por códi
 - **Perseguição:** começou a 2,98 m, alcançou e bateu no Carniça parado, desistiu a 5 m e não perseguiu com uma parede no caminho.
 - **Carrinhos:** o faxineiro foi empurrado sem dano e sem entrar no carrinho nem nas paredes. Contra uma parede de teste, o carrinho voltou.
 - **Reaparecimento:** na onda 1, ninguém entrou. Na onda 2, entraram aos 0, 20 e 40 s, todos fora da vista da câmera, longe do Carniça e sem nada sólido no lugar. A vez dos 60 s se perdeu com 3 vivos, e, depois de uma morte, a dos 80 s criou outro. No chefe da onda 2, ninguém entrou, e os vivos pararam. Na onda 3, o relógio continuou e criou o seguinte perto dos 18 s.
+- **Luta com o chefe:** a onda 1 acabou pelo cronômetro, e o chefe entrou fora da vista, longe do Carniça e sem nada sólido no lugar, com escala 2 e vida 3. Durante a luta, os controles continuaram ligados, os carrinhos andaram, o cronômetro ficou em 0:00, o centro da tela ficou sem mensagem, o Bote funcionou e o `Continuar`, que qualquer tecla chama, foi ignorado.
+- **Chefe faxineiro:** posto no salão por código, ele perseguiu e bateu no Carniça, que perdeu 1/12. Com o Carniça no tamanho 2, ele também bateu, sem ser comido. No tamanho inicial, cada Bote tirou 1 de vida, e o terceiro o derrubou. Caíram 4 carnes a 0,5 m dele, sem produto nem cristal, a onda 2 começou na hora e o reaparecimento criou o primeiro faxineiro dela. Numa rodada à parte, a derrota durante a luta desligou os controles.
 
-A imagem acima é da câmera do jogo, com o faxineiro posto no salão por código. Nos testes em Play Mode, nenhum erro ou aviso apareceu no Console. O faxineiro ainda não foi conferido com o teclado e o controle de verdade.
+As imagens são da câmera do jogo. Na primeira, o faxineiro foi posto no salão por código; nas do chefe, ele entrou pela luta e depois foi posto perto do Carniça por código. Nos testes em Play Mode, nenhum erro ou aviso apareceu no Console. O faxineiro e o chefe ainda não foram conferidos com o teclado e o controle de verdade.
 
 ---
 

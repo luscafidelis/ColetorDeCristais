@@ -87,7 +87,9 @@ namespace ColetorDeCristais.Testes.Nivel
                 Assert.IsFalse(ciclo.Atualizar(149.5f), $"onda {onda} aos 149,5 s");
                 Assert.IsTrue(ciclo.EmOnda, $"onda {onda} aos 149,5 s");
                 Assert.IsTrue(ciclo.Atualizar(0.5f), $"onda {onda} aos 150 s");
-                Assert.AreEqual(onda < 3 ? EstadoDaPartida.ChefeDaOnda : EstadoDaPartida.ChefeDaArena, ciclo.Estado);
+                var esperado = onda == 1 ? EstadoDaPartida.LutaComChefe
+                    : onda < 3 ? EstadoDaPartida.ChefeDaOnda : EstadoDaPartida.ChefeDaArena;
+                Assert.AreEqual(esperado, ciclo.Estado, "luta só com o chefe da onda 1");
                 ciclo.DerrotarChefe();
             }
 

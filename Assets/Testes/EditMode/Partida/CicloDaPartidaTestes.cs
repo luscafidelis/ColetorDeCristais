@@ -5,7 +5,7 @@ using NUnit.Framework;
 namespace ColetorDeCristais.Testes.Partida
 {
     /// <summary>
-    /// Testes do <see cref="CicloDaPartida"/> (cronômetro, ondas, chefes, vitória, derrota e recomeço),
+    /// Testes do <see cref="CicloDaPartida"/> (cronômetro, ondas, chefes, luta com o chefe, vitória, derrota e recomeço),
     /// de <see cref="ParametrosDaPartida"/> e da formatação do cronômetro.
     /// O cenário "do jogo" usa os valores do asset <c>Partida</c>, o da Arena: 3 ondas de 120 s.
     /// </summary>
@@ -13,6 +13,7 @@ namespace ColetorDeCristais.Testes.Partida
     {
         private const float Tolerancia = 0.0001f;
         private static readonly ParametrosDaPartida DoJogo = new ParametrosDaPartida(120f, 3);
+        private static readonly ParametrosDaPartida ComLutaNaUm = new ParametrosDaPartida(120f, 3, new[] { 1 });
 
         private static void PassarOTempo(CicloDaPartida ciclo, float total, float passo)
         {
@@ -196,6 +197,128 @@ namespace ColetorDeCristais.Testes.Partida
             Assert.AreEqual(1, ciclo.Onda);
             Assert.AreEqual(120f, ciclo.TempoRestante);
             Assert.IsTrue(ciclo.EmOnda);
+        }
+
+        // --- Luta com o chefe ---
+
+        [Test]
+        public void OndaComLuta_FimDoTempo_VemALuta_EOJogoContinua()
+        {
+            var ciclo = new CicloDaPartida(ComLutaNaUm);
+
+            Assert.IsTrue(ciclo.Atualizar(120f));
+
+            Assert.AreEqual(EstadoDaPartida.LutaComChefe, ciclo.Estado);
+            Assert.IsTrue(ciclo.EmLuta);
+            Assert.IsTrue(ciclo.EmJogo);
+            Assert.IsFalse(ciclo.EmOnda);
+            Assert.IsFalse(ciclo.EmChefe, "a luta não é a vez de um chefe que espera tecla");
+            Assert.IsFalse(ciclo.Encerrada);
+            Assert.AreEqual(1, ciclo.Onda);
+            Assert.AreEqual(0f, ciclo.TempoRestante);
+        }
+
+        [Test]
+        public void Luta_OTempoNaoPassa_ENaoAcabaSozinha()
+        {
+            var ciclo = new CicloDaPartida(ComLutaNaUm);
+            ciclo.Atualizar(120f);
+
+            Assert.IsFalse(ciclo.Atualizar(30f));
+            Assert.IsFalse(ciclo.EncerrarOnda());
+
+            Assert.IsTrue(ciclo.EmLuta);
+            Assert.AreEqual(0f, ciclo.TempoRestante);
+        }
+
+        [Test]
+        public void EncerrarOnda_NaOndaComLuta_VemALuta()
+        {
+            var ciclo = new CicloDaPartida(ComLutaNaUm);
+
+            Assert.IsTrue(ciclo.EncerrarOnda());
+
+            Assert.IsTrue(ciclo.EmLuta);
+        }
+
+        [Test]
+        public void LutaVencida_ComecaAProximaOnda_EAsOutrasSaoComoAntes()
+        {
+            var ciclo = new CicloDaPartida(ComLutaNaUm);
+            ciclo.Atualizar(120f);
+
+            Assert.IsTrue(ciclo.DerrotarChefe());
+            Assert.AreEqual(2, ciclo.Onda);
+            Assert.IsTrue(ciclo.EmOnda);
+            Assert.AreEqual(120f, ciclo.TempoRestante);
+
+            ciclo.Atualizar(120f);
+            Assert.AreEqual(EstadoDaPartida.ChefeDaOnda, ciclo.Estado, "a onda 2 não tem luta");
+            ciclo.DerrotarChefe();
+            ciclo.Atualizar(120f);
+            Assert.AreEqual(EstadoDaPartida.ChefeDaArena, ciclo.Estado);
+        }
+
+        [Test]
+        public void DerrotarJogador_NaLuta_EncerraComDerrota()
+        {
+            var ciclo = new CicloDaPartida(ComLutaNaUm);
+            ciclo.Atualizar(120f);
+
+            Assert.IsTrue(ciclo.DerrotarJogador());
+
+            Assert.AreEqual(EstadoDaPartida.Derrota, ciclo.Estado);
+            Assert.IsFalse(ciclo.EmJogo);
+            Assert.IsFalse(ciclo.DerrotarChefe());
+        }
+
+        [Test]
+        public void EmJogo_SoNaOndaENaLuta()
+        {
+            var ciclo = new CicloDaPartida(DoJogo);
+            Assert.IsTrue(ciclo.EmJogo);
+
+            ciclo.Atualizar(120f);
+            Assert.IsFalse(ciclo.EmJogo, "chefe da onda");
+            Assert.IsFalse(ciclo.EmLuta);
+
+            ciclo.DerrotarJogador();
+            Assert.IsFalse(ciclo.EmJogo, "derrota");
+        }
+
+        [Test]
+        public void Reiniciar_DaLuta_VoltaParaAOnda1()
+        {
+            var ciclo = new CicloDaPartida(ComLutaNaUm);
+            ciclo.Atualizar(120f);
+
+            ciclo.Reiniciar();
+
+            Assert.IsTrue(ciclo.EmOnda);
+            Assert.AreEqual(1, ciclo.Onda);
+            Assert.AreEqual(120f, ciclo.TempoRestante);
+        }
+
+        [Test]
+        public void OndasComLuta_SemRepetir_ENulaEhNenhuma()
+        {
+            var parametros = new ParametrosDaPartida(120f, 4, new[] { 2, 1, 2 });
+
+            CollectionAssert.AreEqual(new[] { 2, 1 }, parametros.OndasComLuta);
+            Assert.IsTrue(parametros.TemLuta(1));
+            Assert.IsTrue(parametros.TemLuta(2));
+            Assert.IsFalse(parametros.TemLuta(3));
+            Assert.IsEmpty(new ParametrosDaPartida(120f, 3).OndasComLuta);
+            Assert.IsEmpty(default(ParametrosDaPartida).OndasComLuta);
+            Assert.IsFalse(default(ParametrosDaPartida).TemLuta(1));
+        }
+
+        [Test]
+        public void OndasComLuta_ForaDaFaixa_LancamExcecao()
+        {
+            Assert.Throws<ArgumentException>(() => new ParametrosDaPartida(120f, 3, new[] { 0 }));
+            Assert.Throws<ArgumentException>(() => new ParametrosDaPartida(120f, 3, new[] { 3 }), "o chefe da arena não luta");
+            Assert.Throws<ArgumentException>(() => new ParametrosDaPartida(120f, 1, new[] { 1 }));
         }
 
         // --- Validação ---

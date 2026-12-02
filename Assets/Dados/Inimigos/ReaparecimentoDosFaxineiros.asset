@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: ReaparecimentoDosFaxineiros
   m_EditorClassIdentifier: ColetorDeCristais::ColetorDeCristais.Inimigos.DefinicaoReaparecimento
   prefab: {fileID: 3599405628949718564, guid: 3cdde0876e0cede40b3610ad63a5de52, type: 3}
+  prefabDoChefe: {fileID: 2535764950018160317, guid: daf5ae9d12fe9344b98e52db1a914138, type: 3}
   primeiraOnda: 2
   intervalo: 20
   maximoDeVivos: 3

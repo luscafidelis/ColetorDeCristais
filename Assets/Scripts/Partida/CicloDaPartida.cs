@@ -11,6 +11,8 @@ namespace ColetorDeCristais.Partida
     /// <item>Começa na onda 1, com o tempo cheio. O tempo só corre em <see cref="EstadoDaPartida.EmOnda"/>.</item>
     /// <item>Quando o tempo acaba (ou a onda é encerrada antes, por <see cref="EncerrarOnda"/>), vem o chefe: o da onda,
     /// ou o da arena na última onda.</item>
+    /// <item>Numa onda com luta (<see cref="ParametrosDaPartida.OndasComLuta"/>), o chefe da onda luta em cena
+    /// (<see cref="EstadoDaPartida.LutaComChefe"/>): o jogador continua jogando, e o tempo fica em zero.</item>
     /// <item><see cref="DerrotarChefe"/> passa para a próxima onda (tempo cheio) ou, depois do chefe da arena, para a vitória.</item>
     /// <item><see cref="DerrotarJogador"/> leva à derrota (ex.: vida zerada) a partir de qualquer fase em jogo.</item>
     /// <item>Vitória e derrota encerram a partida; <see cref="Reiniciar"/> volta ao começo.</item>
@@ -42,8 +44,17 @@ namespace ColetorDeCristais.Partida
         /// <summary>Indica se o jogador está jogando uma onda (cronômetro correndo).</summary>
         public bool EmOnda => Estado == EstadoDaPartida.EmOnda;
 
-        /// <summary>Indica se é a vez de um chefe (da onda ou da arena).</summary>
+        /// <summary>
+        /// Indica se é a vez de um chefe que ainda não luta (da onda ou da arena): o jogo para e espera uma tecla. A luta
+        /// com um chefe em cena não conta (<see cref="EmLuta"/>).
+        /// </summary>
         public bool EmChefe => Estado == EstadoDaPartida.ChefeDaOnda || Estado == EstadoDaPartida.ChefeDaArena;
+
+        /// <summary>Indica se o chefe da onda está lutando em cena (cronômetro parado em zero).</summary>
+        public bool EmLuta => Estado == EstadoDaPartida.LutaComChefe;
+
+        /// <summary>Indica se o jogador está jogando: numa onda ou na luta com um chefe.</summary>
+        public bool EmJogo => EmOnda || EmLuta;
 
         /// <summary>Indica se a partida acabou (vitória ou derrota).</summary>
         public bool Encerrada => Estado == EstadoDaPartida.Vitoria || Estado == EstadoDaPartida.Derrota;
@@ -72,13 +83,13 @@ namespace ColetorDeCristais.Partida
                 return false;
             }
 
-            Estado = Onda < _parametros.QuantidadeDeOndas ? EstadoDaPartida.ChefeDaOnda : EstadoDaPartida.ChefeDaArena;
+            Estado = EstadoDoChefe();
             return true;
         }
 
         /// <summary>
         /// Encerra a onda atual agora (ex.: quando o jogador coletou tudo): zera o tempo e passa para o
-        /// chefe, como se o tempo tivesse acabado. Sem efeito fora de uma onda.
+        /// chefe (ou para a luta com ele), como se o tempo tivesse acabado. Sem efeito fora de uma onda.
         /// </summary>
         /// <returns><c>true</c> se a onda foi encerrada.</returns>
         public bool EncerrarOnda()
@@ -89,12 +100,24 @@ namespace ColetorDeCristais.Partida
             }
 
             TempoRestante = 0f;
-            Estado = Onda < _parametros.QuantidadeDeOndas ? EstadoDaPartida.ChefeDaOnda : EstadoDaPartida.ChefeDaArena;
+            Estado = EstadoDoChefe();
             return true;
         }
 
+        // O que vem no fim da onda atual: a luta com o chefe dela, o chefe da onda ou, na última, o chefe da arena.
+        private EstadoDaPartida EstadoDoChefe()
+        {
+            if (Onda >= _parametros.QuantidadeDeOndas)
+            {
+                return EstadoDaPartida.ChefeDaArena;
+            }
+
+            return _parametros.TemLuta(Onda) ? EstadoDaPartida.LutaComChefe : EstadoDaPartida.ChefeDaOnda;
+        }
+
         /// <summary>
-        /// Registra que o chefe atual foi derrotado: começa a próxima onda, ou, depois do chefe da arena, vem a vitória.
+        /// Registra que o chefe atual foi derrotado (na vez dele ou na luta): começa a próxima onda, ou, depois do chefe da
+        /// arena, vem a vitória.
         /// </summary>
         /// <returns><c>true</c> se começou uma nova onda; <c>false</c> se foi a vitória ou se não havia chefe.</returns>
         public bool DerrotarChefe()
@@ -102,6 +125,7 @@ namespace ColetorDeCristais.Partida
             switch (Estado)
             {
                 case EstadoDaPartida.ChefeDaOnda:
+                case EstadoDaPartida.LutaComChefe:
                     Onda++;
                     TempoRestante = _parametros.DuracaoDaOnda;
                     Estado = EstadoDaPartida.EmOnda;

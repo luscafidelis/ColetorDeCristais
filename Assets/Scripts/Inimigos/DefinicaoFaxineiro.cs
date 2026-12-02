@@ -39,6 +39,10 @@ namespace ColetorDeCristais.Inimigos
         [Min(0.01f)]
         [SerializeField] private float tamanhoParaComer = 1.5f;
 
+        [Tooltip("Se o Carniça pode comer este faxineiro só de encostar (a partir do 'Tamanho Para Comer'). Desligado, " +
+                 "só o Bote o derruba (ex.: o chefe).")]
+        [SerializeField] private bool podeSerComido = true;
+
         [Header("Perseguição")]
         [Tooltip("Distância entre as bordas, em metros, em que ele começa a perseguir o Carniça (com o caminho livre).")]
         [Min(0f)]
@@ -109,6 +113,9 @@ namespace ColetorDeCristais.Inimigos
 
         /// <summary>Menor tamanho do Carniça que come o faxineiro só de encostar.</summary>
         public float TamanhoParaComer => tamanhoParaComer;
+
+        /// <summary>Se o Carniça pode comer este faxineiro só de encostar.</summary>
+        public bool PodeSerComido => podeSerComido;
 
         /// <summary>Distância entre as bordas em que ele começa a perseguir o Carniça, em metros.</summary>
         public float DistanciaParaPerseguir => distanciaParaPerseguir;

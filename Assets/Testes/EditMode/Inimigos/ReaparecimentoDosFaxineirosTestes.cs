@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using ColetorDeCristais.Combate;
 using ColetorDeCristais.Inimigos;
 using ColetorDeCristais.Nivel;
+using ColetorDeCristais.Partida;
 using ColetorDeCristais.Testes.Apoio;
 using NUnit.Framework;
 using UnityEngine;
@@ -12,6 +13,7 @@ namespace ColetorDeCristais.Testes.Inimigos
     /// <summary>
     /// Testes do <see cref="ReaparecimentoDosFaxineiros"/> num nível de teste: a área é um retângulo de 20 × 10 m em volta
     /// da origem do nível, e a câmera, olhando de cima para a metade oeste, vê de x ≈ -10,8 a 0,8 (em relação à origem).
+    /// Também a entrada do chefe faxineiro na luta com o chefe.
     /// </summary>
     public class ReaparecimentoDosFaxineirosTestes
     {
@@ -84,6 +86,33 @@ namespace ColetorDeCristais.Testes.Inimigos
         {
             var p = faxineiro.transform.position - Origem;
             return new Vector2(p.x, p.z);
+        }
+
+        // Prepara a vida e a morte do faxineiro criado, como no Awake do jogo, sem o Animator (que em EditMode não toca).
+        private static VidaDoInimigo Acordar(Faxineiro faxineiro)
+        {
+            MontagemDeTeste.Ligar(faxineiro, "animador", null);
+            var vida = faxineiro.GetComponent<VidaDoInimigo>();
+            MontagemDeTeste.Chamar(vida, "Awake");
+            MontagemDeTeste.Chamar(faxineiro, "Awake");
+            return vida;
+        }
+
+        // Uma partida do Mercadinho (luta na onda 1) ligada ao nível de teste, com os itens novos dentro dele.
+        private ControladorDaPartida CriarPartida()
+        {
+            var objeto = new GameObject("PartidaDeTeste");
+            objeto.transform.SetParent(_raiz.transform, false);
+            var itens = new GameObject("Itens").transform;
+            itens.SetParent(objeto.transform, false);
+            var partida = objeto.AddComponent<ControladorDaPartida>();
+            MontagemDeTeste.Ligar(partida, "definicao",
+                MontagemDeTeste.Asset<DefinicaoPartida>("Assets/Dados/Partida/PartidaDoMercadinho.asset"));
+            MontagemDeTeste.Ligar(partida, "jogador", _jogador);
+            MontagemDeTeste.Ligar(partida, "grupoDeItens", itens);
+            MontagemDeTeste.Chamar(partida, "Awake");
+            MontagemDeTeste.Ligar(_raiz.GetComponent<ControladorDoNivel>(), "partida", partida);
+            return partida;
         }
 
         // Cria os faxineiros das chamadas dadas: a primeira no começo da onda 2, as outras a cada 20 s.
@@ -273,12 +302,117 @@ namespace ColetorDeCristais.Testes.Inimigos
             Assert.AreEqual(nivel, outro.GetComponent<ControladorDoNivel>());
         }
 
+        // --- Chefe ---
+
+        [Test]
+        public void TrazerChefe_ForaDaTela_NoGrupo_ComODobroDoTamanho()
+        {
+            var chefe = _reaparecimento.TrazerChefe();
+
+            Assert.IsNotNull(chefe);
+            Assert.AreEqual(chefe, _reaparecimento.Chefe);
+            Assert.AreEqual(_grupo, chefe.transform.parent);
+            Assert.AreEqual("FaxineiroChefe", chefe.name);
+            Assert.AreEqual(Vector3.one * 2f, chefe.transform.localScale);
+            Assert.AreEqual(Origem.y, chefe.transform.position.y, 0.0001f, "no chão do nível");
+            Assert.AreEqual(0, _reaparecimento.Vivos, "o chefe não conta para o reaparecimento");
+            var lugar = Local(chefe);
+            Assert.That(lugar.x, Is.InRange(-10f, 10f));
+            Assert.That(lugar.y, Is.InRange(-5f, 5f));
+            Assert.Greater(lugar.x, 0.8f + 2f * RaioDoFaxineiro + _definicao.MargemDaTela - 0.05f);
+            var vista = _camera.WorldToViewportPoint(chefe.transform.position + Vector3.up * 0.8f);
+            Assert.IsTrue(vista.x < 0f || vista.x > 1f || vista.y < 0f || vista.y > 1f, "fora da vista");
+        }
+
+        [Test]
+        public void TrazerChefe_ComUmEmCena_NaoTrazOutro()
+        {
+            Assert.IsNotNull(_reaparecimento.TrazerChefe());
+
+            Assert.IsNull(_reaparecimento.TrazerChefe());
+            Assert.AreEqual(1, _grupo.childCount);
+        }
+
+        [Test]
+        public void Chefe_ForaDaTelaELivre_ContamACapsulaMaior()
+        {
+            // A 2,65 m da origem, só a caixa do faxineiro comum já está fora da vista.
+            var perto = new Vector2(Origem.x + 2.65f, Origem.z);
+            Assert.IsTrue(_reaparecimento.ForaDaTela(perto));
+            Assert.IsFalse(_reaparecimento.ChefeForaDaTela(perto));
+            Assert.IsTrue(_reaparecimento.ChefeForaDaTela(new Vector2(Origem.x + 3.5f, Origem.z)));
+
+            // Uma parede de x = 2 a 8: o raio do chefe mais a folga é 0,54 m, e o do comum, 0,32 m.
+            var parede = Parede(new Vector2(5f, 0f), new Vector2(6f, 10f));
+            Assert.IsTrue(_reaparecimento.Livre(new Vector2(Origem.x + 8.4f, Origem.z)));
+            Assert.IsFalse(_reaparecimento.LivreParaOChefe(new Vector2(Origem.x + 8.4f, Origem.z)));
+            Assert.IsTrue(_reaparecimento.LivreParaOChefe(new Vector2(Origem.x + 8.6f, Origem.z)));
+            Object.DestroyImmediate(parede.gameObject);
+        }
+
+        [Test]
+        public void Chefe_MorreNoTerceiroDano_ESaiDeCena()
+        {
+            var chefe = _reaparecimento.TrazerChefe();
+            var vida = Acordar(chefe);
+
+            vida.ReceberDano(1f);
+            vida.ReceberDano(1f);
+            Assert.IsFalse(chefe.Morto);
+            Assert.AreEqual(chefe, _reaparecimento.Chefe);
+
+            vida.ReceberDano(1f);
+            Assert.IsTrue(chefe.Morto);
+            Assert.IsNull(_reaparecimento.Chefe);
+        }
+
+        [Test]
+        public void NaLuta_OChefeEntra_EAoMorrerComecaAOndaDois()
+        {
+            var partida = CriarPartida();
+            MontagemDeTeste.Chamar(_reaparecimento, "Update");
+            Assert.IsNull(_reaparecimento.Chefe, "durante a onda 1, ele não entra");
+
+            Assert.IsTrue(partida.Ciclo.EncerrarOnda());
+            Assert.IsTrue(partida.Ciclo.EmLuta);
+            MontagemDeTeste.Chamar(_reaparecimento, "Update");
+            var chefe = _reaparecimento.Chefe;
+            Assert.IsNotNull(chefe);
+            MontagemDeTeste.Chamar(_reaparecimento, "Update");
+            Assert.AreEqual(chefe, _reaparecimento.Chefe, "só um chefe");
+            Assert.AreEqual(1, _grupo.childCount, "nenhum faxineiro comum na luta");
+
+            var vida = Acordar(chefe);
+            vida.ReceberDano(vida.Maxima);
+
+            Assert.AreEqual(2, partida.Ciclo.Onda);
+            Assert.IsTrue(partida.Ciclo.EmOnda);
+            Assert.IsNull(_reaparecimento.Chefe);
+        }
+
+        [Test]
+        public void NaLuta_SemPrefabDoChefe_RegistraErroEAcabaALuta()
+        {
+            MontagemDeTeste.Definir(_definicao, "prefabDoChefe", null);
+            MontagemDeTeste.Chamar(_reaparecimento, "Start");
+            var partida = CriarPartida();
+            partida.Ciclo.EncerrarOnda();
+            LogAssert.Expect(LogType.Error, new System.Text.RegularExpressions.Regex("prefab do chefe"));
+
+            MontagemDeTeste.Chamar(_reaparecimento, "Update");
+
+            Assert.IsNull(_reaparecimento.TrazerChefe());
+            Assert.AreEqual(2, partida.Ciclo.Onda);
+            Assert.IsTrue(partida.Ciclo.EmOnda);
+        }
+
         [Test]
         public void AssetDoMercadinho_ComOsValoresDoJogo()
         {
             var asset = MontagemDeTeste.Asset<DefinicaoReaparecimento>("Assets/Dados/Inimigos/ReaparecimentoDosFaxineiros.asset");
 
             Assert.AreEqual(MontagemDeTeste.Asset<GameObject>("Assets/Prefabs/Faxineiro.prefab"), asset.Prefab);
+            Assert.AreEqual(MontagemDeTeste.Asset<GameObject>("Assets/Prefabs/FaxineiroChefe.prefab"), asset.PrefabDoChefe);
             Assert.AreEqual(2, asset.PrimeiraOnda);
             Assert.AreEqual(20f, asset.Intervalo);
             Assert.AreEqual(3, asset.MaximoDeVivos);

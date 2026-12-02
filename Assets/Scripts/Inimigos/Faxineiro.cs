@@ -336,8 +336,8 @@ namespace ColetorDeCristais.Inimigos
         /// <summary>
         /// Confere o toque com o Carniça e faz o que ele manda (público para testes pela CLI). Se o faxineiro andou até o
         /// Carniça durante um Bote, o contato vai primeiro para as regras do Bote
-        /// (<see cref="InvestidaDoJogador.TocarInimigo"/>). Depois, um Carniça grande o bastante o come, e um menor, fora de
-        /// um Bote, leva a batida fraca.
+        /// (<see cref="InvestidaDoJogador.TocarInimigo"/>). Depois, um Carniça grande o bastante o come (se
+        /// <see cref="DefinicaoFaxineiro.PodeSerComido"/>), e um menor, fora de um Bote, leva a batida fraca.
         /// </summary>
         /// <returns>O que o toque fez (<see cref="ReacaoAoToque.Nenhuma"/> sem nível, sem definição, morto ou sem
         /// encostar).</returns>
@@ -368,7 +368,8 @@ namespace ColetorDeCristais.Inimigos
                 return ReacaoAoToque.Nenhuma;
             }
 
-            var reacao = ToqueDoFaxineiro.Escolher(true, emBote, tratado, corpo.Tamanho.ValorFinal, definicao.TamanhoParaComer);
+            var paraComer = definicao.PodeSerComido ? definicao.TamanhoParaComer : float.PositiveInfinity;
+            var reacao = ToqueDoFaxineiro.Escolher(true, emBote, tratado, corpo.Tamanho.ValorFinal, paraComer);
             if (reacao == ReacaoAoToque.Comer)
             {
                 _vida.ReceberDano(_vida.Atual);

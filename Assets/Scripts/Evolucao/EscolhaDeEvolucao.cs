@@ -71,7 +71,8 @@ namespace ColetorDeCristais.Evolucao
 
         private ProgressoDeExperiencia Progresso => _experiencia.Progresso;
 
-        private bool EmOnda => _partida.Ciclo != null && _partida.Ciclo.EmOnda;
+        // Numa onda ou na luta com um chefe.
+        private bool EmJogo => _partida.Ciclo != null && _partida.Ciclo.EmJogo;
 
         private void Awake()
         {
@@ -120,7 +121,7 @@ namespace ColetorDeCristais.Evolucao
         {
             if (Aberta)
             {
-                if (!EmOnda)
+                if (!EmJogo)
                 {
                     Fechar(); // derrota
                 }
@@ -133,7 +134,7 @@ namespace ColetorDeCristais.Evolucao
                 LiberarEntrada();
             }
 
-            if (EmOnda && SegurandoAPartida && (_pausaDoJogador == null || !_pausaDoJogador.Aberta))
+            if (EmJogo && SegurandoAPartida && (_pausaDoJogador == null || !_pausaDoJogador.Aberta))
             {
                 AbrirProxima();
             }
@@ -144,7 +145,7 @@ namespace ColetorDeCristais.Evolucao
         /// para testes pela CLI.
         /// </summary>
         /// <param name="indice">Posição da opção na tela, a partir de zero.</param>
-        /// <returns><c>false</c> se não havia escolha aberta, se o índice não existe ou se a onda já acabou.</returns>
+        /// <returns><c>false</c> se não havia escolha aberta, se o índice não existe ou se o jogo já parou (ex.: derrota).</returns>
         public bool Escolher(int indice)
         {
             if (indice < 0 || indice >= _opcoes.Count)
@@ -152,7 +153,7 @@ namespace ColetorDeCristais.Evolucao
                 return false;
             }
 
-            if (!EmOnda)
+            if (!EmJogo)
             {
                 Fechar();
                 return false;
@@ -196,7 +197,7 @@ namespace ColetorDeCristais.Evolucao
         // Mostra a próxima escolha pendente que tiver opções; sem nenhuma, volta ao jogo.
         private void AbrirProxima()
         {
-            while (EmOnda && Progresso.EscolhasPendentes > 0)
+            while (EmJogo && Progresso.EscolhasPendentes > 0)
             {
                 try
                 {

@@ -7,7 +7,7 @@ using UnityEngine.InputSystem;
 namespace ColetorDeCristais.Partida
 {
     /// <summary>
-    /// Pausa do jogador: durante uma onda, o botão de pausa para o jogo e mostra os itens obtidos
+    /// Pausa do jogador: durante uma onda ou a luta com um chefe, o botão de pausa para o jogo e mostra os itens obtidos
     /// (<see cref="PainelDeItens"/>). O mesmo botão volta ao jogo.
     /// </summary>
     /// <remarks>
@@ -18,8 +18,8 @@ namespace ColetorDeCristais.Partida
     /// em andamento. O botão do Bote fica bloqueado e só volta no quadro seguinte ao fechamento.</item>
     /// <item>No quadro em que a pausa abre, ainda passa tempo. Por isso, a partida também confere
     /// <see cref="Aberta"/>: a onda não acaba com a pausa aberta. Uma derrota nesse quadro fecha a pausa.</item>
-    /// <item>O botão só abre a pausa se a onda já estava em andamento no quadro anterior. Assim, quando ele vale como
-    /// "qualquer tecla" para passar do chefe, não pausa a onda que começa.</item>
+    /// <item>O botão só abre a pausa se o jogo (onda ou luta) já estava em andamento no quadro anterior. Assim, quando
+    /// ele vale como "qualquer tecla" para passar do chefe, não pausa a onda que começa.</item>
     /// </list>
     /// </remarks>
     [DefaultExecutionOrder(-15)]
@@ -38,7 +38,7 @@ namespace ColetorDeCristais.Partida
         private EscolhaDeEvolucao _escolha;
         private InvestidaDoJogador _investida;
         private OpcaoDeEvolucao _avisoLido;
-        private bool _emOndaNoQuadroAnterior;
+        private bool _emJogoNoQuadroAnterior;
         private int _quadroDoFechamento = -1;
 
         /// <summary>Indica se a pausa está aberta.</summary>
@@ -47,7 +47,8 @@ namespace ColetorDeCristais.Partida
         /// <summary>A tela de pausa.</summary>
         public PainelDeItens Painel { get; private set; }
 
-        private bool EmOnda => _partida.Ciclo != null && _partida.Ciclo.EmOnda;
+        // Numa onda ou na luta com um chefe.
+        private bool EmJogo => _partida.Ciclo != null && _partida.Ciclo.EmJogo;
 
         private void Awake()
         {
@@ -91,12 +92,12 @@ namespace ColetorDeCristais.Partida
         // O quadro inteiro, com o botão à parte, para os testes.
         private void Atualizar(bool apertou)
         {
-            var emOndaAntes = _emOndaNoQuadroAnterior;
-            _emOndaNoQuadroAnterior = EmOnda;
+            var emJogoAntes = _emJogoNoQuadroAnterior;
+            _emJogoNoQuadroAnterior = EmJogo;
 
             if (Aberta)
             {
-                if (apertou || !EmOnda) // o botão ou uma derrota
+                if (apertou || !EmJogo) // o botão ou uma derrota
                 {
                     Fechar();
                 }
@@ -109,7 +110,7 @@ namespace ColetorDeCristais.Partida
                 LiberarEntrada();
             }
 
-            if (apertou && emOndaAntes)
+            if (apertou && emJogoAntes)
             {
                 Abrir();
             }
@@ -119,10 +120,11 @@ namespace ColetorDeCristais.Partida
         /// Para o jogo e mostra os itens: abre no item do cartaz lateral ou, sem ele, no último obtido. Público para
         /// testes pela CLI.
         /// </summary>
-        /// <returns><c>false</c> se a pausa já estava aberta, fora de uma onda ou com uma oferta aberta ou pendente.</returns>
+        /// <returns><c>false</c> se a pausa já estava aberta, fora de uma onda e da luta com um chefe ou com uma oferta aberta
+        /// ou pendente.</returns>
         public bool Abrir()
         {
-            if (Aberta || !isActiveAndEnabled || !EmOnda || (_escolha != null && _escolha.Ocupada))
+            if (Aberta || !isActiveAndEnabled || !EmJogo || (_escolha != null && _escolha.Ocupada))
             {
                 return false;
             }

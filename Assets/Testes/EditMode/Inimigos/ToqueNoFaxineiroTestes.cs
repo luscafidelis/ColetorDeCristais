@@ -149,6 +149,18 @@ namespace ColetorDeCristais.Testes.Inimigos
         }
 
         [Test]
+        public void QueNaoPodeSerComido_GrandeLevaABatida()
+        {
+            MontagemDeTeste.Definir(_definicao, "podeSerComido", false);
+            Tamanho(3f);
+            PorJogador(0.05f);
+
+            Assert.AreEqual(ReacaoAoToque.Bater, _faxineiro.Tocar());
+            Assert.IsFalse(_faxineiro.Morto);
+            Assert.AreEqual(3f - 1f / 12f, _corpo.Tamanho.ValorFinal, Tolerancia);
+        }
+
+        [Test]
         public void QuaseGrande_AindaLevaABatida()
         {
             Tamanho(1.5f - 1f / 24f);

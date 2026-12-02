@@ -192,6 +192,9 @@ namespace ColetorDeCristais.Testes.Enquadramento
         public void Chefe_VaiAteEle_EVoltaNaOndaSeguinte()
         {
             Iniciar();
+            // A onda 1 do Mercadinho acaba na luta; o chefe da onda 2 é o da apresentação.
+            _partida.Ciclo.Atualizar(1000f);
+            _partida.Ciclo.DerrotarChefe();
             _partida.Ciclo.Atualizar(1000f);
             Assert.IsTrue(_partida.Ciclo.EmChefe);
 
@@ -221,10 +224,25 @@ namespace ColetorDeCristais.Testes.Enquadramento
 
             _partida.Ciclo.Reiniciar();
             _partida.Ciclo.Atualizar(1000f);
+            _partida.Ciclo.DerrotarChefe();
+            _partida.Ciclo.Atualizar(1000f);
             Passar(1f);
             MiraEm(_chefe);
             _partida.Ciclo.DerrotarJogador();
             Passar(1f);
+            MiraEm(_jogador);
+        }
+
+        [Test]
+        public void LutaComOChefe_FicaNoJogador()
+        {
+            Iniciar();
+            _partida.Ciclo.Atualizar(1000f);
+            Assert.IsTrue(_partida.Ciclo.EmLuta);
+
+            Passar(1f);
+
+            Assert.IsFalse(_chefe.activeSelf);
             MiraEm(_jogador);
         }
 

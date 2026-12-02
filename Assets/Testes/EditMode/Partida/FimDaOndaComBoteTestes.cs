@@ -205,6 +205,9 @@ namespace ColetorDeCristais.Testes.Partida
             var mercadinho = MontagemDeTeste.Asset<DefinicaoNivel>(MontadorDoMercadinho.CaminhoDoNivel);
             RecriarPartida("PartidaDoMercadinho", mercadinho);
             Assert.IsEmpty(mercadinho.Vaos);
+            // A onda 1 acaba na luta com o chefe (ver o teste seguinte); a onda 2, na vez do chefe.
+            _partida.Ciclo.EncerrarOnda();
+            Assert.IsTrue(_partida.Ciclo.DerrotarChefe());
             ComecarOBote(NoSalao);
             IrPara(NoVao);
             ZerarOTempo();
@@ -215,9 +218,28 @@ namespace ColetorDeCristais.Testes.Partida
 
             _partida.Ciclo.DerrotarChefe();
             Quadro();
-            Assert.AreEqual(2, _partida.Ciclo.Onda);
+            Assert.AreEqual(3, _partida.Ciclo.Onda);
             Assert.IsTrue(_partida.Ciclo.EmOnda);
             Assert.IsFalse(_nivel.Caiu, "quem termina o Bote entre o salão e o fundo continua no piso");
+        }
+
+        [Test]
+        public void NoMercadinho_FimDaOndaUmNoMeioDoBote_VemALuta_EOBoteContinua()
+        {
+            var mercadinho = MontagemDeTeste.Asset<DefinicaoNivel>(MontadorDoMercadinho.CaminhoDoNivel);
+            RecriarPartida("PartidaDoMercadinho", mercadinho);
+            ComecarOBote(NoSalao);
+            IrPara(NoVao);
+            ZerarOTempo();
+            Quadro();
+            Assert.IsTrue(_partida.Ciclo.EmLuta);
+            Assert.IsTrue(_investida.enabled);
+            Assert.IsTrue(_investida.EmInvestida, "o jogo continua na luta");
+
+            TerminarOBote(NoVao);
+            Quadro();
+            Assert.IsTrue(_partida.Ciclo.EmLuta);
+            Assert.IsFalse(_nivel.Caiu);
         }
 
         [Test]

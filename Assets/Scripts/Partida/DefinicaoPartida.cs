@@ -20,6 +20,11 @@ namespace ColetorDeCristais.Partida
         [Min(1)]
         [SerializeField] private int quantidadeDeOndas = 3;
 
+        [Tooltip("Ondas cujo chefe luta em cena, de 1 à penúltima: no fim do tempo, o chefe entra e o jogo continua, com o " +
+                 "cronômetro parado, até ele morrer. O nível precisa trazer o chefe (no Mercadinho, o ReaparecimentoDosFaxineiros). " +
+                 "Nas outras ondas, o chefe só aparece e espera uma tecla.")]
+        [SerializeField] private List<int> ondasComLuta = new List<int>();
+
         [Tooltip("Segundos, depois de uma mudança de fase, em que as teclas são ignoradas (evita pular a mensagem sem querer).")]
         [Min(0f)]
         [SerializeField] private float esperaAntesDeContinuar = 0.5f;
@@ -59,9 +64,9 @@ namespace ColetorDeCristais.Partida
         [Tooltip("Altura, em metros, em que os itens novos aparecem.")]
         [SerializeField] private float alturaDosItens = 0.8f;
 
-        /// <summary>Duração e quantidade de ondas.</summary>
+        /// <summary>Duração e quantidade de ondas, e as ondas com luta.</summary>
         /// <exception cref="System.ArgumentException">Se algum valor for inválido.</exception>
-        public ParametrosDaPartida Parametros => new ParametrosDaPartida(duracaoDaOnda, quantidadeDeOndas);
+        public ParametrosDaPartida Parametros => new ParametrosDaPartida(duracaoDaOnda, quantidadeDeOndas, ondasComLuta);
 
         /// <summary>Indica se a onda acaba mais cedo quando o jogador coleta todos os itens que contam.</summary>
         public bool EncerrarAoColetarTudo => encerrarAoColetarTudo;

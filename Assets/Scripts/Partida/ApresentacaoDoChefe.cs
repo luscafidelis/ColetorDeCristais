@@ -5,7 +5,8 @@ namespace ColetorDeCristais.Partida
     /// <summary>
     /// Mostra o visual do chefe na cena durante a vez dele (<see cref="CicloDaPartida.EmChefe"/>) e o esconde no
     /// resto da partida. É só o visual: o chefe não anda, não tem colisão nem dano, e qualquer tecla continua
-    /// contando como chefe derrotado (pelo <see cref="ControladorDaPartida"/>).
+    /// contando como chefe derrotado (pelo <see cref="ControladorDaPartida"/>). Na luta com um chefe em cena
+    /// (<see cref="CicloDaPartida.EmLuta"/>), ele não aparece.
     /// </summary>
     /// <remarks>
     /// <list type="bullet">
@@ -26,7 +27,7 @@ namespace ColetorDeCristais.Partida
         /// <summary>O objeto do chefe na cena (nulo se faltar). Fica desligado fora da vez dele.</summary>
         public GameObject Chefe => chefe;
 
-        /// <summary>Indica se o chefe aparece: só na vez de um chefe (da onda ou da arena).</summary>
+        /// <summary>Indica se o chefe aparece: só na vez de um chefe que não luta (da onda ou da arena).</summary>
         /// <param name="ciclo">Estado da partida (nulo: a partida não funciona, e o chefe não aparece).</param>
         public static bool DeveAparecer(CicloDaPartida ciclo) => ciclo != null && ciclo.EmChefe;
 

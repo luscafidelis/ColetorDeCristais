@@ -205,7 +205,7 @@ namespace ColetorDeCristais.Interface
         /// <summary>Texto dos pontos na barra de experiência: "3/9".</summary>
         public static string TextoDosPontos(int pontos, int meta) => $"{pontos}/{meta}";
 
-        /// <summary>Texto central de cada fase (vazio durante a onda).</summary>
+        /// <summary>Texto central de cada fase (vazio durante a onda e a luta com um chefe).</summary>
         public static string TextoDaMensagem(EstadoDaPartida estado, int onda, bool aguardandoTecla)
         {
             string titulo;

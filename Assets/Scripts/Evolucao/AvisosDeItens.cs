@@ -11,7 +11,8 @@ namespace ColetorDeCristais.Evolucao
     /// </summary>
     /// <remarks>
     /// <list type="bullet">
-    /// <item>Durante uma oferta, na pausa e fora de uma onda, o cartaz some e o tempo dele não passa.</item>
+    /// <item>Durante uma oferta, na pausa e fora de uma onda e da luta com um chefe, o cartaz some e o tempo dele não
+    /// passa.</item>
     /// <item>As ofertas escolhidas entram no histórico, mas não mostram o cartaz lateral.</item>
     /// <item>Itens sem cartaz na <see cref="DefinicaoCristal"/> são ignorados.</item>
     /// <item>Tudo vale por uma partida: recarregar a cena começa do zero.</item>
@@ -38,7 +39,7 @@ namespace ColetorDeCristais.Evolucao
         public AvisoDoItem Aviso { get; private set; }
 
         private bool PodeMostrar =>
-            _partida.Ciclo != null && _partida.Ciclo.EmOnda
+            _partida.Ciclo != null && _partida.Ciclo.EmJogo
             && (_escolha == null || !_escolha.Ocupada)
             && (_pausa == null || !_pausa.Aberta);
 

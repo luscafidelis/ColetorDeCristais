@@ -78,5 +78,15 @@ namespace ColetorDeCristais.Testes.Partida
             ciclo.DerrotarChefe();
             Assert.IsFalse(ApresentacaoDoChefe.DeveAparecer(ciclo));
         }
+
+        [Test]
+        public void LutaComOChefe_NaoAparece()
+        {
+            var ciclo = new CicloDaPartida(new ParametrosDaPartida(120f, 3, new[] { 1 }));
+            ciclo.Atualizar(120f);
+
+            Assert.IsTrue(ciclo.EmLuta);
+            Assert.IsFalse(ApresentacaoDoChefe.DeveAparecer(ciclo));
+        }
     }
 }

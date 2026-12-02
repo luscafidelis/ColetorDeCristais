@@ -31,8 +31,11 @@ namespace ColetorDeCristais.Partida
     /// quanto pelo fim antecipado (<see cref="RegraDeQueda.SeguraOFimDaOnda"/>). Se o tempo acabar, ele fica em zero, e o
     /// jogo continua até o Bote terminar. Parar o jogador no meio do salto o deixaria sobre o vão, e ele cairia no começo
     /// da onda seguinte. Sem vão, a onda acaba na hora.</item>
-    /// <item>Os chefes ainda não lutam (no Mercadinho, o visual aparece pelo <see cref="ApresentacaoDoChefe"/>): na vez de
+    /// <item>Os chefes que não lutam (no Mercadinho, o visual aparece pelo <see cref="ApresentacaoDoChefe"/>): na vez de
     /// um chefe, qualquer tecla conta como chefe derrotado.</item>
+    /// <item>Numa onda com luta (<see cref="DefinicaoPartida"/>), o fim do tempo não para o jogo: o chefe entra pelo nível
+    /// (no Mercadinho, o <c>ReaparecimentoDosFaxineiros</c>), os controles continuam ligados, e o cronômetro fica em zero.
+    /// Quem traz o chefe chama <see cref="VencerLuta"/> quando ele morre, e a próxima onda começa.</item>
     /// <item>Depois do fim (vitória ou derrota), qualquer tecla recarrega a cena.</item>
     /// <item>A derrota acontece por <see cref="DerrotarJogador"/>, para o futuro sistema de vida chamar.</item>
     /// </list>
@@ -76,8 +79,10 @@ namespace ColetorDeCristais.Partida
         /// </summary>
         public int ItensQueFaltam { get; private set; } = -1;
 
-        /// <summary>Indica se o jogo já aceita uma tecla para continuar (fora de uma onda e depois da espera).</summary>
-        public bool AguardandoTecla => Ciclo != null && !Ciclo.EmOnda && _esperaRestante <= 0f;
+        /// <summary>
+        /// Indica se o jogo já aceita uma tecla para continuar (fora de uma onda e da luta com um chefe, e depois da espera).
+        /// </summary>
+        public bool AguardandoTecla => Ciclo != null && !Ciclo.EmJogo && _esperaRestante <= 0f;
 
         private void Awake()
         {
@@ -135,9 +140,22 @@ namespace ColetorDeCristais.Partida
                 if (Ciclo.Atualizar(Time.deltaTime, segurarOFim)
                     || (definicao.EncerrarAoColetarTudo && TudoColetado() && !segurarOFim && Ciclo.EncerrarOnda()))
                 {
-                    EntrarEmEspera();
+                    if (Ciclo.EmLuta)
+                    {
+                        Debug.Log($"Partida: luta com o chefe da onda {Ciclo.Onda}.", this);
+                    }
+                    else
+                    {
+                        EntrarEmEspera();
+                    }
                 }
 
+                return;
+            }
+
+            // Na luta, o jogo continua e o tempo não passa: ela acaba pelo VencerLuta.
+            if (Ciclo.EmLuta)
+            {
                 return;
             }
 
@@ -152,14 +170,14 @@ namespace ColetorDeCristais.Partida
         }
 
         /// <summary>
-        /// O que "qualquer tecla" faz: na vez de um chefe, conta como derrotado (o chefe ainda não existe) e segue
-        /// para a próxima onda ou para a vitória; depois do fim, recomeça a partida. Sem efeito durante uma onda.
+        /// O que "qualquer tecla" faz: na vez de um chefe que não luta, conta como derrotado e segue para a próxima onda
+        /// ou para a vitória; depois do fim, recomeça a partida. Sem efeito durante uma onda e na luta com um chefe.
         /// Público para testes pela CLI.
         /// </summary>
         public void Continuar()
         {
             PararDeEscutar();
-            if (Ciclo == null || Ciclo.EmOnda)
+            if (Ciclo == null || Ciclo.EmJogo)
             {
                 return;
             }
@@ -180,6 +198,23 @@ namespace ColetorDeCristais.Partida
             {
                 EntrarEmEspera(); // vitória
             }
+        }
+
+        /// <summary>
+        /// Registra que o chefe da luta morreu: começa a próxima onda, com o tempo cheio e os itens novos dela. Os controles
+        /// do jogador continuam como estão (ligados na luta). Chamado por quem traz o chefe.
+        /// </summary>
+        /// <returns><c>true</c> se a próxima onda começou; <c>false</c> fora de uma luta (ex.: depois de uma derrota).</returns>
+        public bool VencerLuta()
+        {
+            if (Ciclo == null || !Ciclo.EmLuta || !Ciclo.DerrotarChefe())
+            {
+                return false;
+            }
+
+            ColocarItensDaOnda(Ciclo.Onda);
+            Debug.Log($"Partida: chefe vencido; onda {Ciclo.Onda} de {Ciclo.QuantidadeDeOndas}.", this);
+            return true;
         }
 
         // O Bote anda antes deste Update, e a queda só é conferida no LateUpdate do nível (ControladorDoNivel).

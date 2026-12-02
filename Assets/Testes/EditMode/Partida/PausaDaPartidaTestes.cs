@@ -240,7 +240,7 @@ namespace ColetorDeCristais.Testes.Partida
         public void BotaoQuePassaDoChefe_NaoPausaAOndaSeguinte()
         {
             // No quadro anterior, a partida ainda estava no chefe; neste, a onda já começou.
-            MontagemDeTeste.Definir(_pausa, "_emOndaNoQuadroAnterior", false);
+            MontagemDeTeste.Definir(_pausa, "_emJogoNoQuadroAnterior", false);
             Apertar();
             Assert.IsFalse(_pausa.Aberta);
             Apertar();
