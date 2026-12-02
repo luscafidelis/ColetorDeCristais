@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using ColetorDeCristais.Corpo;
 using ColetorDeCristais.Cristais;
 using ColetorDeCristais.Ferramentas;
 using ColetorDeCristais.Habilidades;
@@ -320,6 +321,8 @@ namespace ColetorDeCristais.Testes.Nivel
             Assert.AreEqual(9, daCena.Count(p => p.y < PlantaDoMercadinho.ZDaParedeDaPorta), "no salão");
             Assert.AreEqual(1, daCena.Count(planta.AreaDosFuncionarios.Contem), "o café, na área dos funcionários");
             Assert.AreEqual(11, daCena.Count(planta.Fundo.Contem), "a rosquinha e os 10 cristais, no fundo");
+            var menores = new[] { planta.Banheiro, planta.Limpeza };
+            var nasMenores = new int[menores.Length];
             var semEspaco = 0;
             for (var semente = 0; semente < 200; semente++)
             {
@@ -330,10 +333,61 @@ namespace ColetorDeCristais.Testes.Nivel
                 foreach (var p in onda2.Concat(onda3))
                 {
                     Assert.IsTrue(PodeFicarEm(p), $"semente {semente}: {p}");
+                    Assert.IsFalse(planta.Fundo.Contem(p), $"semente {semente}: {p} no fundo");
+                    for (var i = 0; i < menores.Length; i++)
+                    {
+                        if (menores[i].Contem(p)) nasMenores[i]++;
+                    }
                 }
             }
 
             Assert.AreEqual(0, semEspaco, "itens que não couberam em 200 sorteios");
+            for (var i = 0; i < menores.Length; i++)
+            {
+                Assert.Greater(nasMenores[i], 0, $"itens na área em {menores[i].Centro}");
+            }
+        }
+
+        [Test]
+        public void ItensNovos_NaAreaDosFuncionarios_SoDepoisDeColetarOCafe()
+        {
+            // Todo ponto livre da área fica a menos de 1,5 m (a distância mínima) do café da cena.
+            var planta = new PlantaDoMercadinho();
+            var daCena = ItensDaCena();
+            var semOCafe = daCena.Where(p => !planta.AreaDosFuncionarios.Contem(p)).ToList();
+            Assert.AreEqual(daCena.Count - 1, semOCafe.Count, "só o café fica na área");
+            var comCafe = 0;
+            var semCafe = 0;
+            for (var semente = 0; semente < 200; semente++)
+            {
+                comCafe += Sortear(22, planta.Inicio, daCena, new Random(semente)).Count(planta.AreaDosFuncionarios.Contem);
+                semCafe += Sortear(22, planta.Inicio, semOCafe, new Random(semente)).Count(planta.AreaDosFuncionarios.Contem);
+            }
+
+            Assert.AreEqual(0, comCafe, "com o café no lugar");
+            Assert.Greater(semCafe, 0, "depois de coletar o café");
+        }
+
+        [Test]
+        public void CarneEstragada_PodeCairNasTresAreas_MasNaoNoFundoNemNasPortasDasSalas()
+        {
+            var planta = new PlantaDoMercadinho();
+            var zPorta = PlantaDoMercadinho.ZDoFundo + PlantaDoMercadinho.EspessuraDaParede * 0.5f;
+
+            foreach (var area in new[] { planta.AreaDosFuncionarios, planta.Banheiro, planta.Limpeza })
+            {
+                Assert.IsTrue(SorteioDeDrop.LocalPermitido(area.Centro, Nivel.ZonasSemItensNovos), $"{area.Centro}");
+            }
+
+            foreach (var ponto in new[]
+                     {
+                         planta.Fundo.Centro,
+                         new Vector2((planta.PortaDoBanheiro.x + planta.PortaDoBanheiro.y) * 0.5f, zPorta),
+                         new Vector2((planta.PortaDaLimpeza.x + planta.PortaDaLimpeza.y) * 0.5f, zPorta),
+                     })
+            {
+                Assert.IsFalse(SorteioDeDrop.LocalPermitido(ponto, Nivel.ZonasSemItensNovos), $"{ponto}");
+            }
         }
 
         [TestCase(2, 14)]

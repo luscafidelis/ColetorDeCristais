@@ -843,7 +843,7 @@ namespace ColetorDeCristais.Testes.Ferramentas
 
         [TestCase(1.2f)]
         [TestCase(2.1f)]
-        public void AreaDosItensNovos_NoSalao_ComAFolgaDasParedesEDoFundo(float largura)
+        public void AreaDosItensNovos_AteAParedeNorte_ComAFolgaDasParedes(float largura)
         {
             var planta = new PlantaDoMercadinho(largura);
             var area = planta.AreaDosItensNovos;
@@ -858,22 +858,29 @@ namespace ColetorDeCristais.Testes.Ferramentas
                 Assert.That(planta.DistanciaParaFora(canto), Is.LessThanOrEqualTo(-folga + Tolerancia), $"{canto} longe das paredes");
             }
 
-            Assert.AreEqual(4.5f, area.Maximo.y, Tolerancia, "também no piso entre o salão e o fundo");
-            Assert.IsFalse(Sobrepoe(area, planta.Fundo));
-            Assert.IsFalse(Sobrepoe(area, planta.Banheiro));
-            Assert.IsFalse(Sobrepoe(area, planta.Limpeza));
+            Assert.AreEqual(-10.5f, area.Minimo.y, Tolerancia, "sem a faixa estreita em frente à entrada");
+            Assert.AreEqual(8.5f, area.Maximo.y, Tolerancia);
+            foreach (var menor in new[] { planta.AreaDosFuncionarios, planta.Banheiro, planta.Limpeza })
+            {
+                Assert.IsTrue(area.Contem(menor.Centro), $"{menor.Centro}");
+            }
         }
 
         [Test]
-        public void AreasSemItensNovos_PecasMoveisParedesFundoEAsTresAreas()
+        public void AreasSemItensNovos_PecasMoveisParedesFundoEPortasDasSalas()
         {
             var planta = new PlantaDoMercadinho();
             var areas = planta.AreasSemItensNovos.ToList();
             var esperadas = planta.Obstaculos.Concat(planta.BancadasDePaes.Select(paes => paes.Envolvente))
                 .Concat(ParedesDeDentro(planta))
-                .Concat(new[] { planta.Fundo, planta.AreaDosFuncionarios, planta.Banheiro, planta.Limpeza }).ToList();
+                .Concat(new[] { planta.Fundo }).Concat(PassagensDasSalas(planta)).ToList();
 
             CollectionAssert.AreEquivalent(esperadas, areas);
+            foreach (var porta in PassagensDasSalas(planta))
+            {
+                Assert.AreEqual(5.6f, porta.Maximo.y, Tolerancia, "só a espessura da parede");
+                Assert.AreEqual(PlantaDoMercadinho.LarguraDaPortaDaSala, porta.Tamanho.x, Tolerancia);
+            }
             foreach (var movel in planta.MoveisDosFuncionarios.Concat(planta.MoveisDoBanheiro).Concat(planta.MoveisDaLimpeza))
             {
                 CollectionAssert.Contains(areas, movel);
@@ -882,6 +889,95 @@ namespace ColetorDeCristais.Testes.Ferramentas
             var noPisoNovo = new Vector2(0f, 3.5f);
             Assert.IsTrue(planta.AreaDosItensNovos.Contem(noPisoNovo));
             Assert.IsTrue(areas.All(area => area.DistanciaAte(noPisoNovo) >= PlantaDoMercadinho.FolgaDosItensNovos));
+        }
+
+        private static IEnumerable<Retangulo> PassagensDasSalas(PlantaDoMercadinho planta)
+        {
+            // Na espessura da parede ao sul das salas, de z = 5 a 5,6.
+            var sul = PlantaDoMercadinho.ZDoFundo;
+            yield return Retangulo.PelosCantos(new Vector2(planta.PortaDoBanheiro.x, sul),
+                new Vector2(planta.PortaDoBanheiro.y, planta.Banheiro.Minimo.y));
+            yield return Retangulo.PelosCantos(new Vector2(planta.PortaDaLimpeza.x, sul),
+                new Vector2(planta.PortaDaLimpeza.y, planta.Limpeza.Minimo.y));
+        }
+
+        /// <summary>Os pontos, de 0,1 em 0,1 m, onde um item novo pode aparecer.</summary>
+        private static List<Vector2> PontosDosItensNovos(PlantaDoMercadinho planta)
+        {
+            var area = planta.AreaDosItensNovos;
+            var proibidas = planta.AreasSemItensNovos;
+            var minimo = Vector2Int.RoundToInt(area.Minimo * 10f);
+            var maximo = Vector2Int.RoundToInt(area.Maximo * 10f);
+            var pontos = new List<Vector2>();
+            for (var x = minimo.x; x <= maximo.x; x++)
+            {
+                for (var z = minimo.y; z <= maximo.y; z++)
+                {
+                    var ponto = new Vector2(x, z) * 0.1f;
+                    if (proibidas.All(zona => zona.DistanciaAte(ponto) >= PlantaDoMercadinho.FolgaDosItensNovos))
+                    {
+                        pontos.Add(ponto);
+                    }
+                }
+            }
+
+            return pontos;
+        }
+
+        [TestCase(1.8f)]
+        [TestCase(2.1f)]
+        [TestCase(2.3f)]
+        public void ItensNovos_SoNoSalaoENasTresAreas(float largura)
+        {
+            var planta = new PlantaDoMercadinho(largura);
+            var menores = new[] { planta.AreaDosFuncionarios, planta.Banheiro, planta.Limpeza };
+            var pontos = PontosDosItensNovos(planta);
+
+            foreach (var menor in menores)
+            {
+                Assert.Greater(pontos.Count(menor.Contem), 50, $"mais de 0,5 m² em {menor.Centro}");
+            }
+
+            Assert.IsTrue(pontos.Any(ponto => ponto.y < PlantaDoMercadinho.ZDaParedeDaPorta), "salão");
+            foreach (var ponto in pontos)
+            {
+                var noSalao = ponto.y <= PlantaDoMercadinho.ZDoFundo - PlantaDoMercadinho.FolgaDosItensNovos + Tolerancia;
+                Assert.IsTrue(noSalao || planta.Banheiro.Contem(ponto) || planta.Limpeza.Contem(ponto), $"{ponto}");
+            }
+        }
+
+        [TestCase(8, 0f)]
+        [TestCase(24, 0f)]
+        [TestCase(46, PlantaDoMercadinho.FolgaDosItensNovos)]
+        public void ItensNovos_NasTresAreas_DaParaColetarTodos(int tamanhoEm24Avos, float alcanceDaColeta)
+        {
+            // Até o tamanho 1, o personagem chega ao próprio ponto do item. Maior, ele encosta na área da coleta.
+            var planta = new PlantaDoMercadinho();
+            var raio = tamanhoEm24Avos / 48f;
+            var alcance = Alcance(planta, raio);
+            var distancia = alcanceDaColeta > 0f ? raio + alcanceDaColeta : 0f;
+            var celulas = Mathf.CeilToInt(distancia * 10f);
+
+            foreach (var ponto in PontosDosItensNovos(planta))
+            {
+                if (!planta.AreaDosFuncionarios.Contem(ponto) && !planta.Banheiro.Contem(ponto) && !planta.Limpeza.Contem(ponto))
+                {
+                    continue;
+                }
+
+                var centro = Vector2Int.RoundToInt(ponto * 10f);
+                var alcancado = false;
+                for (var x = -celulas; x <= celulas && !alcancado; x++)
+                {
+                    for (var z = -celulas; z <= celulas && !alcancado; z++)
+                    {
+                        var passo = new Vector2Int(x, z);
+                        alcancado = passo.magnitude * 0.1f <= distancia && alcance.Contains(centro + passo);
+                    }
+                }
+
+                Assert.IsTrue(alcancado, $"{ponto}");
+            }
         }
     }
 }

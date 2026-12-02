@@ -938,6 +938,23 @@ Em Play Mode, pela CLI, cada caso abaixo rodou 12 vezes em cada cena, nas ondas 
 
 Sempre entraram 14 itens na onda 2 e 22 na 3, com um só item de habilidade. Em outra rodada, com a mudança de tamanho e a batida também feitas por código, as 3 ondas, os chefes, a vitória, a derrota e o recomeço funcionaram nas duas cenas. Nenhum erro ou aviso apareceu no Console. Não foi testado em Play Mode liberar o Faro pela oferta da Rosquinha. Ainda não foi conferido com o teclado e o controle de verdade, nem jogando uma partida inteira.
 
+### Itens novos nas três áreas
+
+**Para quem joga:** no Mercadinho, os itens novos das ondas 2 e 3 também aparecem na área dos funcionários, no banheiro e na limpeza. Antes, apareciam só no salão. O fundo continua sem eles, e as portas das salas também. A quantidade de itens não mudou. Nas partidas testadas, cerca de 1 em cada 40 itens novos apareceu no banheiro, e outro tanto, na limpeza. Na área dos funcionários, eles só aparecem depois que o café da cena é coletado, porque os itens novos ficam a pelo menos 1,5 m dos que já estão no chão.
+
+Como os itens novos entram nas salas, crescer lá dentro ficou mais fácil. A partir de 2,125, o Carniça não sai até diminuir, nem com o Bote. Uma carne coletada lá dentro já leva a esse tamanho a partir de 1,958 (47/24), e um pão, a partir de 2.
+
+**Por dentro:** a área dos itens novos da `PlantaDoMercadinho` agora vai até a parede norte (z = 8,5). As áreas sem itens novos deixaram de incluir as três áreas e passaram a incluir as portas do banheiro e da limpeza. O fundo, as paredes, as peças e os móveis continuam nelas. O sorteio é o mesmo, e só o asset de nível do Mercadinho foi gravado de novo, pelo mesmo método do `MontadorDoMercadinho`. A cena não mudou.
+
+A carne estragada também usa essas zonas: agora ela pode cair nas três áreas, mas não nas portas. Hoje, nenhuma batida acontece nesses lugares, porque os carrinhos só andam nos corredores.
+
+**Validação:** 1386 testes EditMode passando (eram 1378). Os novos e os ajustados conferem:
+- **Planta:** a área até a parede norte, as zonas sem itens novos, que os pontos livres ficam só no salão e nas três áreas, com corredores de 1,8, 2,1 e 2,3 m, e que dá para alcançar cada ponto livre das três áreas nos tamanhos 1/3, 1 e 1,917.
+- **Sorteio:** em 200 sorteios das ondas 2 e 3, todos os itens cabem, nenhum cai no fundo, e alguns caem no banheiro e na limpeza. Na área dos funcionários, nenhum entra com o café no lugar, e alguns entram depois de coletá-lo.
+- **Carne estragada:** pode cair nas três áreas, mas não no fundo nem nas portas.
+
+Em Play Mode, pela CLI, com os carrinhos e as ofertas desligados, as ondas 2 e 3 rodaram em 72 partidas: 36 sem coletar nada antes e 36 com o café já coletado. Os tamanhos 1/3, 1 e 1,917 tiveram 24 partidas cada. Os itens novos apareceram no salão, no banheiro, na limpeza e, depois do café, na área dos funcionários, nunca no fundo nem nas portas. Com um controle virtual, o Carniça entrou nas três áreas, coletou os 156 itens que foi buscar lá e saiu em todas as vezes. Em outra rodada, as 3 ondas, os chefes, a vitória, a derrota e o recomeço funcionaram no Mercadinho e na Arena. Nenhum erro ou aviso apareceu no Console. Ainda não foi conferido com o teclado e o controle de verdade, nem jogando uma partida inteira.
+
 ---
 
 ## Como registrar uma nova atualização

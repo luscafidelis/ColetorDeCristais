@@ -686,17 +686,17 @@ namespace ColetorDeCristais.Ferramentas
         }
 
         /// <summary>
-        /// Onde os itens novos de cada onda são sorteados: o salão, com a folga das paredes e do começo do fundo. A faixa
-        /// estreita em frente à entrada, o fundo, o banheiro e a limpeza ficam de fora. A área dos funcionários fica
-        /// dentro deste retângulo, mas sai pelas <see cref="AreasSemItensNovos"/>.
+        /// Onde os itens novos de cada onda são sorteados: da frente do salão até a parede norte, com a folga das paredes.
+        /// A faixa estreita em frente à entrada fica de fora. As <see cref="AreasSemItensNovos"/> tiram deste retângulo o
+        /// fundo e as portas das salas. Sobram o salão, a área dos funcionários, o banheiro e a limpeza.
         /// </summary>
         public Retangulo AreaDosItensNovos => Retangulo.PelosCantos(
             new Vector2(-MetadeDaLargura + FolgaDosItensNovos, ZDaFrenteNasLaterais + FolgaDosItensNovos),
-            new Vector2(MetadeDaLargura - FolgaDosItensNovos, ZDoFundo - FolgaDosItensNovos));
+            new Vector2(MetadeDaLargura - FolgaDosItensNovos, ZDaParedeNorte - FolgaDosItensNovos));
 
         /// <summary>
-        /// Áreas sem itens novos: as peças e os móveis, as paredes de dentro, o fundo e as três áreas menores. As bancadas
-        /// de pães são giradas: entra o retângulo que envolve cada uma.
+        /// Áreas sem itens novos: as peças e os móveis, as paredes de dentro, o fundo e as portas do banheiro e da limpeza.
+        /// As bancadas de pães são giradas: entra o retângulo que envolve cada uma.
         /// </summary>
         public IReadOnlyList<Retangulo> AreasSemItensNovos
         {
@@ -707,12 +707,15 @@ namespace ColetorDeCristais.Ferramentas
                 areas.AddRange(_paredesInternas);
                 areas.Add(ParedeDaPorta);
                 areas.Add(Fundo);
-                areas.Add(AreaDosFuncionarios);
-                areas.Add(Banheiro);
-                areas.Add(Limpeza);
+                areas.Add(Passagem(PortaDoBanheiro, Banheiro));
+                areas.Add(Passagem(PortaDaLimpeza, Limpeza));
                 return areas;
             }
         }
+
+        /// <summary>O chão da porta de uma sala, na espessura da parede ao sul dela.</summary>
+        private static Retangulo Passagem(Vector2 porta, Retangulo sala) =>
+            Retangulo.PelosCantos(new Vector2(porta.x, ZDoFundo), new Vector2(porta.y, sala.Minimo.y));
 
         /// <summary>
         /// Divide uma área em peças iguais: quantas peças do tamanho dado cabem em cada eixo (pelo menos uma), esticadas
