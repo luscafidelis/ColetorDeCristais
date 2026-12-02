@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 3000889762682801832}
   - component: {fileID: 7717354954932443237}
   - component: {fileID: 8436759451931644353}
+  - component: {fileID: 2260005129703505255}
   m_Layer: 0
   m_Name: Faxineiro
   m_TagString: Untagged
@@ -115,6 +116,18 @@ MonoBehaviour:
   animador: {fileID: 4773682977466792117}
   animacaoDeMorrer: {fileID: -5455075036266976943, guid: fd66a78b05ec8e1459d2a49e51c0857b, type: 3}
   comecaParaOLeste: 1
+--- !u!114 &2260005129703505255
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3599405628949718564}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f23b10273b3abb46a02dc2473e4f6eb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ColetorDeCristais::ColetorDeCristais.Inimigos.DropDoFaxineiro
 --- !u!1001 &6388419540215345475
 PrefabInstance:
   m_ObjectHideFlags: 0

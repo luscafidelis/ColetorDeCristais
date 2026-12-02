@@ -68,6 +68,32 @@ namespace ColetorDeCristais.Testes.Inimigos
         }
 
         [Test]
+        public void Prefab_DerrubaItensNaMorte()
+        {
+            Assert.IsNotNull(Prefab.GetComponent<DropDoFaxineiro>());
+        }
+
+        [Test]
+        public void Definicao_DoJogo_ItensDaMorte()
+        {
+            var definicao = MontagemDeTeste.Asset<DefinicaoFaxineiro>("Assets/Dados/Inimigos/Faxineiro.asset");
+
+            Assert.AreEqual(MontagemDeTeste.Asset<GameObject>("Assets/Prefabs/Comida_Carne.prefab"), definicao.PrefabDaCarne);
+            Assert.AreEqual(1, definicao.Carnes);
+            Assert.IsTrue(definicao.DropAleatorio);
+            Assert.AreEqual(0.5f, definicao.ChanceDeProduto);
+            Assert.AreEqual(MontagemDeTeste.Asset<GameObject>("Assets/Prefabs/Cristal_Experiencia.prefab"), definicao.PrefabDoCristal);
+            Assert.AreEqual(2, definicao.CristaisNoDrop);
+            CollectionAssert.AreEquivalent(
+                new[] { "Produto_Lata", "Produto_Refrigerante", "Produto_Garrafa", "Produto_Biscoito", "Produto_Pao", "Produto_Tomate", "Produto_Picole" },
+                definicao.Produtos.Select(produto => produto != null ? produto.name : "nulo"));
+            Assert.AreEqual(0.5f, definicao.RaioDosItens);
+            Assert.AreEqual(0.8f, definicao.AlturaDosItens);
+            Assert.AreEqual(0.4f, definicao.DuracaoDaQuedaDosItens);
+            Assert.AreEqual(0.6f, definicao.AlturaDoArcoDosItens);
+        }
+
+        [Test]
         public void Prefab_ModeloEmployeeDoMiniShop()
         {
             var modelo = Prefab.transform.Find("Modelo");

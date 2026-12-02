@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace ColetorDeCristais.Inimigos
@@ -38,6 +39,47 @@ namespace ColetorDeCristais.Inimigos
         [Min(0.01f)]
         [SerializeField] private float tamanhoParaComer = 1.5f;
 
+        [Header("Itens")]
+        [Tooltip("Prefab da carne que ele derruba ao morrer.")]
+        [SerializeField] private GameObject prefabDaCarne;
+
+        [Tooltip("Quantas carnes ele derruba ao morrer.")]
+        [Min(0)]
+        [SerializeField] private int carnes = 1;
+
+        [Tooltip("Se ele também derruba um drop aleatório: um produto ou alguns cristais de experiência.")]
+        [SerializeField] private bool dropAleatorio = true;
+
+        [Tooltip("Chance de o drop aleatório ser um produto (0,5 = 50%); senão, são cristais.")]
+        [Range(0f, 1f)]
+        [SerializeField] private float chanceDeProduto = 0.5f;
+
+        [Tooltip("Produtos do drop aleatório; um deles é sorteado, com a mesma chance para cada um.")]
+        [SerializeField] private List<GameObject> produtos = new List<GameObject>();
+
+        [Tooltip("Prefab do cristal de experiência do drop aleatório.")]
+        [SerializeField] private GameObject prefabDoCristal;
+
+        [Tooltip("Quantos cristais caem quando o drop aleatório não é um produto.")]
+        [Min(0)]
+        [SerializeField] private int cristaisNoDrop = 2;
+
+        [Tooltip("Raio da roda em que os itens caem, em volta de onde ele morreu, em metros.")]
+        [Min(0f)]
+        [SerializeField] private float raioDosItens = 0.5f;
+
+        [Tooltip("Altura, em metros, em que os itens ficam no chão (a mesma dos outros itens).")]
+        [Min(0f)]
+        [SerializeField] private float alturaDosItens = 0.8f;
+
+        [Tooltip("Duração da queda dos itens, em segundos.")]
+        [Min(0f)]
+        [SerializeField] private float duracaoDaQuedaDosItens = 0.4f;
+
+        [Tooltip("Quanto o arco da queda dos itens sobe, em metros.")]
+        [Min(0f)]
+        [SerializeField] private float alturaDoArcoDosItens = 0.6f;
+
         /// <summary>Velocidade da ronda, em metros por segundo.</summary>
         public float Velocidade => velocidade;
 
@@ -58,5 +100,38 @@ namespace ColetorDeCristais.Inimigos
 
         /// <summary>Menor tamanho do Carniça que come o faxineiro só de encostar.</summary>
         public float TamanhoParaComer => tamanhoParaComer;
+
+        /// <summary>Prefab da carne que ele derruba ao morrer.</summary>
+        public GameObject PrefabDaCarne => prefabDaCarne;
+
+        /// <summary>Quantas carnes ele derruba ao morrer.</summary>
+        public int Carnes => carnes;
+
+        /// <summary>Se ele também derruba um drop aleatório.</summary>
+        public bool DropAleatorio => dropAleatorio;
+
+        /// <summary>Chance de o drop aleatório ser um produto, de 0 a 1.</summary>
+        public float ChanceDeProduto => chanceDeProduto;
+
+        /// <summary>Produtos do drop aleatório.</summary>
+        public IReadOnlyList<GameObject> Produtos => produtos;
+
+        /// <summary>Prefab do cristal de experiência do drop aleatório.</summary>
+        public GameObject PrefabDoCristal => prefabDoCristal;
+
+        /// <summary>Quantos cristais caem quando o drop aleatório não é um produto.</summary>
+        public int CristaisNoDrop => cristaisNoDrop;
+
+        /// <summary>Raio da roda em que os itens caem, em metros.</summary>
+        public float RaioDosItens => raioDosItens;
+
+        /// <summary>Altura dos itens no chão, em metros.</summary>
+        public float AlturaDosItens => alturaDosItens;
+
+        /// <summary>Duração da queda dos itens, em segundos.</summary>
+        public float DuracaoDaQuedaDosItens => duracaoDaQuedaDosItens;
+
+        /// <summary>Quanto o arco da queda dos itens sobe, em metros.</summary>
+        public float AlturaDoArcoDosItens => alturaDoArcoDosItens;
     }
 }

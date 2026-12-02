@@ -19,3 +19,21 @@ MonoBehaviour:
   danoDoToque: 0.083333336
   distanciaDoTranco: 1.5
   tamanhoParaComer: 1.5
+  prefabDaCarne: {fileID: 4283690500632034485, guid: 6936ad3d04d7eb74f99467444e46c529, type: 3}
+  carnes: 1
+  dropAleatorio: 1
+  chanceDeProduto: 0.5
+  produtos:
+  - {fileID: 8107996872110256798, guid: 04ddab2f22123e048a7f210384275a7b, type: 3}
+  - {fileID: 3005864728168330667, guid: b0ef294732d605742bd216efe8211218, type: 3}
+  - {fileID: 1211904849181220717, guid: af03993e6e08762419c039ab50249a1a, type: 3}
+  - {fileID: 6339996685204000446, guid: a0a7c7efaf9e657438e40978dd22c81c, type: 3}
+  - {fileID: 9011416296931170582, guid: e92753191e6181d4995034a0af343676, type: 3}
+  - {fileID: 1551558960239991306, guid: 3cec0e287989fc842b53414b44ab5ddf, type: 3}
+  - {fileID: 4223920585533231485, guid: d41191788df3515469f2275c6e210c6b, type: 3}
+  prefabDoCristal: {fileID: 5846569277992934267, guid: a3f6d6cce8046e042a4cda176dca93bd, type: 3}
+  cristaisNoDrop: 2
+  raioDosItens: 0.5
+  alturaDosItens: 0.8
+  duracaoDaQuedaDosItens: 0.4
+  alturaDoArcoDosItens: 0.6

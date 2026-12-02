@@ -171,6 +171,14 @@ namespace ColetorDeCristais.Testes.Inimigos
             Assert.AreEqual(1f / 12f, _definicao.DanoDoToque);
             Assert.AreEqual(1.5f, _definicao.DistanciaDoTranco);
             Assert.AreEqual(1.5f, _definicao.TamanhoParaComer);
+            Assert.AreEqual(1, _definicao.Carnes);
+            Assert.IsTrue(_definicao.DropAleatorio);
+            Assert.AreEqual(0.5f, _definicao.ChanceDeProduto);
+            Assert.AreEqual(2, _definicao.CristaisNoDrop);
+            Assert.AreEqual(0.5f, _definicao.RaioDosItens);
+            Assert.AreEqual(0.8f, _definicao.AlturaDosItens);
+            Assert.AreEqual(0.4f, _definicao.DuracaoDaQuedaDosItens);
+            Assert.AreEqual(0.6f, _definicao.AlturaDoArcoDosItens);
         }
     }
 }

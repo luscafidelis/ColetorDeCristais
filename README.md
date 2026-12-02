@@ -114,7 +114,7 @@ python -m unittest discover -s ferramentas
 | `Assets/Scripts/Interface/` | HUD, telas e cartazes (namespace `ColetorDeCristais.Interface`): `IndicadorDeHabilidade`, `EstadoDaHabilidade`, `ModoDoCartaz`, `MedidasDosCartazes`, `MedidasDoAviso`, `MedidasDaPausa`, `MedidasDoCartazDeParede` e `PonteiroParado` (C# puro), `HudDaPartida`, `PainelDeEscolha`, `PainelDeItens`, `CelulaDeItem`, `AvisoDoItem`, `CartazDeOferta`, `CartazDeParede` e `FaixaDoCartaz` (componentes), `ElementosDeInterface` (funções comuns para criar a interface por código) e `SistemaDeEventos` (o `EventSystem` das telas). Ver "HUD", "Experiência e evolução", "Avisos de itens e pausa" e "Mercadinho" abaixo |
 | `Assets/Scripts/Corpo/` | Corpo do personagem (namespace `ColetorDeCristais.Corpo`): `RegraDeTamanho`, `Tranco`, `Invulnerabilidade`, `DanoNoCorpo`, `ParametrosDeDano`, `ResultadoDaBatida`, `SorteioDeDrop` e `BarreiraDeGelo` (C# puro), `DefinicaoCorpo` e `DefinicaoBarreira` (ScriptableObject), `CorpoDoJogador` e `BarreiraDoJogador` (`MonoBehaviour`). Ver "Corpo e tamanho" abaixo |
 | `Assets/Scripts/Combate/` | Vida dos inimigos (namespace `ColetorDeCristais.Combate`): `IRecebeDano`, `Vida` e `ResultadoDoDano` (C# puro) e `VidaDoInimigo` (`MonoBehaviour`). Ver "Vida dos inimigos" abaixo |
-| `Assets/Scripts/Inimigos/` | Inimigos (namespace `ColetorDeCristais.Inimigos`): `RondaDoFaxineiro`, `ToqueDoFaxineiro` e `ReacaoAoToque` (C# puro), `DefinicaoFaxineiro` (ScriptableObject) e `Faxineiro` (`MonoBehaviour`). Ver "Faxineiro" abaixo |
+| `Assets/Scripts/Inimigos/` | Inimigos (namespace `ColetorDeCristais.Inimigos`): `RondaDoFaxineiro`, `ToqueDoFaxineiro`, `ReacaoAoToque`, `ItensDoFaxineiro` e `ItensSorteados` (C# puro), `DefinicaoFaxineiro` (ScriptableObject), `Faxineiro` e `DropDoFaxineiro` (`MonoBehaviour`). Ver "Faxineiro" abaixo |
 | `Assets/Scripts/Nivel/` | Elementos de nível (namespace `ColetorDeCristais.Nivel`): `Retangulo`, `VaiEVem`, `Empurrao`, `RegraDeQueda` e `EstadoDaPrateleira` (C# puro), `DefinicaoNivel` (ScriptableObject), `ControladorDoNivel`, `CarrinhoVaiEVem`, `PrateleiraSecreta` e `ImpactoDaInvestida` (`MonoBehaviour`). Ver "Mercadinho" abaixo |
 | `Assets/Testes/EditMode/` | Testes EditMode. Assembly `ColetorDeCristais.Testes.EditMode`, namespace `ColetorDeCristais.Testes`; referencia `ColetorDeCristais`, `UnityEngine.UI` (para testar as telas e os cartazes) e `Unity.InputSystem` (para testar a ação de pausa) e só compila na Editor. Subpastas espelham as de `Assets/Scripts/` (ex.: `Atributos/`, `Movimento/`). `Apoio/` tem o código comum aos testes: `MontagemDeTeste` (cria objetos e lê assets), `CaracteresDaFonte` (lê no arquivo da fonte quais caracteres ela tem) e `AjusteDoTexto` (confere se um texto cabe na área dele) |
 | `Assets/Scenes/Mercadinho.unity` | A cena principal (primeira do Build Profile), montada pelo `MontadorDoMercadinho`: o Mercadinho, jogador, câmera, luz. Ver "Mercadinho" |
@@ -142,7 +142,7 @@ python -m unittest discover -s ferramentas
 | `Assets/Dados/Cristais/` | Assets `DefinicaoCristal`: `Carne` (a carne crua, que faz crescer), `CarneEstragada` (cresce menos), `CristalBase` (a definição padrão do prefab base, sem efeito), `Peixe`, `Coxa`, `Cafe`, `Rosquinha`, `Experiencia` (cristais de experiência) e os produtos derrubados: `Lata`, `Refrigerante`, `Garrafa`, `Biscoito`, `Pao`, `Tomate` e `Picole`. Em `Efeitos/`, os assets de efeito, usados pelos itens do chão e pelas ofertas (ver "Cristais coletáveis" e "Experiência e evolução") |
 | `Assets/Dados/Evolucao/` | `Evolucao` (`DefinicaoEvolucao`: metas, quantidade de ofertas e lista de itens) e uma `OpcaoDeEvolucao` para cada cartaz: os das 12 ofertas (`OpcaoCarne`, `OpcaoCafe`...) e 7 só de aviso, sem efeitos e fora da lista (`CartazLata`, `CartazGarrafa`, `CartazBiscoito`, `CartazTomate`, `CartazPicole`, `CartazCristal` e `CartazCarneEstragada`) |
 | `Assets/Dados/Corpo/` | Assets `Corpo` (`DefinicaoCorpo`): o tamanho inicial e mínimo do personagem e o dano das batidas (tranco e invulnerabilidade); e `Barreira` (`DefinicaoBarreira`): a recarga, o raio, a lentidão e o anel da barreira de gelo |
-| `Assets/Dados/Inimigos/` | Asset `Faxineiro` (`DefinicaoFaxineiro`): a velocidade, a folga para virar, o tempo caído e o toque (alcance, dano, tranco e tamanho para comer) do faxineiro |
+| `Assets/Dados/Inimigos/` | Asset `Faxineiro` (`DefinicaoFaxineiro`): a velocidade, a folga para virar, o tempo caído, o toque (alcance, dano, tranco e tamanho para comer) e os itens da morte do faxineiro |
 | `Assets/Dados/Habilidades/` | Assets de valores das habilidades: `Investida` (`DefinicaoInvestida`) e `Ima` (`DefinicaoIma`) |
 | `Assets/Dados/Partida/` | Assets `DefinicaoPartida`, com o cronômetro, as ondas e os itens novos de cada onda: `PartidaDoMercadinho` (3 ondas), `Partida` (a da Arena, 3 ondas, também usada em testes) e `PartidaTutorial` (1 onda com fim antecipado), que nenhuma cena usa, só os testes `EscolhaDeEvolucaoTestes`, `FimDaOndaComBoteTestes` e `PausaDaPartidaTestes` |
 | `Assets/Dados/Camera/` | Asset `Mercadinho` (`DefinicaoCamera`): os ângulos, o zoom, a suavidade, as margens da tela e a cor do fundo da câmera do Mercadinho. Os limites dela ficam no asset de nível |
@@ -629,6 +629,9 @@ Os valores ficam no asset `Assets/Dados/Habilidades/Investida` e podem ser ajust
 - **Ronda:** anda de leste a oeste a **1,5 m/s** e vira logo antes de bater em algo (paredes, peças, móveis, outro faxineiro ou o Carniça), deixando **0,1 m** de folga. Preso dos dois lados, fica parado. Os itens do chão não o seguram.
 - **Vida 1:** cai com 1 Bote no tamanho e na velocidade iniciais (ver "Investida" e "Vida dos inimigos"). O Bote atravessa o faxineiro que morre.
 - **Morte:** toca a animação de morrer (0,33 s), fica **1 s** caído e some. Desde a morte, nada colide com o corpo.
+- **Itens da morte:** morto pelo Bote ou comido, ele derruba **1 carne** e um **drop aleatório**, com a mesma chance: **um produto** (lata, refrigerante, garrafa, biscoito, pão, tomate ou picolé, cada um com a mesma chance) **ou 2 cristais de experiência**. O faxineiro não dá experiência própria; ela vem dos itens.
+  - Os itens saem do meio do corpo e caem em arco (0,4 s, subindo 0,6 m) numa roda de **0,5 m** em volta de onde ele morreu. Só podem ser coletados no chão.
+  - Um lugar da roda num vão, atrás de uma parede ou sem 0,4 m livres em volta não é usado: o item tenta a metade do raio e, por fim, cai onde ele morreu.
 - **Toque:** quando encosta no Carniça (até **0,15 m** entre as bordas), seja ele ou o Carniça quem anda:
   - **Carniça menor que 1,5:** leva uma **batida fraca**. Encolhe **1/12** e é jogado **1,5 m** para longe do faxineiro. O resto é como a batida de um carrinho: 1 s de invulnerabilidade, 33% de chance de carne estragada e derrota abaixo do tamanho mínimo (ver "Corpo e tamanho").
   - **Carniça a partir de 1,5:** come o faxineiro só de encostar, sem encolher. Ele morre como num Bote.
@@ -638,7 +641,7 @@ Os valores ficam no asset `Assets/Dados/Habilidades/Investida` e podem ser ajust
 - **Fora de uma onda**, ele para e fica na animação parada. Na pausa e na escolha de oferta, também para, junto com o resto do jogo.
 - **Visual:** o funcionário do Mini Shop (`character-employee`), na escala 1: cerca de 0,72 m de altura, perto do Carniça no começo (0,67 m de largura).
 
-Os valores ficam no asset `Assets/Dados/Inimigos/Faxineiro` (*Velocidade* 1,5, *Folga Para Virar* 0,1, *Tempo Caido* 1, *Alcance Do Toque* 0,15, *Dano Do Toque* 1/12, *Distancia Do Tranco* 1,5 e *Tamanho Para Comer* 1,5) e podem ser ajustados no Inspector. A lentidão perto da barreira usa os valores do asset `Barreira`.
+Os valores ficam no asset `Assets/Dados/Inimigos/Faxineiro` (*Velocidade* 1,5, *Folga Para Virar* 0,1, *Tempo Caido* 1, *Alcance Do Toque* 0,15, *Dano Do Toque* 1/12, *Distancia Do Tranco* 1,5, *Tamanho Para Comer* 1,5 e os itens: *Prefab Da Carne* `Comida_Carne`, *Carnes* 1, *Drop Aleatorio* ligado, *Chance De Produto* 0,5, *Produtos* (os 7 `Produto_*`), *Prefab Do Cristal* `Cristal_Experiencia`, *Cristais No Drop* 2, *Raio Dos Itens* 0,5, *Altura Dos Itens* 0,8, *Duracao Da Queda Dos Itens* 0,4 e *Altura Do Arco Dos Itens* 0,6) e podem ser ajustados no Inspector. A lentidão perto da barreira usa os valores do asset `Barreira`.
 
 **Código** (`Assets/Scripts/Inimigos/`):
 - `RondaDoFaxineiro` (C# puro, testada em EditMode): `Sentido` (+1 leste, −1 oeste), `Parado` e `Passo(distancia, livreAFrente, livreAtras, folga)`, que devolve o deslocamento em x.
@@ -651,7 +654,11 @@ Os valores ficam no asset `Assets/Dados/Inimigos/Faxineiro` (*Velocidade* 1,5, *
   - `AndaParaOJogador(deslocamento, faxineiro, jogador)`: se o passo do quadro foi na direção do Carniça.
   - `Escolher(encostou, emBote, tratadoPeloBote, tamanho, tamanhoParaComer)` devolve uma `ReacaoAoToque` (`Nenhuma`, `Comer` ou `Bater`). Comer tem uma tolerância de 0,0001 (`ToleranciaDoTamanho`), porque as somas de frações podem ficar um pouco abaixo do valor exato.
   - Valores inválidos geram `ArgumentException`.
-- `DefinicaoFaxineiro` (ScriptableObject, menu *Create > Coletor de Cristais > Definição de Faxineiro*): *Velocidade*, *Folga Para Virar*, *Tempo Caido*, *Alcance Do Toque*, *Dano Do Toque*, *Distancia Do Tranco* e *Tamanho Para Comer*.
+- `ItensDoFaxineiro` (estática, C# puro, testada em EditMode):
+  - `Sortear(carnes, comDropAleatorio, chanceDeProduto, cristais, quantidadeDeProdutos, sorteioDoTipo, sorteioDoProduto)` devolve um `ItensSorteados` (`Carnes`, `Produto`, o índice na lista ou −1, `Cristais` e `Total`). O drop aleatório é um produto quando o sorteio do tipo fica abaixo da chance (`SorteioDeDrop.Sorteou`); sem produtos na lista, são sempre cristais. Há uma forma com `System.Random`.
+  - `Posicao(centro, indice, total, raio, giro)`: um item sozinho cai no centro; vários, numa roda igualmente espaçada.
+  - Valores inválidos geram `ArgumentException`.
+- `DefinicaoFaxineiro` (ScriptableObject, menu *Create > Coletor de Cristais > Definição de Faxineiro*): *Velocidade*, *Folga Para Virar*, *Tempo Caido*, *Alcance Do Toque*, *Dano Do Toque*, *Distancia Do Tranco*, *Tamanho Para Comer* e os campos dos itens (seção *Itens*).
 - `Faxineiro` (`MonoBehaviour`, exige `CapsuleCollider` e `VidaDoInimigo`):
   - **Medida e movimento:** `EspacoLivre(sentido, alcance)` mede, com um `CapsuleCast` do próprio colisor, quanto ele pode andar até algo sólido (infinito se não houver nada no alcance). Ignora os gatilhos, os próprios colisores e as superfícies viradas para cima (o piso). `Andar(segundos)` anda a ronda pelo `transform`, sem física, e o vira para o sentido em que anda. É público para testes pela CLI.
   - **Fora de uma onda:** com um `ControladorDoNivel` no pai, ele só anda durante uma onda (`EmJogo`). Sem nível no pai, anda sempre.
@@ -662,9 +669,11 @@ Os valores ficam no asset `Assets/Dados/Inimigos/Faxineiro` (*Velocidade* 1,5, *
   - **Animator do modelo:** o bool `Andando` e o gatilho `Morrer`.
   - **Morte:** escuta `VidaDoInimigo.Morreu`, desliga o colisor e some depois de `DuracaoDoCorpo`: a animação de morrer (campo *Animacao De Morrer*) mais o *Tempo Caido*.
   - Sem definição, registra um erro e não anda.
+- `DropDoFaxineiro` (`MonoBehaviour`, exige `Faxineiro`): escuta `VidaDoInimigo.Morreu` e chama `Derrubar()` (público para testes pela CLI), que sorteia os itens com o `Sorteio` do `ControladorDoNivel` do pai e os cria no *Grupo De Itens* dele, caindo com `QuedaDoItem.Derrubar`. Sem nível no pai ou sem definição, não derruba nada. Sem um prefab de item na definição, avisa no Console uma vez e derruba os outros.
+  - O lugar de cada item é conferido como o dos produtos das prateleiras: fora dos vãos do nível, com linha reta livre a partir do centro e uma esfera de 0,4 m livre na altura do item. O Carniça, os carrinhos e os inimigos não contam como obstáculo.
 
 **Prefab** (`Assets/Prefabs/Faxineiro.prefab`):
-- **Raiz:** `CapsuleCollider` (raio 0,22 m, altura 0,72 m, com a base a 0,05 m do chão, para a medida não contar o piso), `Rigidbody` cinemático (o colisor se move), `VidaDoInimigo` (*Vida Maxima* 1) e `Faxineiro` (*Definicao* `Faxineiro`, *Animador* o do `Modelo` e *Animacao De Morrer* `die`).
+- **Raiz:** `CapsuleCollider` (raio 0,22 m, altura 0,72 m, com a base a 0,05 m do chão, para a medida não contar o piso), `Rigidbody` cinemático (o colisor se move), `VidaDoInimigo` (*Vida Maxima* 1), `Faxineiro` (*Definicao* `Faxineiro`, *Animador* o do `Modelo` e *Animacao De Morrer* `die`) e `DropDoFaxineiro`.
 - **Filho `Modelo`:** o FBX `character-employee`, com um `Animator` (controlador `Assets/Animacoes/Faxineiro`, sem *Root Motion*).
 - O Animator Controller tem os estados `Parado` (`idle`, o padrão), `Andando` (`walk`) e `Morrendo` (`die`). `Parado` e `Andando` trocam pelo bool `Andando`, em 0,1 s, e qualquer estado vai para `Morrendo` pelo gatilho `Morrer`.
 - No *Model Importer* do `character-employee` (aba *Animation*), `walk` e `idle` estão com *Loop Time* ligado. O rig é `Generic`, sem avatar.
@@ -673,6 +682,8 @@ Os valores ficam no asset `Assets/Dados/Inimigos/Faxineiro` (*Velocidade* 1,5, *
 - O faxineiro anda pelo `transform`, e não com um `CharacterController`, porque ele para antes de encostar em qualquer coisa. Assim, ele não sobe no Carniça, o problema do *Step Offset* em "Vida dos inimigos".
 - A ronda mede o espaço a cada quadro, então um obstáculo que aparece na frente (ex.: o Carniça) também o faz virar. Contra o Carniça, a folga medida em Play Mode foi de cerca de 8 cm, um pouco menor que os 10 cm da *Folga Para Virar*. O *Alcance Do Toque* (0,15 m) é maior que essa folga, então o toque acontece antes da virada.
 - O toque é medido pela distância entre as cápsulas, e não por colisão, porque o faxineiro se move pelo `transform` e para antes de encostar.
+- Os produtos do drop ficam numa lista própria da definição, e não na lista do nível (`DefinicaoNivel.Produtos`), que tem só os produtos das prateleiras.
+- As zonas sem itens novos do nível (o fundo e as áreas) não barram os itens da morte: eles só não caem nos vãos, como os produtos das prateleiras, que também ficam ao alcance.
 - Durante um Bote, só os contatos em que o faxineiro anda até o Carniça vão para `TocarInimigo`. Assim, o mesmo contato não é tratado duas vezes (pelo Bote e pelo faxineiro).
 
 ## Ímã
