@@ -46,6 +46,12 @@ namespace ColetorDeCristais.Ferramentas
         /// <summary>Caminho da partida da cena (3 ondas). A Arena usa outra, a <c>Partida</c>.</summary>
         public const string CaminhoDaPartida = "Assets/Dados/Partida/PartidaDoMercadinho.asset";
 
+        /// <summary>
+        /// Distância do topo da tela até o cronômetro, em pixels de referência. Fica mais alta que o padrão da
+        /// <see cref="HudDaPartida"/> para cobrir menos os cartazes das paredes.
+        /// </summary>
+        public const float DistanciaDoCronometroAoTopo = 8f;
+
         /// <summary>Caminho dos valores da câmera da cena.</summary>
         public const string CaminhoDaCamera = "Assets/Dados/Camera/Mercadinho.asset";
 
@@ -266,12 +272,21 @@ namespace ColetorDeCristais.Ferramentas
             var partida = Achar("Partida").GetComponent<ControladorDaPartida>();
             Ligar(partida, "nivel", definicao);
             Ligar(partida, "definicao", AssetDatabase.LoadAssetAtPath<DefinicaoPartida>(CaminhoDaPartida));
+            ConfigurarHud();
 
             EditorSceneManager.MarkSceneDirty(cena);
             EditorSceneManager.SaveScene(cena);
             AssetDatabase.SaveAssets();
             return $"{CaminhoDaCena} montada: corredores de {planta.LarguraDoCorredor:0.00} m, " +
                    $"corredor central de {planta.LarguraDoCorredorCentral:0.00} m.";
+        }
+
+        /// <summary>Sobe o cronômetro da <see cref="HudDaPartida"/> (no objeto <c>Partida</c>).</summary>
+        private static void ConfigurarHud()
+        {
+            var hud = new SerializedObject(Achar("Partida").GetComponent<HudDaPartida>());
+            hud.FindProperty("distanciaDoCronometroAoTopo").floatValue = DistanciaDoCronometroAoTopo;
+            hud.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static GameObject Achar(string nome)

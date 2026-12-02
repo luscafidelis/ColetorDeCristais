@@ -932,6 +932,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: ColetorDeCristais::ColetorDeCristais.Partida.MensagensDaPartida
   tamanhoDoCronometro: 48
+  distanciaDoCronometroAoTopo: 8
   tamanhoDaMensagem: 64
   tamanhoDosItens: 48
   tamanhoDoIcone: 120

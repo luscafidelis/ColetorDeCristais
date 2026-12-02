@@ -1,6 +1,12 @@
+using System.Linq;
+using ColetorDeCristais.Ferramentas;
 using ColetorDeCristais.Interface;
 using ColetorDeCristais.Partida;
+using ColetorDeCristais.Testes.Apoio;
 using NUnit.Framework;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
 
 namespace ColetorDeCristais.Testes.Interface
 {
@@ -11,6 +17,57 @@ namespace ColetorDeCristais.Testes.Interface
     public class HudTestes
     {
         private const float Tolerancia = 0.0001f;
+
+        // --- Cronômetro ---
+
+        [TestCase(-1f)]
+        [TestCase(8f)]
+        [TestCase(60f)]
+        public void Cronometro_FicaADistanciaDoTopoDoInspector(float distancia)
+        {
+            // -1: sem mudar o campo, vale o padrão.
+            var objeto = new GameObject("PartidaDeTeste");
+            try
+            {
+                objeto.AddComponent<ControladorDaPartida>();
+                var hud = objeto.AddComponent<HudDaPartida>();
+                if (distancia >= 0f)
+                {
+                    MontagemDeTeste.Definir(hud, "distanciaDoCronometroAoTopo", distancia);
+                }
+
+                MontagemDeTeste.Chamar(hud, "Awake");
+                var cronometro = objeto.GetComponentsInChildren<RectTransform>(true).Single(r => r.name == "Cronometro");
+
+                var esperada = distancia >= 0f ? distancia : HudDaPartida.PadraoDaDistanciaDoCronometroAoTopo;
+                Assert.AreEqual(new Vector2(0.5f, 1f), cronometro.anchorMin);
+                Assert.AreEqual(new Vector2(0.5f, 1f), cronometro.anchorMax);
+                Assert.AreEqual(-esperada, cronometro.anchoredPosition.y, Tolerancia);
+                Assert.AreEqual(TextAnchor.UpperCenter, cronometro.GetComponent<UnityEngine.UI.Text>().alignment);
+            }
+            finally
+            {
+                Object.DestroyImmediate(objeto);
+            }
+        }
+
+        [TestCase(MontadorDoMercadinho.CaminhoDaCena, MontadorDoMercadinho.DistanciaDoCronometroAoTopo)]
+        [TestCase("Assets/Scenes/Arena.unity", HudDaPartida.PadraoDaDistanciaDoCronometroAoTopo)]
+        public void Cenas_CronometroMaisAltoSoNoMercadinho(string caminho, float esperada)
+        {
+            Assert.AreEqual(8f, MontadorDoMercadinho.DistanciaDoCronometroAoTopo);
+            Assert.AreEqual(60f, HudDaPartida.PadraoDaDistanciaDoCronometroAoTopo);
+            var cena = EditorSceneManager.OpenPreviewScene(caminho);
+            try
+            {
+                var hud = cena.GetRootGameObjects().SelectMany(raiz => raiz.GetComponentsInChildren<HudDaPartida>(true)).Single();
+                Assert.AreEqual(esperada, new SerializedObject(hud).FindProperty("distanciaDoCronometroAoTopo").floatValue);
+            }
+            finally
+            {
+                EditorSceneManager.ClosePreviewScene(cena);
+            }
+        }
 
         // --- Ícones das habilidades ---
 

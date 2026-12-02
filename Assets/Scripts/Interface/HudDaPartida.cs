@@ -30,8 +30,15 @@ namespace ColetorDeCristais.Interface
         private static readonly Color CorDoFundo = new Color(0f, 0f, 0f, 0.55f);
         private static readonly Color CorDaRecarga = new Color(0f, 0f, 0f, 0.6f);
 
+        /// <summary>Distância padrão do topo da tela até o cronômetro, em pixels de referência.</summary>
+        public const float PadraoDaDistanciaDoCronometroAoTopo = 60f;
+
         [Tooltip("Tamanho da fonte do cronômetro, em pixels de referência (tela de 1080 de altura).")]
         [SerializeField] private int tamanhoDoCronometro = 48;
+
+        [Tooltip("Distância do topo da tela até o topo do texto do cronômetro, em pixels de referência.")]
+        [Min(0f)]
+        [SerializeField] private float distanciaDoCronometroAoTopo = PadraoDaDistanciaDoCronometroAoTopo;
 
         [Tooltip("Tamanho da fonte da mensagem central, em pixels de referência.")]
         [SerializeField] private int tamanhoDaMensagem = 64;
@@ -95,7 +102,7 @@ namespace ColetorDeCristais.Interface
             var raiz = objetoDoCanvas.transform;
 
             _cronometro = CriarTexto(raiz, "Cronometro", fonte, tamanhoDoCronometro,
-                new Vector2(0.5f, 1f), new Vector2(0f, -60f), new Vector2(1600f, 400f), TextAnchor.UpperCenter);
+                new Vector2(0.5f, 1f), new Vector2(0f, -distanciaDoCronometroAoTopo), new Vector2(1600f, 400f), TextAnchor.UpperCenter);
             _mensagem = CriarTexto(raiz, "Mensagem", fonte, tamanhoDaMensagem,
                 new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1600f, 400f), TextAnchor.MiddleCenter);
             _itens = CriarTexto(raiz, "Itens", fonte, tamanhoDosItens,

@@ -955,6 +955,18 @@ A carne estragada também usa essas zonas: agora ela pode cair nas três áreas,
 
 Em Play Mode, pela CLI, com os carrinhos e as ofertas desligados, as ondas 2 e 3 rodaram em 72 partidas: 36 sem coletar nada antes e 36 com o café já coletado. Os tamanhos 1/3, 1 e 1,917 tiveram 24 partidas cada. Os itens novos apareceram no salão, no banheiro, na limpeza e, depois do café, na área dos funcionários, nunca no fundo nem nas portas. Com um controle virtual, o Carniça entrou nas três áreas, coletou os 156 itens que foi buscar lá e saiu em todas as vezes. Em outra rodada, as 3 ondas, os chefes, a vitória, a derrota e o recomeço funcionaram no Mercadinho e na Arena. Nenhum erro ou aviso apareceu no Console. Ainda não foi conferido com o teclado e o controle de verdade, nem jogando uma partida inteira.
 
+### Cronômetro mais alto no Mercadinho
+
+![O começo da partida no Mercadinho, com o cronômetro junto do topo da tela. Logo abaixo dele, os cartazes da parede a oeste da entrada do fundo aparecem inteiros](docs/atualizacoes/cronometro-mais-alto.png)
+
+**Para quem joga:** no Mercadinho, o cronômetro subiu para perto do topo da tela. No começo da partida, ele não cobre mais o cartaz do Pão, a oeste da entrada do meio, nem o do Peixe em 4:3. A Arena não mudou.
+
+**Por dentro:** a `HudDaPartida` tem o campo novo *Distancia Do Cronometro Ao Topo*, em pixels de referência. O padrão continua em 60, e a Arena usa esse valor sem mudar a cena. O `MontadorDoMercadinho` grava 8 no Mercadinho a cada montagem. Desta vez, só essa configuração do montador foi aplicada à cena, que mudou em uma linha.
+
+**Validação:** 1391 testes EditMode passando (eram 1386). Os novos conferem a posição do cronômetro com o valor padrão, com 8 e com 60, e o valor gravado em cada cena: 8 no Mercadinho e 60 na Arena.
+
+Em Play Mode, pela CLI, com os carrinhos desligados, o começo da partida foi fotografado em 16:9, 16:10 e 4:3 nas duas cenas. No Mercadinho, o texto ocupa de 8 a 61 pixels do topo, e todos os cartazes aparecem inteiros. Na Arena, ele continua de 60 a 113. Nenhum erro ou aviso apareceu no Console. O cronômetro ainda não foi conferido durante uma partida inteira, com a câmera em outras posições.
+
 ---
 
 ## Como registrar uma nova atualização
