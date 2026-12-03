@@ -127,6 +127,34 @@ namespace ColetorDeCristais.Sangue
             return poca;
         }
 
+        /// <summary>
+        /// Limpa as poças sob uma posição durante um tempo, na <see cref="ParametrosDoSangue.LimpezaPorSegundo"/>
+        /// (ver <see cref="CampoDeSangue.Limpar"/>). Com o componente desligado por erro, não faz nada.
+        /// </summary>
+        /// <param name="posicao">Onde, no mundo (só x e z contam).</param>
+        /// <param name="segundos">Por quanto tempo (zero ou mais).</param>
+        /// <param name="alcance">Distância em volta da posição que também limpa, em metros (o raio do corpo de quem
+        /// limpa; zero: só a posição).</param>
+        /// <returns><c>true</c> se alguma poça mudou ou saiu.</returns>
+        /// <exception cref="ArgumentException">Se a posição não for finita ou o tempo ou o alcance forem negativos ou não
+        /// finitos.</exception>
+        public bool Limpar(Vector3 posicao, float segundos, float alcance = 0f)
+        {
+            if (float.IsNaN(segundos) || float.IsInfinity(segundos) || segundos < 0f)
+            {
+                throw new ArgumentException("O tempo precisa ser finito e não negativo.", nameof(segundos));
+            }
+
+            if (Campo == null || !Campo.Limpar(new Vector2(posicao.x, posicao.z), Campo.Parametros.LimpezaPorSegundo * segundos,
+                    alcance))
+            {
+                return false;
+            }
+
+            Enviar();
+            return true;
+        }
+
         /// <summary>Indica se há sangue sob uma posição do mundo (só x e z contam).</summary>
         /// <param name="posicao">A posição no mundo.</param>
         public bool Contem(Vector3 posicao) => Campo != null && Campo.Contem(new Vector2(posicao.x, posicao.z));

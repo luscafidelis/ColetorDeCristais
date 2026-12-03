@@ -18,3 +18,4 @@ MonoBehaviour:
   tempoParaEspalhar: 0.5
   ritmoDaRecargaNaPoca: 4
   aceleracaoNaPoca: 6
+  limpezaPorSegundo: 0.5

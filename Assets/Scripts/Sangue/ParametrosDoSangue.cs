@@ -5,7 +5,7 @@ namespace ColetorDeCristais.Sangue
 {
     /// <summary>
     /// Valores das poças de sangue do chão (C# puro), validados no construtor: largura, borda irregular, união com as
-    /// vizinhas e o tempo para espalhar.
+    /// vizinhas, o tempo para espalhar e a limpeza.
     /// </summary>
     /// <remarks>
     /// A união segue um campo de contribuições (ver <see cref="CampoDeSangue"/>). O <see cref="Suporte"/> é até onde,
@@ -25,8 +25,10 @@ namespace ColetorDeCristais.Sangue
         /// <param name="folgaDaUniao">Maior espaço entre as bordas de duas poças da largura padrão que ainda as une, em
         /// metros (maior que zero).</param>
         /// <param name="tempoParaEspalhar">Segundos para a poça crescer do zero ao tamanho (zero: aparece pronta).</param>
+        /// <param name="limpezaPorSegundo">Quanto de poça, em m² por segundo, um faxineiro limpa (zero: não limpa).</param>
         /// <exception cref="ArgumentException">Se algum valor não for finito ou estiver fora da faixa.</exception>
-        public ParametrosDoSangue(float larguraDaPoca, float variacaoDaBorda, float folgaDaUniao, float tempoParaEspalhar)
+        public ParametrosDoSangue(float larguraDaPoca, float variacaoDaBorda, float folgaDaUniao, float tempoParaEspalhar,
+            float limpezaPorSegundo = 0f)
         {
             if (!Finito(larguraDaPoca) || larguraDaPoca <= 0f)
             {
@@ -48,10 +50,16 @@ namespace ColetorDeCristais.Sangue
                 throw new ArgumentException("O tempo para espalhar precisa ser finito e não negativo.", nameof(tempoParaEspalhar));
             }
 
+            if (!Finito(limpezaPorSegundo) || limpezaPorSegundo < 0f)
+            {
+                throw new ArgumentException("A limpeza por segundo precisa ser finita e não negativa.", nameof(limpezaPorSegundo));
+            }
+
             LarguraDaPoca = larguraDaPoca;
             VariacaoDaBorda = variacaoDaBorda;
             FolgaDaUniao = folgaDaUniao;
             TempoParaEspalhar = tempoParaEspalhar;
+            LimpezaPorSegundo = limpezaPorSegundo;
 
             var meio = 1f + folgaDaUniao / larguraDaPoca;
             Suporte = Mathf.Sqrt((meio * meio - FracaoNaPonte) / (1f - FracaoNaPonte));
@@ -68,6 +76,9 @@ namespace ColetorDeCristais.Sangue
 
         /// <summary>Segundos para a poça crescer do zero ao tamanho.</summary>
         public float TempoParaEspalhar { get; }
+
+        /// <summary>Quanto de poça, em m² por segundo, um faxineiro limpa.</summary>
+        public float LimpezaPorSegundo { get; }
 
         /// <summary>Até onde, em raios da poça, a contribuição dela no campo chega (sempre maior que 1).</summary>
         public float Suporte { get; }

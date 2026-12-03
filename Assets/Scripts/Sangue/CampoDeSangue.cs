@@ -21,6 +21,8 @@ namespace ColetorDeCristais.Sangue
     /// <item>A poça nova cresce do zero ao raio alvo em <see cref="ParametrosDoSangue.TempoParaEspalhar"/>, cada vez mais
     /// devagar (<see cref="Espalhar"/>).</item>
     /// <item>Cabem no máximo <see cref="MaximoDePocas"/>; com o campo cheio, a mais antiga sai.</item>
+    /// <item><see cref="Limpar"/> tira área das poças cujo círculo chega a um ponto, com um alcance em volta dele (a
+    /// limpeza dos faxineiros, com o corpo deles); a poça que chega a zero sai.</item>
     /// </list>
     /// </remarks>
     public class CampoDeSangue
@@ -135,6 +137,69 @@ namespace ColetorDeCristais.Sangue
                     poca.Raio = raio;
                     mudou = true;
                 }
+            }
+
+            return mudou;
+        }
+
+        /// <summary>
+        /// Tira área de cada poça cujo círculo (o <see cref="Poca.Raio"/> de agora) chega a menos de
+        /// <paramref name="alcance"/> do ponto. A área sai do tamanho final (<see cref="Poca.RaioAlvo"/>), e a poça que
+        /// chega a zero sai do campo.
+        /// </summary>
+        /// <remarks>
+        /// A poça encolhe em volta do próprio centro. Com alcance zero, quem limpa parado fora do centro deixaria um resto
+        /// do tamanho da distância até ele; com o alcance do corpo, a poça some enquanto ela tocar o corpo.
+        /// </remarks>
+        /// <param name="ponto">Ponto no chão (x e z do mundo).</param>
+        /// <param name="area">Área a tirar de cada poça, em m² (zero ou mais).</param>
+        /// <param name="alcance">Distância em volta do ponto que também limpa, em metros (zero ou mais; zero: só o
+        /// ponto).</param>
+        /// <returns><c>true</c> se alguma poça mudou ou saiu.</returns>
+        /// <exception cref="ArgumentException">Se o ponto não for finito ou a área ou o alcance forem negativos ou não
+        /// finitos.</exception>
+        public bool Limpar(Vector2 ponto, float area, float alcance = 0f)
+        {
+            if (!Finito(ponto.x) || !Finito(ponto.y))
+            {
+                throw new ArgumentException("O ponto precisa ser finito.", nameof(ponto));
+            }
+
+            if (!Finito(area) || area < 0f)
+            {
+                throw new ArgumentException("A área precisa ser finita e não negativa.", nameof(area));
+            }
+
+            if (!Finito(alcance) || alcance < 0f)
+            {
+                throw new ArgumentException("O alcance precisa ser finito e não negativo.", nameof(alcance));
+            }
+
+            if (area <= 0f)
+            {
+                return false;
+            }
+
+            var mudou = false;
+            for (var i = _pocas.Count - 1; i >= 0; i--)
+            {
+                var poca = _pocas[i];
+                var limite = poca.Raio + alcance;
+                if (poca.Raio <= 0f || (ponto - poca.Centro).sqrMagnitude > limite * limite)
+                {
+                    continue;
+                }
+
+                mudou = true;
+                var resto = poca.RaioAlvo * poca.RaioAlvo - area / Mathf.PI;
+                if (resto <= 0f)
+                {
+                    _pocas.RemoveAt(i);
+                    continue;
+                }
+
+                poca.RaioAlvo = Mathf.Sqrt(resto);
+                poca.Raio = Mathf.Min(poca.Raio, poca.RaioAlvo);
             }
 
             return mudou;

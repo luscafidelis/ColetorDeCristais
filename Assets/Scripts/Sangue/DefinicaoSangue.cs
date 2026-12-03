@@ -33,6 +33,10 @@ namespace ColetorDeCristais.Sangue
         [Min(0.01f)]
         [SerializeField] private float aceleracaoNaPoca = 6f;
 
+        [Tooltip("Quanto de poça, em m² por segundo, um faxineiro vivo limpa ao passar por cima (zero: não limpa).")]
+        [Min(0f)]
+        [SerializeField] private float limpezaPorSegundo = 0.5f;
+
         /// <summary>Largura de uma poça na escala 1, em metros.</summary>
         public float LarguraDaPoca => larguraDaPoca;
 
@@ -51,11 +55,14 @@ namespace ColetorDeCristais.Sangue
         /// <summary>No sangue, quanto a velocidade do Carniça pode mudar por segundo, em m/s².</summary>
         public float AceleracaoNaPoca => aceleracaoNaPoca;
 
+        /// <summary>Quanto de poça, em m² por segundo, um faxineiro vivo limpa.</summary>
+        public float LimpezaPorSegundo => limpezaPorSegundo;
+
         /// <summary>
         /// Os valores das poças, validados.
         /// </summary>
         /// <exception cref="System.ArgumentException">Se algum valor for inválido (ver <see cref="ParametrosDoSangue"/>).</exception>
         public ParametrosDoSangue Parametros =>
-            new ParametrosDoSangue(larguraDaPoca, variacaoDaBorda, folgaDaUniao, tempoParaEspalhar);
+            new ParametrosDoSangue(larguraDaPoca, variacaoDaBorda, folgaDaUniao, tempoParaEspalhar, limpezaPorSegundo);
     }
 }

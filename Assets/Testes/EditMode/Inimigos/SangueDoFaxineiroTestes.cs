@@ -10,7 +10,7 @@ namespace ColetorDeCristais.Testes.Inimigos
 {
     /// <summary>
     /// Testes do <see cref="SangueDoFaxineiro"/> num nível de teste com sangue no chão: a poça da morte, nos pés e com a
-    /// escala do faxineiro.
+    /// escala do faxineiro, e a limpeza das poças que tocam o corpo dele enquanto ele está vivo.
     /// </summary>
     public class SangueDoFaxineiroTestes
     {
@@ -67,6 +67,125 @@ namespace ColetorDeCristais.Testes.Inimigos
             Assert.AreEqual(new Vector2(pes.x, pes.z), poca.Centro);
             Assert.AreEqual(0.6f, poca.RaioAlvo, Tolerancia);
             Assert.AreEqual(0f, poca.Raio, "começa a espalhar");
+        }
+
+        // Uma poça pronta de outro faxineiro, sob este.
+        private Poca PocaPronta(Vector3 deslocamento)
+        {
+            var poca = _sangue.CriarPoca(_objeto.transform.position + deslocamento, 1f, 9);
+            _sangue.Campo.Atualizar(1f);
+            return poca;
+        }
+
+        [Test]
+        public void Vivo_LimpaAPocaSobOCentro()
+        {
+            var poca = PocaPronta(new Vector3(0.2f, 0f, 0f));
+
+            Assert.IsTrue(_sangueDoFaxineiro.Limpar(1f));
+
+            Assert.AreEqual(Mathf.PI * 0.36f - 0.5f, Mathf.PI * poca.Raio * poca.Raio, Tolerancia);
+        }
+
+        [Test]
+        public void Vivo_AoLongoDoTempo_APocaSome()
+        {
+            PocaPronta(Vector3.zero);
+
+            for (var i = 0; i < 120; i++)
+            {
+                _sangueDoFaxineiro.Limpar(0.02f);
+            }
+
+            Assert.IsEmpty(_sangue.Campo.Pocas, "cerca de 2,3 s para a poça comum");
+        }
+
+        // Põe no faxineiro de teste o colisor do prefab (raio 0,22) e chama o Awake de novo para ele o achar.
+        private void ComColisor()
+        {
+            _objeto.AddComponent<CapsuleCollider>().radius = 0.22f;
+            MontagemDeTeste.Chamar(_sangueDoFaxineiro, "Awake");
+        }
+
+        [Test]
+        public void Alcance_EORaioDoColisorComAEscala()
+        {
+            Assert.AreEqual(0f, _sangueDoFaxineiro.Alcance, "sem colisor, só o centro");
+
+            ComColisor();
+            Assert.AreEqual(0.22f, _sangueDoFaxineiro.Alcance, Tolerancia);
+
+            _objeto.transform.localScale = Vector3.one * 2f;
+            Assert.AreEqual(0.44f, _sangueDoFaxineiro.Alcance, Tolerancia, "o chefe, com escala 2");
+        }
+
+        [Test]
+        public void ComColisor_LimpaAPocaQueTocaOCorpo()
+        {
+            ComColisor();
+            var poca = PocaPronta(new Vector3(0.7f, 0f, 0f));
+
+            Assert.IsTrue(_sangueDoFaxineiro.Limpar(1f), "a borda da poça está sob o corpo, não sob o centro");
+
+            Assert.AreEqual(Mathf.PI * 0.36f - 0.5f, Mathf.PI * poca.Raio * poca.Raio, Tolerancia);
+        }
+
+        [Test]
+        public void ComColisor_ParadoForaDoCentro_APocaSome()
+        {
+            ComColisor();
+            PocaPronta(new Vector3(0.18f, 0f, 0f));
+
+            for (var i = 0; i < 150; i++)
+            {
+                _sangueDoFaxineiro.Limpar(0.02f);
+            }
+
+            Assert.IsEmpty(_sangue.Campo.Pocas, "não sobra resto ao lado do faxineiro");
+        }
+
+        [Test]
+        public void Vivo_LongeDaPoca_NaoLimpa()
+        {
+            var poca = PocaPronta(new Vector3(2f, 0f, 0f));
+
+            Assert.IsFalse(_sangueDoFaxineiro.Limpar(1f));
+
+            Assert.AreEqual(0.6f, poca.Raio, Tolerancia);
+        }
+
+        [Test]
+        public void Morto_NaoLimpa()
+        {
+            _vida.ReceberDano(1f);
+            _sangue.Campo.Atualizar(1f);
+            var propria = _sangue.Campo.Pocas[0];
+
+            Assert.IsFalse(_sangueDoFaxineiro.Limpar(1f));
+
+            Assert.AreEqual(0.6f, propria.Raio, Tolerancia, "o corpo não limpa a própria poça");
+        }
+
+        [Test]
+        public void SemNivel_NaoLimpa()
+        {
+            var solto = new GameObject("FaxineiroSolto");
+            try
+            {
+                solto.transform.position = _objeto.transform.position;
+                var vida = solto.AddComponent<VidaDoInimigo>();
+                var sangue = solto.AddComponent<SangueDoFaxineiro>();
+                MontagemDeTeste.Chamar(vida, "Awake");
+                MontagemDeTeste.Chamar(sangue, "Awake");
+                var poca = PocaPronta(Vector3.zero);
+
+                Assert.IsFalse(sangue.Limpar(1f));
+                Assert.AreEqual(0.6f, poca.Raio, Tolerancia);
+            }
+            finally
+            {
+                Object.DestroyImmediate(solto);
+            }
         }
 
         [Test]

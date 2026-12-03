@@ -28,6 +28,8 @@ namespace ColetorDeCristais.Testes.Sangue
             Assert.AreEqual(0.15f, parametros.VariacaoDaBorda);
             Assert.AreEqual(0.5f, parametros.FolgaDaUniao);
             Assert.AreEqual(0.5f, parametros.TempoParaEspalhar);
+            Assert.AreEqual(0f, parametros.LimpezaPorSegundo, "sem limpeza, se não for dada");
+            Assert.AreEqual(0.5f, new ParametrosDoSangue(1.2f, 0.15f, 0.5f, 0.5f, 0.5f).LimpezaPorSegundo);
             Assert.Greater(parametros.Suporte, 1f);
             Assert.IsTrue(parametros.Valido);
             Assert.IsFalse(default(ParametrosDoSangue).Valido);
@@ -52,6 +54,14 @@ namespace ColetorDeCristais.Testes.Sangue
         public void Parametros_Invalidos_LancamExcecao(float largura, float variacao, float folga, float tempo)
         {
             Assert.Throws<ArgumentException>(() => new ParametrosDoSangue(largura, variacao, folga, tempo));
+        }
+
+        [TestCase(-0.1f)]
+        [TestCase(float.NaN)]
+        [TestCase(float.PositiveInfinity)]
+        public void Parametros_LimpezaInvalida_LancaExcecao(float limpeza)
+        {
+            Assert.Throws<ArgumentException>(() => new ParametrosDoSangue(1.2f, 0.15f, 0.5f, 0.5f, limpeza));
         }
 
         [Test]
@@ -237,10 +247,160 @@ namespace ColetorDeCristais.Testes.Sangue
             Assert.IsFalse(campo.Contem(Vector2.zero));
         }
 
+        // --- Limpeza ---
+
+        [Test]
+        public void Limpar_PontoNaPoca_TiraAArea()
+        {
+            var campo = new CampoDeSangue(Pronta);
+            var poca = campo.Criar(Vector2.zero, 1f, 1);
+            var areaAntes = Mathf.PI * 0.6f * 0.6f;
+
+            Assert.IsTrue(campo.Limpar(new Vector2(0.3f, 0f), 0.5f));
+
+            Assert.AreEqual(areaAntes - 0.5f, Mathf.PI * poca.Raio * poca.Raio, Tolerancia);
+            Assert.AreEqual(poca.Raio, poca.RaioAlvo, Tolerancia);
+            Assert.AreEqual(Vector2.zero, poca.Centro, "encolhe em volta do próprio centro");
+        }
+
+        [Test]
+        public void Limpar_PontoForaDoCirculo_NaoMuda()
+        {
+            var campo = new CampoDeSangue(Pronta);
+            var poca = campo.Criar(Vector2.zero, 1f, 1);
+
+            Assert.IsFalse(campo.Limpar(new Vector2(0.61f, 0f), 0.5f));
+
+            Assert.AreEqual(0.6f, poca.Raio, Tolerancia);
+        }
+
+        [Test]
+        public void Limpar_ComAlcance_LimpaAPocaQueTocaOCirculoEmVolta()
+        {
+            var campo = new CampoDeSangue(Pronta);
+            var poca = campo.Criar(Vector2.zero, 1f, 1);
+
+            Assert.IsTrue(campo.Limpar(new Vector2(0.8f, 0f), 0.5f, 0.22f), "0,8 m fica a menos de 0,6 + 0,22");
+
+            Assert.AreEqual(Mathf.PI * 0.36f - 0.5f, Mathf.PI * poca.Raio * poca.Raio, Tolerancia);
+            Assert.IsFalse(campo.Limpar(new Vector2(0.9f, 0f), 0.1f, 0.22f), "longe do raio que sobrou mais o alcance");
+        }
+
+        [Test]
+        public void Limpar_ParadoForaDoCentro_SemAlcanceSobraUmResto_ComAlcanceSome()
+        {
+            var semAlcance = new CampoDeSangue(Pronta);
+            semAlcance.Criar(Vector2.zero, 1f, 1);
+            var comAlcance = new CampoDeSangue(Pronta);
+            comAlcance.Criar(Vector2.zero, 1f, 1);
+            var ponto = new Vector2(0.18f, 0f);
+
+            for (var i = 0; i < 300; i++)
+            {
+                semAlcance.Limpar(ponto, 0.5f * 0.02f);
+                comAlcance.Limpar(ponto, 0.5f * 0.02f, 0.22f);
+            }
+
+            Assert.AreEqual(1, semAlcance.Pocas.Count, "a poça encolhe até o ponto sair do círculo");
+            Assert.AreEqual(0.18f, semAlcance.Pocas[0].Raio, 0.02f);
+            Assert.IsEmpty(comAlcance.Pocas);
+        }
+
+        [Test]
+        public void Limpar_AteZero_APocaSai()
+        {
+            var campo = new CampoDeSangue(Pronta);
+            campo.Criar(Vector2.zero, 1f, 1);
+            var outra = campo.Criar(new Vector2(5f, 0f), 1f, 2);
+
+            // 0,5 m²/s: a poça comum, de cerca de 1,13 m², some em cerca de 2,3 s.
+            var tempo = 0f;
+            while (campo.Pocas.Count > 1 && tempo < 5f)
+            {
+                campo.Limpar(Vector2.zero, 0.5f * 0.02f);
+                tempo += 0.02f;
+            }
+
+            CollectionAssert.AreEqual(new[] { outra }, campo.Pocas);
+            Assert.AreEqual(Mathf.PI * 0.36f / 0.5f, tempo, 0.021f);
+            Assert.IsFalse(campo.Contem(Vector2.zero));
+        }
+
+        [Test]
+        public void Limpar_PocaDoChefe_LevaCercaDe9s()
+        {
+            var campo = new CampoDeSangue(Pronta);
+            campo.Criar(Vector2.zero, 2f, 1);
+
+            var tempo = 0f;
+            while (campo.Pocas.Count > 0 && tempo < 20f)
+            {
+                campo.Limpar(Vector2.zero, 0.5f * 0.02f);
+                tempo += 0.02f;
+            }
+
+            Assert.AreEqual(Mathf.PI * 1.44f / 0.5f, tempo, 0.021f);
+        }
+
+        [Test]
+        public void Limpar_DuasPocasSobOPonto_AsDuasEncolhem()
+        {
+            var campo = new CampoDeSangue(Pronta);
+            var a = campo.Criar(Vector2.zero, 1f, 1);
+            var b = campo.Criar(new Vector2(0.5f, 0f), 1f, 2);
+
+            campo.Limpar(new Vector2(0.25f, 0f), 0.2f);
+
+            Assert.Less(a.Raio, 0.6f);
+            Assert.AreEqual(a.Raio, b.Raio, Tolerancia);
+        }
+
+        [Test]
+        public void Limpar_PocaEspalhando_DiminuiOTamanhoFinal()
+        {
+            var campo = new CampoDeSangue(Redonda);
+            var poca = campo.Criar(Vector2.zero, 1f, 1);
+            campo.Atualizar(0.1f);
+            var raio = poca.Raio;
+
+            campo.Limpar(Vector2.zero, 0.5f);
+
+            var alvo = Mathf.Sqrt(0.36f - 0.5f / Mathf.PI);
+            Assert.AreEqual(alvo, poca.RaioAlvo, Tolerancia);
+            Assert.AreEqual(Mathf.Min(raio, alvo), poca.Raio, Tolerancia);
+            campo.Atualizar(1f);
+            Assert.AreEqual(alvo, poca.Raio, Tolerancia, "termina de espalhar no tamanho que sobrou");
+        }
+
+        [Test]
+        public void Limpar_PocaQueAindaNaoApareceu_NaoMuda()
+        {
+            var campo = new CampoDeSangue(Redonda);
+            var poca = campo.Criar(Vector2.zero, 1f, 1);
+
+            Assert.IsFalse(campo.Limpar(Vector2.zero, 0.5f), "com raio zero, nenhum ponto está no círculo");
+            Assert.AreEqual(0.6f, poca.RaioAlvo, Tolerancia);
+        }
+
+        [Test]
+        public void Limpar_AreaZero_NaoMuda()
+        {
+            var campo = new CampoDeSangue(Pronta);
+            campo.Criar(Vector2.zero, 1f, 1);
+
+            Assert.IsFalse(campo.Limpar(Vector2.zero, 0f));
+            Assert.AreEqual(0.6f, campo.Pocas[0].Raio, Tolerancia);
+        }
+
         [Test]
         public void Valores_Invalidos_LancamExcecao()
         {
             var campo = new CampoDeSangue(Pronta);
+            Assert.Throws<ArgumentException>(() => campo.Limpar(new Vector2(float.NaN, 0f), 0.1f));
+            Assert.Throws<ArgumentException>(() => campo.Limpar(Vector2.zero, -0.1f));
+            Assert.Throws<ArgumentException>(() => campo.Limpar(Vector2.zero, float.PositiveInfinity));
+            Assert.Throws<ArgumentException>(() => campo.Limpar(Vector2.zero, 0.1f, -0.1f));
+            Assert.Throws<ArgumentException>(() => campo.Limpar(Vector2.zero, 0.1f, float.NaN));
 
             Assert.Throws<ArgumentException>(() => campo.Criar(new Vector2(float.NaN, 0f), 1f, 1));
             Assert.Throws<ArgumentException>(() => campo.Criar(Vector2.zero, 0f, 1));

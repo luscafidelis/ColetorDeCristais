@@ -80,6 +80,8 @@ namespace ColetorDeCristais.Testes.Sangue
             Assert.AreEqual(1.2f, definicao.LarguraDaPoca);
             Assert.AreEqual(4f, definicao.RitmoDaRecargaNaPoca);
             Assert.AreEqual(6f, definicao.AceleracaoNaPoca);
+            Assert.AreEqual(0.5f, definicao.LimpezaPorSegundo);
+            Assert.AreEqual(0.5f, definicao.Parametros.LimpezaPorSegundo);
             Assert.AreEqual(0.15f, definicao.VariacaoDaBorda);
             Assert.AreEqual(0.5f, definicao.FolgaDaUniao);
             Assert.AreEqual(0.5f, definicao.TempoParaEspalhar);
@@ -165,6 +167,55 @@ namespace ColetorDeCristais.Testes.Sangue
 
             Assert.AreEqual(0.6f, sangue.CriarPoca(MontagemDeTeste.Origem, 0f, 1).RaioAlvo, Tolerancia);
             Assert.AreEqual(0.6f, sangue.CriarPoca(MontagemDeTeste.Origem, float.NaN, 2).RaioAlvo, Tolerancia);
+        }
+
+        private static void Gravar(Object alvo, string campo, float valor)
+        {
+            var serializado = new SerializedObject(alvo);
+            serializado.FindProperty(campo).floatValue = valor;
+            serializado.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        [Test]
+        public void Limpar_UsaALimpezaDoAsset_EAtualizaOMaterial()
+        {
+            Gravar(_definicao, "tempoParaEspalhar", 0f);
+            var sangue = Criar(_definicao, AreaDeTeste);
+            var poca = sangue.CriarPoca(MontagemDeTeste.Origem, 1f, 3);
+
+            Assert.IsTrue(sangue.Limpar(MontagemDeTeste.Origem, 1f));
+
+            Assert.AreEqual(Mathf.PI * 0.36f - 0.5f, Mathf.PI * poca.Raio * poca.Raio, Tolerancia);
+            Assert.AreEqual(poca.Raio, Bloco().GetVectorArray("_Pocas")[0].z, Tolerancia);
+
+            Assert.IsTrue(sangue.Limpar(MontagemDeTeste.Origem, 2f));
+            Assert.IsEmpty(sangue.Campo.Pocas);
+            Assert.AreEqual(0f, Bloco().GetFloat("_QuantidadeDePocas"));
+            Assert.IsFalse(_objeto.GetComponent<MeshRenderer>().enabled, "sem poças, o desenho desliga");
+        }
+
+        [Test]
+        public void Limpar_ForaDaPoca_NaoMuda()
+        {
+            Gravar(_definicao, "tempoParaEspalhar", 0f);
+            var sangue = Criar(_definicao, AreaDeTeste);
+            sangue.CriarPoca(MontagemDeTeste.Origem, 1f, 3);
+
+            Assert.IsFalse(sangue.Limpar(MontagemDeTeste.Origem + new Vector3(1f, 0f, 0f), 1f));
+            Assert.Throws<System.ArgumentException>(() => sangue.Limpar(MontagemDeTeste.Origem, -1f));
+            Assert.Throws<System.ArgumentException>(() => sangue.Limpar(MontagemDeTeste.Origem, 1f, -1f));
+        }
+
+        [Test]
+        public void Limpar_ComAlcance_LimpaAPocaQueTocaOCorpo()
+        {
+            Gravar(_definicao, "tempoParaEspalhar", 0f);
+            var sangue = Criar(_definicao, AreaDeTeste);
+            var poca = sangue.CriarPoca(MontagemDeTeste.Origem, 1f, 3);
+
+            Assert.IsTrue(sangue.Limpar(MontagemDeTeste.Origem + new Vector3(0.7f, 0f, 0f), 1f, 0.22f));
+
+            Assert.AreEqual(Mathf.PI * 0.36f - 0.5f, Mathf.PI * poca.Raio * poca.Raio, Tolerancia);
         }
 
         [Test]

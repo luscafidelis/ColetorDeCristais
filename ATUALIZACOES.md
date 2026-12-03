@@ -1058,7 +1058,8 @@ As imagens são da câmera do jogo. Na primeira, o faxineiro foi posto no salão
 - **Formato:** a borda é irregular, diferente em cada poça, e varia até 15% em volta do raio.
 - **Aparecer:** a poça cresce dos pés do faxineiro até o tamanho em 0,5 s. Na pausa e nas ofertas, ela para de crescer.
 - **União:** poças com até cerca de 0,5 m entre as bordas se ligam por uma ponte de sangue, e as sobrepostas viram uma mancha só.
-- **Duração:** as poças ficam a partida toda, de uma onda para a outra.
+- **Duração:** as poças ficam a partida toda, de uma onda para a outra, até um faxineiro limpá-las.
+- **Limpeza:** um faxineiro vivo, inclusive o chefe, limpa 0,5 m² por segundo de cada poça que toca o corpo dele. A poça encolhe e some: parado sobre ela, ele limpa uma poça comum em cerca de 2,3 s e a do chefe em cerca de 9 s. A ronda dele não muda, e os corpos não limpam.
 - **Visual:** bordô (a cor "Sangue" da paleta), rente ao chão, com a borda um pouco elevada que brilha com a luz, como um líquido.
 - **Recarga do Bote:** enquanto o centro do Carniça está no sangue, numa poça ou numa ponte, a recarga do Bote passa 4× mais rápido: os 5 s viram 1,25 s. Várias poças dão o mesmo efeito, e só o corpo encostando não conta. O avanço do Bote não muda.
 - **Escorregar:** no sangue, só o Carniça escorrega. A velocidade dele muda aos poucos, a até 6 m/s²: ele leva cerca de 0,6 s (e 1 m) para parar e cerca de 1,2 s para dar meia-volta. Nas paredes e nos móveis, desliza ao longo deles. Fora do sangue, o controle volta a ser imediato. Depois de um Bote ou de um tranco no sangue, o andar recomeça parado, e, carregando o Bote, ele desliza até parar.
@@ -1067,15 +1068,18 @@ As imagens são da câmera do jogo. Na primeira, o faxineiro foi posto no salão
 
 ![O Carniça no meio de uma poça de sangue, ligada por uma ponte a outra poça, logo depois de um Bote, com a recarga passando 4× mais rápido](docs/atualizacoes/recarga-na-poca-de-sangue.png)
 
+![Um faxineiro parado sobre uma poça de sangue já menor, que ele está limpando, ao lado de outra poça intacta](docs/atualizacoes/faxineiro-limpando-poca.png)
+
 **Por dentro:**
 - **Campo de sangue:** as poças ficam no `CampoDeSangue` (C# puro). Cada uma soma uma contribuição que acaba a certa distância, e o sangue existe onde a soma chega ao limiar da borda. Por isso, as poças próximas se unem sozinhas. A borda irregular entra no limiar, para não atrapalhar a união.
 - **Desenho:** o `SangueNoChao`, no objeto `Nivel/Sangue`, é um plano rente ao chão, com o shader novo `ColetorDeCristais/SangueNoChao`. Ele faz a mesma conta em cada pixel e calcula o brilho da borda com a luz principal e as sombras. Assim, o que o jogo trata como sangue (`Contem`) é o que aparece na tela.
 - **Faxineiro:** o componente novo `SangueDoFaxineiro`, nos prefabs `Faxineiro` e `FaxineiroChefe`, cria a poça quando a vida acaba, com a escala do faxineiro e a semente do sorteio do nível.
+- **Limpeza:** vivo e com o nível em jogo, o `SangueDoFaxineiro` chama a cada quadro o `SangueNoChao.Limpar`, que tira a área do tamanho final de cada poça com `CampoDeSangue.Limpar`. O alcance é o raio do colisor do faxineiro vezes a escala, para a poça sumir mesmo com ele parado fora do centro dela.
 - **Recarga:** a `InvestidaDoJogador` ganhou o `Atributo` `RitmoDaRecarga` (base 1), que a `Investida.Atualizar` usa só na recarga. O `SangueDoJogador`, no `Jogador`, põe nele um modificador ×4 (`RecargaNaPoca`) enquanto o centro do Carniça está no sangue e o tira ao sair.
 - **Escorregar:** o `MovimentoDoJogador` ganhou o chão escorregadio (`Escorregar`), em que a velocidade do andar muda pela `CalculadoraDeMovimento.Deslizar` e, depois do `Move`, vira a velocidade real do `CharacterController`. O `SangueDoJogador` liga e desliga o escorregar com o sangue e zera a velocidade num tranco.
 - **Valores:** ficam no asset novo `Sangue` (`DefinicaoSangue`), e a cor e o brilho, no material `SangueNoChao`. O `MontadorDoMercadinho` cria o `Nivel/Sangue` e liga o `SangueDoJogador` a cada montagem. Desta vez, só essa configuração do montador foi aplicada à cena.
 
-**Validação:** 1732 testes EditMode passando (eram 1642). Os novos conferem os valores e o alcance das poças, a borda irregular, a união e a separação perto da folga, o crescimento, o limite de poças, o plano e o material do sangue, a poça na morte do faxineiro e do chefe, a recarga no ritmo do sangue (dentro, fora, na ponte, com várias poças e ao sair), o deslizar (acelerar, parar, meia-volta, carga, suspensão, tranco e quadros curtos) e os valores inválidos, além dos prefabs, do asset e da cena do Mercadinho.
+**Validação:** 1756 testes EditMode passando (eram 1642). Os novos conferem os valores e o alcance das poças, a borda irregular, a união e a separação perto da folga, o crescimento, o limite de poças, o plano e o material do sangue, a poça na morte do faxineiro e do chefe, a recarga no ritmo do sangue (dentro, fora, na ponte, com várias poças e ao sair), o deslizar (acelerar, parar, meia-volta, carga, suspensão, tranco e quadros curtos), a limpeza (a área tirada, até sumir, a do chefe, duas poças, uma espalhando, o alcance do corpo, o faxineiro parado fora do centro, morto e sem nível) e os valores inválidos, além dos prefabs, do asset e da cena do Mercadinho.
 
 Em Play Mode, pela CLI, os faxineiros foram postos no salão por código:
 - **Bote:** um faxineiro morto pelo Bote deixou a poça no lugar do corpo, que chegou a 0,28 m de raio em 0,12 s e a 0,6 m no fim.
@@ -1086,8 +1090,9 @@ Em Play Mode, pela CLI, os faxineiros foram postos no salão por código:
 - **Ondas:** as 8 poças continuaram na onda 3.
 - **Recarga:** depois de cada Bote, o Carniça foi posto no lugar por código e a recarga foi medida até o fim. No centro de uma poça e na ponte entre duas, ela passou 3,98× e 3,99× mais rápido (4,3 s em 1,09 s). Fora do sangue e com o centro a 0,8 m de uma poça, só com o corpo encostando, passou no tempo normal. Começando na poça e saindo depois de 0,5 s, a recarga passou 4× dentro e 1× fora. Com o tempo do jogo parado, ela não andou.
 - **Escorregar:** numa poça grande criada por código, com o analógico de um controle virtual, o Carniça chegou a 3,5 m/s em 0,58 s, parou 0,58 s depois de soltar, deslizando 1 m, e deu meia-volta em 1,16 s. Saindo da poça e soltando, parou na hora. Na diagonal contra uma geladeira, a velocidade contra ela ficou em zero e a velocidade ao longo dela continuou, sem entrar nela. Depois de um Bote que parou na geladeira, o andar recomeçou do zero, e não em 3,5 m/s. Depois de um tranco, a velocidade do andar ficou em zero. Carregando o Bote, ele deslizou até parar. Na pausa de verdade (botão Start), ele ficou parado e, ao fechar, continuou deslizando.
+- **Limpeza:** um faxineiro vivo, posto na ronda para atravessar uma poça, tirou 0,498 m² dela nos 0,99 s em que o corpo a tocou (0,5 m²/s daria 0,494). Um faxineiro com a ronda desligada por código, parado a 0,18 m do centro de uma poça, a limpou até sumir em 2,27 s (a conta dá 2,26). O chefe, parado da mesma forma, limpou 0,500 m² por segundo. O corpo de um faxineiro morto ficou 0,9 s sobre a própria poça, e ela não diminuiu. Com o tempo do jogo parado por 0,4 s, a poça não mudou.
 
-As imagens são da câmera do jogo; os faxineiros e o Carniça foram postos no salão por código. Nos testes em Play Mode, nenhum erro ou aviso apareceu no Console. A poça de um faxineiro comido usa a mesma morte do Bote e foi conferida só nos testes EditMode. O visual, a recarga e o escorregar ainda não foram conferidos pelo desenvolvedor no jogo, nem com o teclado e o controle de verdade.
+As imagens são da câmera do jogo; os faxineiros e o Carniça foram postos no salão por código. Nos testes em Play Mode, nenhum erro ou aviso apareceu no Console. A poça de um faxineiro comido usa a mesma morte do Bote e foi conferida só nos testes EditMode. O visual, a recarga, o escorregar e a limpeza ainda não foram conferidos pelo desenvolvedor no jogo, nem com o teclado e o controle de verdade.
 
 ---
 
