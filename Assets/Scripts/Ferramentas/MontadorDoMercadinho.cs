@@ -8,6 +8,7 @@ using ColetorDeCristais.Inimigos;
 using ColetorDeCristais.Interface;
 using ColetorDeCristais.Nivel;
 using ColetorDeCristais.Partida;
+using ColetorDeCristais.Sangue;
 using Unity.Collections;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -24,8 +25,8 @@ namespace ColetorDeCristais.Ferramentas
     /// <para>Remonta a cena, que precisa existir com os objetos do jogo (jogador, partida, câmera, HUD): refaz as
     /// paredes, o piso, as peças, os móveis, os carrinhos, os itens, a posição do jogador, a do chefe e a câmera, e grava
     /// a <see cref="DefinicaoNivel"/> <c>Mercadinho</c> com as áreas e os limites da câmera. O nível não tem vãos. A partida
-    /// (3 ondas), a câmera, a experiência, as ofertas, os avisos de itens, a pausa, a barreira de gelo e o reaparecimento
-    /// dos faxineiros também são ligados aqui, sem duplicar os componentes nas próximas montagens.</para>
+    /// (3 ondas), a câmera, a experiência, as ofertas, os avisos de itens, a pausa, a barreira de gelo, o reaparecimento
+    /// dos faxineiros e o sangue do chão também são ligados aqui, sem duplicar os componentes nas próximas montagens.</para>
     /// <para>Os cartazes das paredes (<see cref="CartazDeParede"/>) vêm de <see cref="CartazesDasParedes"/>, que liga os
     /// lugares da planta às ofertas de cada parede. Eles só são desenhados em Play Mode.</para>
     /// <para>As fileiras que derrubam itens viram uma peça por modelo, cada uma com a colisão, a
@@ -62,6 +63,15 @@ namespace ColetorDeCristais.Ferramentas
 
         /// <summary>Asset com os valores do reaparecimento dos faxineiros.</summary>
         public const string CaminhoDoReaparecimento = "Assets/Dados/Inimigos/ReaparecimentoDosFaxineiros.asset";
+
+        /// <summary>Asset com os valores do sangue (poças do chão).</summary>
+        public const string CaminhoDoSangue = "Assets/Dados/Sangue/Sangue.asset";
+
+        /// <summary>Material do sangue do chão (shader <c>ColetorDeCristais/SangueNoChao</c>).</summary>
+        public const string CaminhoDoMaterialDoSangue = "Assets/Materiais/SangueNoChao.mat";
+
+        /// <summary>Altura do plano do sangue: 1 cm acima do piso, que fica em y = 0.</summary>
+        public const float AlturaDoSangue = 0.01f;
 
         /// <summary>Ofertas dos cartazes da parede nordeste (nomes dos assets), de oeste para leste.</summary>
         public static readonly IReadOnlyList<string> OfertasDaParedeNordeste = new[] { "OpcaoCarne", "OpcaoCoxa" };
@@ -272,6 +282,16 @@ namespace ColetorDeCristais.Ferramentas
                 return $"Falta o reaparecimento dos faxineiros em {CaminhoDoReaparecimento}; nada mudou.";
             }
 
+            if (AssetDatabase.LoadAssetAtPath<DefinicaoSangue>(CaminhoDoSangue) == null)
+            {
+                return $"Falta o sangue em {CaminhoDoSangue}; nada mudou.";
+            }
+
+            if (AssetDatabase.LoadAssetAtPath<Material>(CaminhoDoMaterialDoSangue) == null)
+            {
+                return $"Falta o material do sangue em {CaminhoDoMaterialDoSangue}; nada mudou.";
+            }
+
             // Os assets são carregados depois de abrir a cena: trocar de cena pode descarregar os que não estão em uso.
             var cena = ativa.path == CaminhoDaCena ? ativa : EditorSceneManager.OpenScene(CaminhoDaCena, OpenSceneMode.Single);
             var definicao = AssetDatabase.LoadAssetAtPath<DefinicaoNivel>(CaminhoDoNivel);
@@ -290,6 +310,7 @@ namespace ColetorDeCristais.Ferramentas
             ConfigurarCamera(planta);
             ConfigurarEvolucao();
             ConfigurarFaxineiros(nivel);
+            ConfigurarSangue(planta, nivel);
             GravarNivel(planta, definicao);
 
             Ligar(nivel.GetComponent<ControladorDoNivel>(), "definicao", definicao);
@@ -315,6 +336,27 @@ namespace ColetorDeCristais.Ferramentas
             Ligar(reaparecimento, "definicao", AssetDatabase.LoadAssetAtPath<DefinicaoReaparecimento>(CaminhoDoReaparecimento));
             Ligar(reaparecimento, "cameraDoJogo", Achar("Main Camera").GetComponent<Camera>());
             Ligar(reaparecimento, "grupo", Filho(nivel, "Faxineiros"));
+        }
+
+        /// <summary>
+        /// Liga o <see cref="SangueNoChao"/> no objeto <c>Nivel/Sangue</c>: a definição, o material e a área do chão, que é
+        /// a mesma dos limites da câmera. O desenho não faz sombra e só aparece quando há poças.
+        /// </summary>
+        public static void ConfigurarSangue(PlantaDoMercadinho planta, GameObject nivel)
+        {
+            var objeto = Filho(nivel, "Sangue").gameObject;
+            Componente<MeshFilter>(objeto);
+            var desenho = Componente<MeshRenderer>(objeto);
+            desenho.sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>(CaminhoDoMaterialDoSangue);
+            desenho.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            desenho.receiveShadows = true;
+            desenho.enabled = false;
+            var sangue = Componente<SangueNoChao>(objeto);
+            Ligar(sangue, "definicao", AssetDatabase.LoadAssetAtPath<DefinicaoSangue>(CaminhoDoSangue));
+            var serializado = new SerializedObject(sangue);
+            Gravar(serializado.FindProperty("area"), planta.LimitesDaCamera);
+            serializado.FindProperty("altura").floatValue = AlturaDoSangue;
+            serializado.ApplyModifiedPropertiesWithoutUndo();
         }
 
         /// <summary>Sobe o cronômetro da <see cref="HudDaPartida"/> (no objeto <c>Partida</c>).</summary>

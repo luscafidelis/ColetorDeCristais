@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 7717354954932443237}
   - component: {fileID: 8436759451931644353}
   - component: {fileID: 2260005129703505255}
+  - component: {fileID: 4937725800444513026}
   m_Layer: 0
   m_Name: Faxineiro
   m_TagString: Untagged
@@ -128,6 +129,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0f23b10273b3abb46a02dc2473e4f6eb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ColetorDeCristais::ColetorDeCristais.Inimigos.DropDoFaxineiro
+--- !u!114 &4937725800444513026
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3599405628949718564}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 15758a38c738e5e44b7aa70f67764860, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ColetorDeCristais::ColetorDeCristais.Inimigos.SangueDoFaxineiro
 --- !u!1001 &6388419540215345475
 PrefabInstance:
   m_ObjectHideFlags: 0

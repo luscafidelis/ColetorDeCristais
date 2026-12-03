@@ -68,9 +68,10 @@ namespace ColetorDeCristais.Testes.Inimigos
         }
 
         [Test]
-        public void Prefab_DerrubaItensNaMorte()
+        public void Prefab_DerrubaItensEDeixaSangueNaMorte()
         {
             Assert.IsNotNull(Prefab.GetComponent<DropDoFaxineiro>());
+            Assert.IsNotNull(Prefab.GetComponent<SangueDoFaxineiro>());
         }
 
         [Test]

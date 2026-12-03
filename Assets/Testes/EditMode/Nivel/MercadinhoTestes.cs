@@ -8,6 +8,7 @@ using ColetorDeCristais.Habilidades;
 using ColetorDeCristais.Inimigos;
 using ColetorDeCristais.Nivel;
 using ColetorDeCristais.Partida;
+using ColetorDeCristais.Sangue;
 using ColetorDeCristais.Testes.Apoio;
 using NUnit.Framework;
 using UnityEditor;
@@ -429,6 +430,37 @@ namespace ColetorDeCristais.Testes.Nivel
                 Assert.AreEqual(0, grupo.childCount, "os faxineiros só entram em jogo");
                 Assert.AreEqual(1, raizes.Sum(raiz => raiz.GetComponentsInChildren<ReaparecimentoDosFaxineiros>(true).Length));
                 Assert.AreEqual(0, raizes.Sum(raiz => raiz.GetComponentsInChildren<Faxineiro>(true).Length));
+            }
+            finally
+            {
+                EditorSceneManager.ClosePreviewScene(cena);
+            }
+        }
+
+        [Test]
+        public void Cena_SangueNoChao_NoNivel_CobreOsLimitesDaCamera_SemSombra()
+        {
+            var cena = EditorSceneManager.OpenPreviewScene(MontadorDoMercadinho.CaminhoDaCena);
+            try
+            {
+                var raizes = cena.GetRootGameObjects();
+                var nivel = raizes.Single(raiz => raiz.name == "Nivel");
+                var objeto = nivel.transform.Find("Sangue");
+                Assert.IsNotNull(objeto);
+                var sangue = objeto.GetComponent<SangueNoChao>();
+                Assert.IsNotNull(sangue);
+                Assert.AreEqual(MontagemDeTeste.Asset<DefinicaoSangue>(MontadorDoMercadinho.CaminhoDoSangue),
+                    new SerializedObject(sangue).FindProperty("definicao").objectReferenceValue);
+                var planta = new PlantaDoMercadinho();
+                Assert.AreEqual(planta.LimitesDaCamera.Centro, sangue.Area.Centro);
+                Assert.AreEqual(planta.LimitesDaCamera.Tamanho, sangue.Area.Tamanho);
+                Assert.AreEqual(MontadorDoMercadinho.AlturaDoSangue, sangue.Altura);
+                var desenho = objeto.GetComponent<MeshRenderer>();
+                Assert.AreEqual(MontagemDeTeste.Asset<Material>(MontadorDoMercadinho.CaminhoDoMaterialDoSangue), desenho.sharedMaterial);
+                Assert.AreEqual(UnityEngine.Rendering.ShadowCastingMode.Off, desenho.shadowCastingMode);
+                Assert.IsTrue(desenho.receiveShadows);
+                Assert.IsFalse(desenho.enabled, "só aparece com poças");
+                Assert.AreEqual(1, raizes.Sum(raiz => raiz.GetComponentsInChildren<SangueNoChao>(true).Length));
             }
             finally
             {

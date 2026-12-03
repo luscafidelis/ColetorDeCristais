@@ -1049,6 +1049,41 @@ As imagens são da câmera do jogo. Na primeira, o faxineiro foi posto no salão
 
 ---
 
+## 32. Poça de sangue
+
+![Um faxineiro caído no salão norte, logo depois de morrer pelo Bote, sobre uma poça de sangue bordô de borda irregular, com a carne e o produto que ele derrubou em volta](docs/atualizacoes/poca-de-sangue-nova.png)
+
+**Para quem joga:** no Mercadinho, todo faxineiro que morre, pelo Bote ou comido, deixa uma poça de sangue no chão.
+- **Tamanho:** 1,2 m de largura. A do chefe faxineiro tem 2,4 m.
+- **Formato:** a borda é irregular, diferente em cada poça, e varia até 15% em volta do raio.
+- **Aparecer:** a poça cresce dos pés do faxineiro até o tamanho em 0,5 s. Na pausa e nas ofertas, ela para de crescer.
+- **União:** poças com até cerca de 0,5 m entre as bordas se ligam por uma ponte de sangue, e as sobrepostas viram uma mancha só.
+- **Duração:** as poças ficam a partida toda, de uma onda para a outra.
+- **Visual:** bordô (a cor "Sangue" da paleta), rente ao chão, com a borda um pouco elevada que brilha com a luz, como um líquido.
+- Por enquanto, a poça só aparece: ela não muda nada no jogo.
+
+![Várias poças no salão norte: duas a menos de 0,5 m uma da outra, ligadas por uma ponte de sangue, e outras mais afastadas, separadas](docs/atualizacoes/pocas-de-sangue-unidas.png)
+
+**Por dentro:**
+- **Campo de sangue:** as poças ficam no `CampoDeSangue` (C# puro). Cada uma soma uma contribuição que acaba a certa distância, e o sangue existe onde a soma chega ao limiar da borda. Por isso, as poças próximas se unem sozinhas. A borda irregular entra no limiar, para não atrapalhar a união.
+- **Desenho:** o `SangueNoChao`, no objeto `Nivel/Sangue`, é um plano rente ao chão, com o shader novo `ColetorDeCristais/SangueNoChao`. Ele faz a mesma conta em cada pixel e calcula o brilho da borda com a luz principal e as sombras. Assim, o que o jogo trata como sangue (`Contem`) é o que aparece na tela.
+- **Faxineiro:** o componente novo `SangueDoFaxineiro`, nos prefabs `Faxineiro` e `FaxineiroChefe`, cria a poça quando a vida acaba, com a escala do faxineiro e a semente do sorteio do nível.
+- **Valores:** ficam no asset novo `Sangue` (`DefinicaoSangue`), e a cor e o brilho, no material `SangueNoChao`. O `MontadorDoMercadinho` cria o `Nivel/Sangue` a cada montagem. Desta vez, só essa configuração do montador foi aplicada à cena.
+
+**Validação:** 1687 testes EditMode passando (eram 1642). Os novos conferem os valores e o alcance das poças, a borda irregular, a união e a separação perto da folga, o crescimento, o limite de poças, o plano e o material do sangue, a poça na morte do faxineiro e do chefe e os valores inválidos, além dos prefabs, do asset e da cena do Mercadinho.
+
+Em Play Mode, pela CLI, os faxineiros foram postos no salão por código:
+- **Bote:** um faxineiro morto pelo Bote deixou a poça no lugar do corpo, que chegou a 0,28 m de raio em 0,12 s e a 0,6 m no fim.
+- **Tempo parado:** com o tempo do jogo parado por 0,4 s (o `Time.timeScale` em 0, como a pausa faz), a poça não cresceu. Depois, chegou ao tamanho.
+- **União:** com quatro faxineiros mortos por código, duas poças a 0,4 m entre as bordas se uniram (campo de 1,04 no meio), e duas a 0,7 m ficaram separadas (0,61 no meio).
+- **Imagem e campo:** na câmera do jogo, os 465 pontos com sangue pelo `Contem` saíram bordô, e nenhum dos 1965 pontos sem sangue em volta saiu bordô.
+- **Chefe:** o chefe faxineiro entrou pela luta no fim da onda 1 e foi morto por código. A poça dele chegou a 1,2 m de raio, com sangue a 1 m do centro e sem sangue a 1,45 m.
+- **Ondas:** as 8 poças continuaram na onda 3.
+
+As imagens são da câmera do jogo; os faxineiros foram postos no salão por código. Nos testes em Play Mode, nenhum erro ou aviso apareceu no Console. A poça de um faxineiro comido usa a mesma morte do Bote e foi conferida só nos testes EditMode. O visual ainda não foi conferido pelo desenvolvedor no jogo.
+
+---
+
 ## Como registrar uma nova atualização
 1. Acrescente uma seção no fim, com o próximo número, seguindo o mesmo formato: **Para quem joga**, **Por dentro** e **Validação**, com o número de testes passando.
 2. Não registre aqui planejamento, cronograma ou dados pessoais (veja a regra no `CLAUDE.md`).
