@@ -23,6 +23,8 @@ namespace ColetorDeCristais.Habilidades
     /// <list type="bullet">
     /// <item>A recarga, a duração, os ricochetes e os itens de carga são <see cref="Atributo"/>s: os itens aplicam
     /// modificadores neles, e cada investida usa os valores do momento em que começa. As bases vêm da definição.</item>
+    /// <item>O <see cref="RitmoDaRecarga"/> (base 1) também é um <see cref="Atributo"/>: ele faz a recarga passar mais
+    /// rápido ou mais devagar a cada quadro, sem mudar o avanço (ex.: o sangue do chão).</item>
     /// <item><b>Carga:</b> com algum item de carga, segurar o botão carrega e soltar dispara. Carregando, o personagem
     /// fica parado e só gira. A carga aumenta a duração, então cada ricochete recomeça a distância já aumentada.</item>
     /// <item><b>Ricochete:</b> qualquer superfície vertical sólida serve (paredes, peças do mercado, carrinhos). Com
@@ -103,6 +105,12 @@ namespace ColetorDeCristais.Habilidades
 
         /// <summary>Quantos itens de carga o personagem tem (base 0). Com 1 ou mais, o botão carrega a investida.</summary>
         public Atributo ItensDeCarga { get; } = new Atributo(0f, valorMinimo: 0f);
+
+        /// <summary>
+        /// Quantos segundos de recarga passam a cada segundo de jogo (base 1, mínimo 0). Vale a cada quadro, inclusive no
+        /// meio de uma recarga.
+        /// </summary>
+        public Atributo RitmoDaRecarga { get; } = new Atributo(1f, valorMinimo: 0f);
 
         /// <summary>
         /// Indica se o botão é ignorado, sem cancelar a investida em andamento nem a carga (ex.: jogo pausado). Vale
@@ -222,7 +230,7 @@ namespace ColetorDeCristais.Habilidades
                 }
 
                 deltaTempo -= passo;
-                var deslocamento = Investida.Atualizar(passo);
+                var deslocamento = Investida.Atualizar(passo, RitmoDaRecarga.ValorFinal);
                 if (deslocamento != Vector3.zero)
                 {
                     Mover(deslocamento);

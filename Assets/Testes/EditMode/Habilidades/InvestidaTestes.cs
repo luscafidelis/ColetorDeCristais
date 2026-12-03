@@ -198,6 +198,37 @@ namespace ColetorDeCristais.Testes.Habilidades
         }
 
         [Test]
+        public void RitmoDaRecarga_AceleraARecarga_SemMudarOAvanco()
+        {
+            var investida = Liberada();
+            investida.TentarIniciar(Vector3.forward, 3.5f, DoJogo);
+
+            var avanco = investida.Atualizar(0.25f, 4f);
+
+            AssertVetor(new Vector3(0f, 0f, 4.375f), avanco);
+            Assert.AreEqual(4f, investida.RecargaRestante, Tolerancia, "0,25 s a 4× tiram 1 s");
+            investida.Atualizar(0.5f, 4f);
+            Assert.AreEqual(2f, investida.RecargaRestante, Tolerancia);
+            investida.Atualizar(1f);
+            Assert.AreEqual(1f, investida.RecargaRestante, Tolerancia, "fora do sangue, volta ao tempo normal");
+            investida.Atualizar(0.25f, 4f);
+            Assert.IsTrue(investida.Pronta);
+            Assert.AreEqual(5f, investida.RecargaTotal, "a recarga total não muda");
+        }
+
+        [Test]
+        public void RitmoDaRecargaZero_ParaARecarga()
+        {
+            var investida = Liberada();
+            investida.TentarIniciar(Vector3.forward, 3.5f, DoJogo);
+
+            investida.Atualizar(1f, 0f);
+
+            Assert.AreEqual(5f, investida.RecargaRestante, Tolerancia);
+            Assert.IsFalse(investida.EmAndamento, "o avanço terminou no tempo normal");
+        }
+
+        [Test]
         public void SemRecarga_PodeEmendarLogoDepois()
         {
             var investida = Liberada();
@@ -241,6 +272,9 @@ namespace ColetorDeCristais.Testes.Habilidades
 
             Assert.Throws<ArgumentException>(() => investida.Atualizar(-0.1f));
             Assert.Throws<ArgumentException>(() => investida.Atualizar(float.NaN));
+            Assert.Throws<ArgumentException>(() => investida.Atualizar(0.1f, -1f), "ritmo negativo");
+            Assert.Throws<ArgumentException>(() => investida.Atualizar(0.1f, float.NaN), "ritmo NaN");
+            Assert.Throws<ArgumentException>(() => investida.Atualizar(0.1f, float.PositiveInfinity), "ritmo infinito");
             Assert.Throws<ArgumentException>(() => investida.TentarIniciar(new Vector3(float.NaN, 0f, 1f), 3.5f, DoJogo));
             Assert.Throws<ArgumentException>(() => investida.TentarIniciar(Vector3.forward, float.PositiveInfinity, DoJogo));
         }

@@ -60,6 +60,21 @@ namespace ColetorDeCristais.Testes.Habilidades
         }
 
         [Test]
+        public void RitmoDaRecarga_Base1_EValeNoMeioDaRecarga()
+        {
+            Assert.AreEqual(1f, _investida.RitmoDaRecarga.ValorFinal);
+            Assert.AreEqual(0f, _investida.RitmoDaRecarga.ValorMinimo);
+            Assert.IsTrue(_investida.TentarIniciar());
+            MontagemDeTeste.Chamar(_investida, "Avancar", 0.5f);
+            Assert.AreEqual(4.5f, _investida.Investida.RecargaRestante, Tolerancia);
+
+            _investida.RitmoDaRecarga.AdicionarModificador(Modificador.PercentualMultiplicativo(3f));
+            MontagemDeTeste.Chamar(_investida, "Avancar", 0.5f);
+
+            Assert.AreEqual(2.5f, _investida.Investida.RecargaRestante, Tolerancia);
+        }
+
+        [Test]
         public void InvestidaIniciada_MantemOsValoresDela()
         {
             Assert.IsTrue(_investida.TentarIniciar());

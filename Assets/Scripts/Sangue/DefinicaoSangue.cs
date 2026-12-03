@@ -25,6 +25,10 @@ namespace ColetorDeCristais.Sangue
         [Min(0f)]
         [SerializeField] private float tempoParaEspalhar = 0.5f;
 
+        [Tooltip("Quantas vezes mais rápido a recarga do Bote passa com o centro do Carniça no sangue (1: sem efeito).")]
+        [Min(0.01f)]
+        [SerializeField] private float ritmoDaRecargaNaPoca = 4f;
+
         /// <summary>Largura de uma poça na escala 1, em metros.</summary>
         public float LarguraDaPoca => larguraDaPoca;
 
@@ -36,6 +40,9 @@ namespace ColetorDeCristais.Sangue
 
         /// <summary>Segundos para a poça crescer do zero ao tamanho.</summary>
         public float TempoParaEspalhar => tempoParaEspalhar;
+
+        /// <summary>Quantas vezes mais rápido a recarga do Bote passa com o centro do Carniça no sangue.</summary>
+        public float RitmoDaRecargaNaPoca => ritmoDaRecargaNaPoca;
 
         /// <summary>
         /// Os valores das poças, validados.

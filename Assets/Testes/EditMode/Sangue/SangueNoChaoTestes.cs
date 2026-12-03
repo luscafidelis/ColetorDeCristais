@@ -78,6 +78,7 @@ namespace ColetorDeCristais.Testes.Sangue
             var definicao = MontagemDeTeste.Asset<DefinicaoSangue>(CaminhoDaDefinicao);
 
             Assert.AreEqual(1.2f, definicao.LarguraDaPoca);
+            Assert.AreEqual(4f, definicao.RitmoDaRecargaNaPoca);
             Assert.AreEqual(0.15f, definicao.VariacaoDaBorda);
             Assert.AreEqual(0.5f, definicao.FolgaDaUniao);
             Assert.AreEqual(0.5f, definicao.TempoParaEspalhar);

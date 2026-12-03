@@ -340,7 +340,8 @@ namespace ColetorDeCristais.Ferramentas
 
         /// <summary>
         /// Liga o <see cref="SangueNoChao"/> no objeto <c>Nivel/Sangue</c>: a definição, o material e a área do chão, que é
-        /// a mesma dos limites da câmera. O desenho não faz sombra e só aparece quando há poças.
+        /// a mesma dos limites da câmera. O desenho não faz sombra e só aparece quando há poças. O <c>Jogador</c> ganha o
+        /// <see cref="SangueDoJogador"/>, ligado a esse sangue.
         /// </summary>
         public static void ConfigurarSangue(PlantaDoMercadinho planta, GameObject nivel)
         {
@@ -357,6 +358,7 @@ namespace ColetorDeCristais.Ferramentas
             Gravar(serializado.FindProperty("area"), planta.LimitesDaCamera);
             serializado.FindProperty("altura").floatValue = AlturaDoSangue;
             serializado.ApplyModifiedPropertiesWithoutUndo();
+            Ligar(Componente<SangueDoJogador>(Achar("Jogador")), "sangue", sangue);
         }
 
         /// <summary>Sobe o cronômetro da <see cref="HudDaPartida"/> (no objeto <c>Partida</c>).</summary>

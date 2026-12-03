@@ -1060,17 +1060,20 @@ As imagens são da câmera do jogo. Na primeira, o faxineiro foi posto no salão
 - **União:** poças com até cerca de 0,5 m entre as bordas se ligam por uma ponte de sangue, e as sobrepostas viram uma mancha só.
 - **Duração:** as poças ficam a partida toda, de uma onda para a outra.
 - **Visual:** bordô (a cor "Sangue" da paleta), rente ao chão, com a borda um pouco elevada que brilha com a luz, como um líquido.
-- Por enquanto, a poça só aparece: ela não muda nada no jogo.
+- **Recarga do Bote:** enquanto o centro do Carniça está no sangue, numa poça ou numa ponte, a recarga do Bote passa 4× mais rápido: os 5 s viram 1,25 s. Várias poças dão o mesmo efeito, e só o corpo encostando não conta. O avanço do Bote não muda.
 
 ![Várias poças no salão norte: duas a menos de 0,5 m uma da outra, ligadas por uma ponte de sangue, e outras mais afastadas, separadas](docs/atualizacoes/pocas-de-sangue-unidas.png)
+
+![O Carniça no meio de uma poça de sangue, ligada por uma ponte a outra poça, logo depois de um Bote, com a recarga passando 4× mais rápido](docs/atualizacoes/recarga-na-poca-de-sangue.png)
 
 **Por dentro:**
 - **Campo de sangue:** as poças ficam no `CampoDeSangue` (C# puro). Cada uma soma uma contribuição que acaba a certa distância, e o sangue existe onde a soma chega ao limiar da borda. Por isso, as poças próximas se unem sozinhas. A borda irregular entra no limiar, para não atrapalhar a união.
 - **Desenho:** o `SangueNoChao`, no objeto `Nivel/Sangue`, é um plano rente ao chão, com o shader novo `ColetorDeCristais/SangueNoChao`. Ele faz a mesma conta em cada pixel e calcula o brilho da borda com a luz principal e as sombras. Assim, o que o jogo trata como sangue (`Contem`) é o que aparece na tela.
 - **Faxineiro:** o componente novo `SangueDoFaxineiro`, nos prefabs `Faxineiro` e `FaxineiroChefe`, cria a poça quando a vida acaba, com a escala do faxineiro e a semente do sorteio do nível.
-- **Valores:** ficam no asset novo `Sangue` (`DefinicaoSangue`), e a cor e o brilho, no material `SangueNoChao`. O `MontadorDoMercadinho` cria o `Nivel/Sangue` a cada montagem. Desta vez, só essa configuração do montador foi aplicada à cena.
+- **Recarga:** a `InvestidaDoJogador` ganhou o `Atributo` `RitmoDaRecarga` (base 1), que a `Investida.Atualizar` usa só na recarga. O `SangueDoJogador`, no `Jogador`, põe nele um modificador ×4 (`RecargaNaPoca`) enquanto o centro do Carniça está no sangue e o tira ao sair.
+- **Valores:** ficam no asset novo `Sangue` (`DefinicaoSangue`), e a cor e o brilho, no material `SangueNoChao`. O `MontadorDoMercadinho` cria o `Nivel/Sangue` e liga o `SangueDoJogador` a cada montagem. Desta vez, só essa configuração do montador foi aplicada à cena.
 
-**Validação:** 1687 testes EditMode passando (eram 1642). Os novos conferem os valores e o alcance das poças, a borda irregular, a união e a separação perto da folga, o crescimento, o limite de poças, o plano e o material do sangue, a poça na morte do faxineiro e do chefe e os valores inválidos, além dos prefabs, do asset e da cena do Mercadinho.
+**Validação:** 1707 testes EditMode passando (eram 1642). Os novos conferem os valores e o alcance das poças, a borda irregular, a união e a separação perto da folga, o crescimento, o limite de poças, o plano e o material do sangue, a poça na morte do faxineiro e do chefe, a recarga no ritmo do sangue (dentro, fora, na ponte, com várias poças e ao sair) e os valores inválidos, além dos prefabs, do asset e da cena do Mercadinho.
 
 Em Play Mode, pela CLI, os faxineiros foram postos no salão por código:
 - **Bote:** um faxineiro morto pelo Bote deixou a poça no lugar do corpo, que chegou a 0,28 m de raio em 0,12 s e a 0,6 m no fim.
@@ -1079,8 +1082,9 @@ Em Play Mode, pela CLI, os faxineiros foram postos no salão por código:
 - **Imagem e campo:** na câmera do jogo, os 465 pontos com sangue pelo `Contem` saíram bordô, e nenhum dos 1965 pontos sem sangue em volta saiu bordô.
 - **Chefe:** o chefe faxineiro entrou pela luta no fim da onda 1 e foi morto por código. A poça dele chegou a 1,2 m de raio, com sangue a 1 m do centro e sem sangue a 1,45 m.
 - **Ondas:** as 8 poças continuaram na onda 3.
+- **Recarga:** depois de cada Bote, o Carniça foi posto no lugar por código e a recarga foi medida até o fim. No centro de uma poça e na ponte entre duas, ela passou 3,98× e 3,99× mais rápido (4,3 s em 1,09 s). Fora do sangue e com o centro a 0,8 m de uma poça, só com o corpo encostando, passou no tempo normal. Começando na poça e saindo depois de 0,5 s, a recarga passou 4× dentro e 1× fora. Com o tempo do jogo parado, ela não andou.
 
-As imagens são da câmera do jogo; os faxineiros foram postos no salão por código. Nos testes em Play Mode, nenhum erro ou aviso apareceu no Console. A poça de um faxineiro comido usa a mesma morte do Bote e foi conferida só nos testes EditMode. O visual ainda não foi conferido pelo desenvolvedor no jogo.
+As imagens são da câmera do jogo; os faxineiros e o Carniça foram postos no salão por código. Nos testes em Play Mode, nenhum erro ou aviso apareceu no Console. A poça de um faxineiro comido usa a mesma morte do Bote e foi conferida só nos testes EditMode. O visual e a recarga ainda não foram conferidos pelo desenvolvedor no jogo.
 
 ---
 

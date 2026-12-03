@@ -438,7 +438,7 @@ namespace ColetorDeCristais.Testes.Nivel
         }
 
         [Test]
-        public void Cena_SangueNoChao_NoNivel_CobreOsLimitesDaCamera_SemSombra()
+        public void Cena_SangueNoChao_NoNivel_CobreOsLimitesDaCamera_SemSombra_ELigadoAoJogador()
         {
             var cena = EditorSceneManager.OpenPreviewScene(MontadorDoMercadinho.CaminhoDaCena);
             try
@@ -461,6 +461,11 @@ namespace ColetorDeCristais.Testes.Nivel
                 Assert.IsTrue(desenho.receiveShadows);
                 Assert.IsFalse(desenho.enabled, "só aparece com poças");
                 Assert.AreEqual(1, raizes.Sum(raiz => raiz.GetComponentsInChildren<SangueNoChao>(true).Length));
+
+                var doJogador = raizes.Single(raiz => raiz.name == "Jogador").GetComponent<SangueDoJogador>();
+                Assert.IsNotNull(doJogador, "o Carniça sente o sangue");
+                Assert.AreEqual(sangue, doJogador.Sangue);
+                Assert.AreEqual(1, raizes.Sum(raiz => raiz.GetComponentsInChildren<SangueDoJogador>(true).Length));
             }
             finally
             {

@@ -45,6 +45,9 @@ namespace ColetorDeCristais.Sangue
         /// <summary>As poças e o campo que as une (nulo com o componente desligado por erro).</summary>
         public CampoDeSangue Campo { get; private set; }
 
+        /// <summary>Os valores do sangue (nulo se faltarem).</summary>
+        public DefinicaoSangue Definicao => definicao;
+
         /// <summary>A parte do chão que pode ter sangue.</summary>
         public Retangulo Area => area;
 

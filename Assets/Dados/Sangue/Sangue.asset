@@ -16,3 +16,4 @@ MonoBehaviour:
   variacaoDaBorda: 0.15
   folgaDaUniao: 0.5
   tempoParaEspalhar: 0.5
+  ritmoDaRecargaNaPoca: 4

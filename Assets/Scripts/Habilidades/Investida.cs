@@ -12,7 +12,8 @@ namespace ColetorDeCristais.Habilidades
     /// <item>Começa bloqueada; <see cref="Liberar"/> libera para sempre (ex.: ao coletar o item).</item>
     /// <item><see cref="TentarIniciar"/> só funciona liberada, fora de uma investida e sem recarga.
     /// A velocidade é a de movimento no início × o multiplicador, e fica fixa até o fim.</item>
-    /// <item>A recarga começa junto com a investida (ela já conta durante o avanço).</item>
+    /// <item>A recarga começa junto com a investida (ela já conta durante o avanço). Ela passa no ritmo dado ao
+    /// <see cref="Atualizar"/> (1 = o tempo normal; 4 = quatro vezes mais rápido); o avanço sempre usa o tempo normal.</item>
     /// <item><see cref="Atualizar"/> avança o tempo e devolve o deslocamento do quadro. O último quadro
     /// usa só o tempo que faltava, então a distância total é exatamente velocidade × duração.</item>
     /// <item>Com ricochetes, uma batida (<see cref="TentarRicochetear"/>) reflete a direção como num espelho e recomeça
@@ -192,16 +193,23 @@ namespace ColetorDeCristais.Habilidades
 
         /// <summary>Avança o tempo da investida e da recarga.</summary>
         /// <param name="deltaTempo">Segundos desde o último quadro (zero ou mais).</param>
+        /// <param name="ritmoDaRecarga">Quantos segundos de recarga passam a cada segundo do quadro (1 = o tempo normal;
+        /// zero ou mais). Não muda o avanço.</param>
         /// <returns>Deslocamento a aplicar neste quadro (zero fora de uma investida).</returns>
-        /// <exception cref="ArgumentException">Se o tempo for negativo ou não finito.</exception>
-        public Vector3 Atualizar(float deltaTempo)
+        /// <exception cref="ArgumentException">Se o tempo ou o ritmo forem negativos ou não finitos.</exception>
+        public Vector3 Atualizar(float deltaTempo, float ritmoDaRecarga = 1f)
         {
             if (!Finito(deltaTempo) || deltaTempo < 0f)
             {
                 throw new ArgumentException("O tempo do quadro precisa ser finito e não negativo.", nameof(deltaTempo));
             }
 
-            RecargaRestante = Mathf.Max(0f, RecargaRestante - deltaTempo);
+            if (!Finito(ritmoDaRecarga) || ritmoDaRecarga < 0f)
+            {
+                throw new ArgumentException("O ritmo da recarga precisa ser finito e não negativo.", nameof(ritmoDaRecarga));
+            }
+
+            RecargaRestante = Mathf.Max(0f, RecargaRestante - deltaTempo * ritmoDaRecarga);
             _avancouNoUltimoPasso = EmAndamento && deltaTempo > 0f;
             if (!EmAndamento)
             {
