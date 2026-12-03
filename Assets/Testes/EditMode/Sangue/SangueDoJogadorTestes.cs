@@ -1,5 +1,7 @@
 using ColetorDeCristais.Atributos;
+using ColetorDeCristais.Corpo;
 using ColetorDeCristais.Habilidades;
+using ColetorDeCristais.Movimento;
 using ColetorDeCristais.Sangue;
 using ColetorDeCristais.Testes.Apoio;
 using NUnit.Framework;
@@ -10,8 +12,8 @@ using UnityEngine.TestTools;
 namespace ColetorDeCristais.Testes.Sangue
 {
     /// <summary>
-    /// Testes do <see cref="SangueDoJogador"/>: a recarga 4× com o centro do Carniça no sangue, um efeito só com várias
-    /// poças, a saída, o componente desligado e os valores inválidos.
+    /// Testes do <see cref="SangueDoJogador"/>: a recarga 4× e o chão escorregadio com o centro do Carniça no sangue, um
+    /// efeito só com várias poças, a saída, o tranco, o componente desligado e os valores inválidos.
     /// </summary>
     public class SangueDoJogadorTestes
     {
@@ -90,6 +92,7 @@ namespace ColetorDeCristais.Testes.Sangue
 
             Assert.IsTrue(componente.NoSangue);
             Assert.AreEqual(4f, _investida.RitmoDaRecarga.ValorFinal, Tolerancia);
+            Assert.IsTrue(_jogador.GetComponent<MovimentoDoJogador>().Escorregando);
         }
 
         [Test]
@@ -103,6 +106,7 @@ namespace ColetorDeCristais.Testes.Sangue
 
             Assert.IsFalse(componente.NoSangue);
             Assert.AreEqual(1f, _investida.RitmoDaRecarga.ValorFinal);
+            Assert.IsFalse(_jogador.GetComponent<MovimentoDoJogador>().Escorregando);
         }
 
         [Test]
@@ -151,6 +155,40 @@ namespace ColetorDeCristais.Testes.Sangue
             Assert.IsFalse(componente.NoSangue);
             Assert.AreEqual(1.5f, _investida.RitmoDaRecarga.ValorFinal, Tolerancia);
             CollectionAssert.AreEqual(new[] { outro }, _investida.RitmoDaRecarga.Modificadores);
+            Assert.IsFalse(_jogador.GetComponent<MovimentoDoJogador>().Escorregando, "o controle volta a ser imediato");
+        }
+
+        [Test]
+        public void NoSangue_EscorregaComAAceleracaoDoAsset()
+        {
+            var componente = CriarComponente(_sangue);
+            var movimento = _jogador.GetComponent<MovimentoDoJogador>();
+            _sangue.CriarPoca(MontagemDeTeste.Origem, 3f, 7);
+            Levar(Vector3.zero);
+            componente.Conferir();
+
+            MontagemDeTeste.Chamar(movimento, "Mover", Vector2.right, 0.1f);
+
+            Assert.AreEqual(0.6f, movimento.VelocidadeDoAndar.x, 0.001f, "6 m/s² por 0,1 s");
+        }
+
+        [Test]
+        public void TrancoNoSangue_ZeraAVelocidadeDoAndar()
+        {
+            var componente = CriarComponente(_sangue);
+            var movimento = _jogador.GetComponent<MovimentoDoJogador>();
+            var corpo = _jogador.GetComponent<CorpoDoJogador>();
+            _sangue.CriarPoca(MontagemDeTeste.Origem, 3f, 7);
+            Levar(Vector3.zero);
+            componente.Conferir();
+            MontagemDeTeste.Chamar(movimento, "Mover", Vector2.right, 0.3f);
+            Assert.Greater(movimento.VelocidadeDoAndar.magnitude, 1f);
+
+            Assert.AreEqual(ResultadoDaBatida.Dano, corpo.ReceberBatida(Vector2.left));
+            Assert.IsTrue(corpo.EmTranco);
+            componente.Conferir();
+
+            Assert.AreEqual(Vector3.zero, movimento.VelocidadeDoAndar);
         }
 
         [Test]
@@ -165,6 +203,7 @@ namespace ColetorDeCristais.Testes.Sangue
 
             Assert.IsFalse(componente.NoSangue);
             Assert.AreEqual(1f, _investida.RitmoDaRecarga.ValorFinal);
+            Assert.IsFalse(_jogador.GetComponent<MovimentoDoJogador>().Escorregando);
         }
 
         [Test]
@@ -188,7 +227,7 @@ namespace ColetorDeCristais.Testes.Sangue
         public void SemSangue_RegistraErro_ESeDesliga()
         {
             LogAssert.Expect(LogType.Error,
-                "JogadorDeTeste: falta o sangue do chão ou a definição dele; a poça não acelera a recarga.");
+                "JogadorDeTeste: falta o sangue do chão ou a definição dele; o sangue não muda nada no Carniça.");
 
             var componente = CriarComponente(null);
             componente.Conferir();
@@ -202,7 +241,7 @@ namespace ColetorDeCristais.Testes.Sangue
         {
             MontagemDeTeste.Ligar(_sangue, "definicao", null);
             LogAssert.Expect(LogType.Error,
-                "JogadorDeTeste: falta o sangue do chão ou a definição dele; a poça não acelera a recarga.");
+                "JogadorDeTeste: falta o sangue do chão ou a definição dele; o sangue não muda nada no Carniça.");
 
             var componente = CriarComponente(_sangue);
 
@@ -223,6 +262,25 @@ namespace ColetorDeCristais.Testes.Sangue
 
             Assert.IsFalse(componente.enabled);
             Assert.AreEqual(1f, _investida.RitmoDaRecarga.ValorFinal);
+        }
+
+        [TestCase(0f)]
+        [TestCase(-1f)]
+        [TestCase(float.NaN)]
+        public void AceleracaoInvalida_RegistraErro_ESeDesliga(float aceleracao)
+        {
+            Gravar(_definicao, "aceleracaoNaPoca", aceleracao);
+            LogAssert.Expect(LogType.Error, new System.Text.RegularExpressions.Regex(
+                "^JogadorDeTeste: valor do sangue inválido em .*: A aceleração no sangue precisa ser finita e maior que zero"));
+
+            var componente = CriarComponente(_sangue);
+            _sangue.CriarPoca(MontagemDeTeste.Origem, 1f, 7);
+            Levar(Vector3.zero);
+            componente.Conferir();
+
+            Assert.IsFalse(componente.enabled);
+            Assert.AreEqual(1f, _investida.RitmoDaRecarga.ValorFinal);
+            Assert.IsFalse(_jogador.GetComponent<MovimentoDoJogador>().Escorregando);
         }
     }
 }

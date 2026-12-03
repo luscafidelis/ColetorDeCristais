@@ -43,7 +43,7 @@ Plataforma: Windows. Sem monetização.
 - **Partida:** 3 ondas, de 150 s no Mercadinho e de 120 s na Arena, com cronômetro regressivo no topo da tela; a cada nova onda entram itens novos em posições sorteadas. No fim da onda 1 do Mercadinho, o chefe faxineiro entra e luta, e o jogo continua até ele morrer (ver "Faxineiro"). Os outros chefes ainda não lutam: na vez deles, qualquer tecla conta como vitória.
 - **Tamanho como vida:** só se perde ficando pequeno demais. A batida de um carrinho joga o Carniça para trás e o encolhe 1/6, e abaixo de 1/16 é derrota. Cada batida que não derrota tem 33% de chance de derrubar uma carne estragada, que cai em arco no chão e devolve +1/12 de tamanho.
 - **Mercadinho:** a cena principal, em escala de supermercado real, com 6 corredores com carrinhos que empurram o Carniça. Dá para andar até todas as áreas: o fundo, com a rosquinha e 10 cristais de experiência, tem duas entradas, pelo meio e pela área dos funcionários, onde fica o café. A nordeste ficam o banheiro e a limpeza. Um Bote contra uma das 78 peças que derrubam itens (gôndolas, bancadas de verduras e de pães, pilhas de latas, bebidas, freezers e geladeiras) derruba um item, que cai em arco até um lugar livre do chão e dá experiência quando é coletado. Nas ondas 2 e 3, os itens novos aparecem só no salão. Os móveis das áreas menores não derrubam itens. Nas ondas 2 e 3, faxineiros entram fora da tela e rondam o mercado (ver "Faxineiro"). No fim da onda 1, o chefe faxineiro entra fora da tela, e a onda 2 só começa quando ele morre. Na vez do chefe das ondas 2 e 3, ele (o Meat Monstrosity, só o visual, parado) aparece no fim do corredor central. As paredes norte e leste do fundo, a parede a oeste da entrada do meio e a do lado da porta do banheiro têm 10 cartazes de oferta simples e tortos, só como decoração.
-- **Sangue (só no Mercadinho):** todo faxineiro que morre, pelo Bote ou comido, deixa uma poça de sangue bordô no chão, que cresce em 0,5 s e fica a partida toda. A do chefe é maior, e poças próximas se unem. Com o centro do Carniça no sangue, a recarga do Bote passa 4× mais rápido (ver "Sangue").
+- **Sangue (só no Mercadinho):** todo faxineiro que morre, pelo Bote ou comido, deixa uma poça de sangue bordô no chão, que cresce em 0,5 s e fica a partida toda. A do chefe é maior, e poças próximas se unem. Com o centro do Carniça no sangue, a recarga do Bote passa 4× mais rápido e o chão escorrega (ver "Sangue").
 - **Câmera:** no Mercadinho, ela segue o Carniça, para perto das paredes, se afasta quando ele cresce e vai até o chefe na vez dele. O lado de fora é um fundo escuro liso, com uma cor provisória. Na Arena, ela é fixa.
 - **Visual:** piso, paredes, prateleiras, carrinhos e comida com modelos da Kenney, nas cores originais; a carne (o Carniça e o chefe) em tons escuros (ver "Tema e paleta"). O Carniça e os itens coletáveis (menos os cristais de experiência) têm um contorno bordô fino, que aparece através das prateleiras. Um anel ciano no chão, em volta do Carniça, mostra quando o Bote está pronto.
 - **HUD:** a onda e o tempo no topo, e os ícones do Bote (com a recarga) e do Faro no canto inferior esquerdo. No Mercadinho, o nível e a barra de pontos ficam embaixo, no centro.
@@ -146,7 +146,7 @@ python -m unittest discover -s ferramentas
 | `Assets/Dados/Evolucao/` | `Evolucao` (`DefinicaoEvolucao`: metas, quantidade de ofertas e lista de itens) e uma `OpcaoDeEvolucao` para cada cartaz: os das 12 ofertas (`OpcaoCarne`, `OpcaoCafe`...) e 7 só de aviso, sem efeitos e fora da lista (`CartazLata`, `CartazGarrafa`, `CartazBiscoito`, `CartazTomate`, `CartazPicole`, `CartazCristal` e `CartazCarneEstragada`) |
 | `Assets/Dados/Corpo/` | Assets `Corpo` (`DefinicaoCorpo`): o tamanho inicial e mínimo do personagem e o dano das batidas (tranco e invulnerabilidade); e `Barreira` (`DefinicaoBarreira`): a recarga, o raio, a lentidão e o anel da barreira de gelo |
 | `Assets/Dados/Inimigos/` | Asset `Faxineiro` (`DefinicaoFaxineiro`): a velocidade, a folga para virar, o tempo caído, o toque (alcance, dano, tranco e tamanho para comer), as distâncias da perseguição e os itens da morte do faxineiro. Asset `FaxineiroChefe` (`DefinicaoFaxineiro`): os mesmos valores, com 4 carnes, sem drop aleatório e sem ser comido. Asset `ReaparecimentoDosFaxineiros` (`DefinicaoReaparecimento`): o prefab, o prefab do chefe, a primeira onda, o intervalo, o máximo de vivos, a margem da tela, a folga em volta e as tentativas do reaparecimento |
-| `Assets/Dados/Sangue/` | Asset `Sangue` (`DefinicaoSangue`): a largura, a variação da borda, a folga da união e o tempo para espalhar das poças de sangue e o ritmo da recarga do Bote no sangue (ver "Sangue") |
+| `Assets/Dados/Sangue/` | Asset `Sangue` (`DefinicaoSangue`): a largura, a variação da borda, a folga da união e o tempo para espalhar das poças de sangue e o ritmo da recarga do Bote e a aceleração do Carniça no sangue (ver "Sangue") |
 | `Assets/Dados/Habilidades/` | Assets de valores das habilidades: `Investida` (`DefinicaoInvestida`) e `Ima` (`DefinicaoIma`) |
 | `Assets/Dados/Partida/` | Assets `DefinicaoPartida`, com o cronômetro, as ondas e os itens novos de cada onda: `PartidaDoMercadinho` (3 ondas), `Partida` (a da Arena, 3 ondas, também usada em testes) e `PartidaTutorial` (1 onda com fim antecipado), que nenhuma cena usa, só os testes `EscolhaDeEvolucaoTestes`, `FimDaOndaComBoteTestes` e `PausaDaPartidaTestes` |
 | `Assets/Dados/Camera/` | Asset `Mercadinho` (`DefinicaoCamera`): os ângulos, o zoom, a suavidade, as margens da tela e a cor do fundo da câmera do Mercadinho. Os limites dela ficam no asset de nível |
@@ -224,20 +224,23 @@ velocidade.Atualizar(2f);          // o temporário expira e o +1 entra: 6
 Os valores concretos de cada atributo e item (base, bônus, limites, durações e quais cristais são temporários) não fazem parte deste sistema: ficam nos componentes e assets que o usam.
 
 ## Movimento do personagem
-**Como funciona no jogo:** controles por teclado (WASD/setas) e gamepad (analógico esquerdo); velocidade base 3,5 m/s; o personagem gira suavemente para a direção do movimento (720°/s); arena 20×20 m com piso em placas e paredes do Mini Shop (Kenney); câmera inclinada a 60° nas duas cenas (ver "Câmera").
+**Como funciona no jogo:** controles por teclado (WASD/setas) e gamepad (analógico esquerdo); velocidade base 3,5 m/s, com controle imediato (no sangue do Mercadinho, o chão escorrega; ver "Sangue"); o personagem gira suavemente para a direção do movimento (720°/s); arena 20×20 m com piso em placas e paredes do Mini Shop (Kenney); câmera inclinada a 60° nas duas cenas (ver "Câmera").
 
 **Código** (`Assets/Scripts/Movimento/`):
 - `CalculadoraDeMovimento` (estática, sem `MonoBehaviour`, testada em EditMode):
   - `CalcularDeslocamento(entrada, velocidade, deltaTempo)`: a entrada 2D vira um deslocamento no chão (x da entrada → X do mundo, y da entrada → Z). A entrada é limitada a tamanho 1, então a diagonal do teclado não é mais rápida. Velocidade negativa conta como zero.
   - `TentarCalcularAnguloAlvo(entrada, out angulo)`: ângulo Y para onde olhar (0° = +Z, 90° = +X). Entradas menores que `EntradaMinima` (0,01) não giram o personagem.
   - `GirarEmDirecao(atual, alvo, velocidadeAngular, deltaTempo)`: gira pelo caminho mais curto sem passar do alvo.
+  - `Deslizar(atual, desejada, aceleracao, deltaTempo)`: leva a velocidade atual em direção à desejada, mudando no máximo `aceleracao × deltaTempo` por quadro, sem passar dela. O y é ignorado. Valores não finitos e aceleração ou tempo negativos geram `ArgumentException`.
 - `MovimentoDoJogador` (`MonoBehaviour`, exige `CharacterController`): lê a ação, chama a calculadora, aplica com `CharacterController.Move` e ajusta a rotação. Não tem lógica própria.
   - `LerEntrada()`: lê a entrada de movimento na hora, direto da ação. A investida usa como direção; como ela roda antes deste componente, assim recebe a entrada do próprio quadro.
   - `Suspenso`: enquanto for `true`, o componente não move nem gira o personagem, mas continua chamando `Velocidade.Atualizar` (os efeitos temporários continuam perdendo tempo). A investida liga no início do avanço e desliga no fim; ela só escreve na flag nessas duas transições.
-  - `SoGirar`: enquanto for `true`, o personagem fica parado, mas continua girando para o lado da entrada. A investida liga enquanto está sendo carregada.
+  - `SoGirar`: enquanto for `true`, o personagem fica parado, mas continua girando para o lado da entrada. A investida liga enquanto está sendo carregada. No chão escorregadio, ela só tira a entrada: o personagem desliza até parar.
+  - **Chão escorregadio:** `Escorregar(aceleracao)` (em m/s², finita e maior que zero; senão, `ArgumentException`) liga e `PararDeEscorregar()` desliga; `Escorregando` diz o estado. Escorregando, a velocidade do andar (`VelocidadeDoAndar`) muda pelo `Deslizar` e, depois do `Move`, vira a velocidade real do `CharacterController`: bater numa parede tira a parte que ia contra ela, e a parte ao longo dela continua. Fora dele, a velocidade é sempre a pedida pela entrada, como antes. `Suspenso` zera a velocidade, e `ZerarVelocidade()` também: o próximo quadro começa parado.
 
 **Decisões técnicas:**
 - A velocidade é um `Atributo` (`MovimentoDoJogador.Velocidade`), criado no `Awake` com o valor base do Inspector e mínimo 0. Itens aplicam modificadores nele. O componente chama `Velocidade.Atualizar(Time.deltaTime)` a cada quadro, então modificadores temporários expiram sozinhos. Mudar o valor base no Inspector durante o Play não tem efeito (use `Velocidade.ValorBase`).
+- O `CharacterController` ignora passos menores que o *Min Move Distance* dele. No chão escorregadio, partindo do repouso com quadros curtos, o passo pedido pode ficar abaixo disso: nesse caso, a velocidade pedida continua, em vez de virar a velocidade real (zero), senão o personagem nunca sairia do lugar.
 - `CharacterController` em vez de `Rigidbody`: colide com as muretas sem precisar de física, e continua funcionando com triggers para coletar itens. Não há gravidade nem pulo: o deslocamento é sempre horizontal (o chão é plano).
 - A entrada vem por `InputActionReference` (campo **Acao Mover** no Inspector), apontando para `Player/Move` no `InputSystem_Actions`. O componente habilita a ação no `OnEnable`.
 - "Para cima" no controle anda para +Z, que é para onde a câmera olha nas duas cenas: a do Mercadinho se move, mas não gira. A câmera da Arena não tem script: é só a `Main Camera` posicionada.
@@ -531,7 +534,7 @@ Os valores da barreira ficam no asset `Assets/Dados/Corpo/Barreira`. Os outros f
   - **Carrinhos:** depois de ricochetear num carrinho, a investida não leva a batida dele. Quando ela termina, o carrinho volta a bater normalmente.
   - **Vão (hoje, nenhum nível tem):** a regra não muda. O personagem só cai se a investida **terminar** sobre o vão.
 - **Carga:** com pelo menos um refrigerante, segurar o botão carrega a investida, e soltar dispara.
-  - **Parado:** durante a carga, o personagem não anda, só gira.
+  - **Parado:** durante a carga, o personagem não anda, só gira. No sangue, ele desliza até parar (ver "Sangue").
   - **Bônus:** cresce de 0 até `1 - 1/(1 + refrigerantes)` em 1 s: +50% com um refrigerante, +67% com dois e +75% com três. Na velocidade base, sem outros bônus, são 6,56 m, 7,29 m e 7,66 m. A carga cheia continua no máximo até soltar o botão.
   - **Conta:** a carga multiplica a distância já com o chocolate, e cada ricochete recomeça a distância com a carga.
   - **Batidas:** uma batida cancela a carga sem gastar a recarga, mesmo se a barreira de gelo a bloquear. Uma batida ignorada pela invulnerabilidade não cancela.
@@ -743,10 +746,16 @@ Os valores ficam no asset `Assets/Dados/Inimigos/Faxineiro` (*Velocidade* 1,5, *
 - **Duração:** as poças ficam a partida toda e passam de uma onda para a outra. Recomeçar a partida recarrega a cena e limpa o chão.
 - **Visual:** bordô (#5A0F14, a cor "Sangue" da paleta), rente ao chão e sem colisão. A borda é um pouco elevada e brilha com a luz principal, como um líquido, e a poça recebe as sombras.
 - **Recarga do Bote:** enquanto o centro do Carniça está no sangue, numa poça ou numa ponte entre poças, a recarga do Bote passa **4×** mais rápido. Os 5 s viram 1,25 s se ele ficar o tempo todo no sangue, e a mínima de 0,5 s vira 0,125 s. Estar em várias poças dá o mesmo efeito. Só o centro conta: com só o corpo encostando na poça, nada muda. Ao sair, a recarga volta ao tempo normal de onde estava. O avanço do Bote não muda, e o ícone da HUD e o anel acompanham a recarga.
+- **Escorregar:** com o centro do Carniça no sangue, a velocidade dele muda aos poucos, a até **6 m/s²**. Na velocidade base, ele leva cerca de 0,6 s (e 1 m) para parar e cerca de 1,2 s para dar meia-volta. Só o Carniça escorrega.
+  - **Paredes e móveis:** bater neles tira a parte da velocidade que ia contra eles, e o Carniça desliza ao longo deles.
+  - **Saindo:** fora do sangue, o controle volta a ser imediato.
+  - **Bote e tranco:** não escorregam. Depois de um Bote ou de um tranco no sangue, o andar recomeça parado.
+  - **Carga:** carregando o Bote no sangue, o Carniça desliza até parar.
+  - **Pausa e ofertas:** ele para junto com o jogo e continua deslizando de onde estava.
 
 ![Um faxineiro caído no salão norte, logo depois de morrer pelo Bote, sobre uma poça de sangue bordô de borda irregular, com a carne e o produto que ele derrubou em volta](docs/atualizacoes/poca-de-sangue-nova.png)
 
-Os valores ficam no asset `Assets/Dados/Sangue/Sangue` (*Largura Da Poca* 1,2, *Variacao Da Borda* 0,15, *Folga Da Uniao* 0,5, *Tempo Para Espalhar* 0,5 e *Ritmo Da Recarga Na Poca* 4) e podem ser ajustados no Inspector. A largura vale para quem tem escala 1: quem é maior deixa uma poça maior. A cor e o brilho ficam no material `Assets/Materiais/SangueNoChao` (*Cor* #5A0F14, *Brilho* 0,8, *Dureza do brilho* 96, *Elevação da borda* 0,25, *Luz mínima* 0,8 e *Reflexo na borda* 0,08).
+Os valores ficam no asset `Assets/Dados/Sangue/Sangue` (*Largura Da Poca* 1,2, *Variacao Da Borda* 0,15, *Folga Da Uniao* 0,5, *Tempo Para Espalhar* 0,5, *Ritmo Da Recarga Na Poca* 4 e *Aceleracao Na Poca* 6) e podem ser ajustados no Inspector. A largura vale para quem tem escala 1: quem é maior deixa uma poça maior. A cor e o brilho ficam no material `Assets/Materiais/SangueNoChao` (*Cor* #5A0F14, *Brilho* 0,8, *Dureza do brilho* 96, *Elevação da borda* 0,25, *Luz mínima* 0,8 e *Reflexo na borda* 0,08).
 
 **Código** (`Assets/Scripts/Sangue/`, namespace `ColetorDeCristais.Sangue`):
 - `ParametrosDoSangue` (struct, C# puro, testada em EditMode): a largura, a variação da borda, a folga da união e o tempo para espalhar, validados. A largura e a folga precisam ser maiores que zero, a variação ir de 0 a menos de 0,5, e o tempo não ser negativo; senão, `ArgumentException`.
@@ -758,17 +767,18 @@ Os valores ficam no asset `Assets/Dados/Sangue/Sangue` (*Largura Da Poca* 1,2, *
   - `Atualizar(segundos)` faz as poças crescerem pela curva `Espalhar(fracao) = 1 − (1 − fracao)²` e devolve se algum raio mudou.
   - `Campo(ponto)`: cada poça contribui com `g(x) = (1 − x² / s²)³`, em que `x` é a distância ao centro em raios e `s`, o suporte. A borda irregular entra no limiar, e não no alcance: `Ruido(angulo, fases) = 0,5·sen(3θ + f1) + 0,3·sen(5θ + f2) + 0,2·sen(7θ + f3)` é somado com o peso da contribuição de cada poça, e o campo é a soma das contribuições dividida por `g(1 + variação × ruído médio)`. `Contem(ponto)` é o campo chegar a 1.
   - Valores inválidos geram `ArgumentException`.
-- `DefinicaoSangue` (ScriptableObject, menu *Create > Coletor de Cristais > Definição de Sangue*): *Largura Da Poca*, *Variacao Da Borda*, *Folga Da Uniao*, *Tempo Para Espalhar* e *Ritmo Da Recarga Na Poca*. `Parametros` devolve os valores das poças, validados.
+- `DefinicaoSangue` (ScriptableObject, menu *Create > Coletor de Cristais > Definição de Sangue*): *Largura Da Poca*, *Variacao Da Borda*, *Folga Da Uniao*, *Tempo Para Espalhar*, *Ritmo Da Recarga Na Poca* e *Aceleracao Na Poca*. `Parametros` devolve os valores das poças, validados.
 - `SangueNoChao` (`MonoBehaviour`, exige `MeshFilter` e `MeshRenderer`; no objeto `Nivel/Sangue` do Mercadinho): *Definicao*, *Area* (x e z do mundo) e *Altura* (do plano, no mundo).
   - No `Awake`, cria o `Campo` e monta um plano que cobre a área, na altura dada. A malha é criada por código e não é salva com a cena.
   - `CriarPoca(posicao, escala, semente)` cria uma poça, que começa a crescer na hora. Uma escala inválida (zero, negativa ou não finita) conta como 1. `Contem(posicao)` diz se há sangue sob uma posição do mundo.
   - As poças vão para o material por um `MaterialPropertyBlock`, só quando mudam (uma nova ou uma que cresceu). Sem poças, o desenho fica desligado.
   - Sem definição, com a área inválida ou com valores inválidos, registra um erro e se desliga: `CriarPoca` devolve nulo, e `Contem`, `false`.
 - `RecargaNaPoca` (estática, C# puro, testada em EditMode): `CriarModificador(ritmo, origem)` devolve o modificador percentual multiplicativo que multiplica o ritmo da recarga pelo valor dado (fração `ritmo − 1`). Um ritmo zero, negativo ou não finito gera `ArgumentException`.
-- `SangueDoJogador` (`MonoBehaviour`, exige `InvestidaDoJogador`; no `Jogador` do Mercadinho): *Sangue* (o `SangueNoChao` do nível).
-  - A cada quadro, `Conferir()` (público para testes pela CLI) pergunta ao `SangueNoChao` se há sangue sob o centro do Carniça (`Contem(transform.position)`) e, quando isso muda, põe ou tira um modificador só no `InvestidaDoJogador.RitmoDaRecarga`. `NoSangue` diz o resultado da última conferência.
-  - O ritmo vem da definição do `SangueNoChao`. Desligado, tira o modificador.
-  - Sem *Sangue*, sem definição nele ou com o ritmo inválido, registra um erro e se desliga.
+- `SangueDoJogador` (`MonoBehaviour`, exige `InvestidaDoJogador` e `MovimentoDoJogador`; no `Jogador` do Mercadinho): *Sangue* (o `SangueNoChao` do nível).
+  - A cada quadro, `Conferir()` (público para testes pela CLI) pergunta ao `SangueNoChao` se há sangue sob o centro do Carniça (`Contem(transform.position)`). Quando isso muda, põe ou tira um modificador só no `InvestidaDoJogador.RitmoDaRecarga` e liga ou desliga o `MovimentoDoJogador.Escorregar`. `NoSangue` diz o resultado da última conferência.
+  - No sangue, enquanto o `CorpoDoJogador` está num tranco, chama `MovimentoDoJogador.ZerarVelocidade()`.
+  - O ritmo e a aceleração vêm da definição do `SangueNoChao`. Desligado, tira os dois efeitos.
+  - Sem *Sangue*, sem definição nele ou com o ritmo ou a aceleração inválidos, registra um erro e se desliga.
 - Shader `Assets/Shaders/SangueNoChao.shader` (`ColetorDeCristais/SangueNoChao`, URP, transparente, sem escrever profundidade): faz a mesma conta do `CampoDeSangue.Campo` em cada pixel, com até 32 poças, e recorta onde o campo fica abaixo de 1, com a borda suavizada.
   - **Menisco:** a superfície sobe quando o campo vai de 1 a 1,25 e fica plana por dentro. A normal sai dessa inclinação.
   - **Cor:** a cor vezes a luz mínima, a luz difusa e um pouco da luz ambiente, mais o brilho especular da luz principal e um reflexo fino na borda. Recebe as sombras da luz principal e não projeta sombra.
@@ -785,6 +795,8 @@ Os valores ficam no asset `Assets/Dados/Sangue/Sangue` (*Largura Da Poca* 1,2, *
 - O plano fica 1 cm acima do piso, cujo topo está em y = 0. Ele não escreve profundidade e é desenhado antes dos outros transparentes (fila `Transparent-10`).
 - A largura da poça fica na `DefinicaoSangue`, e não na do faxineiro: o tamanho vem da escala de quem morre, então o chefe não precisa de um valor próprio.
 - O sangue acelera a recarga por um ritmo, e não tirando segundos do atributo `Recarga`: o ritmo vale a cada quadro, inclusive numa recarga já começada, e para quando o Carniça sai. O `Recarga` só é lido no começo de cada investida.
+- O escorregar fica no `MovimentoDoJogador`, que guarda a velocidade do andar; quem sabe do sangue é o `SangueDoJogador`. Assim, o movimento não depende do sangue, e outro chão escorregadio usaria o mesmo `Escorregar`.
+- O Bote suspende o movimento, e a suspensão zera a velocidade do andar: depois do Bote, o andar recomeça parado, sem herdar a velocidade do avanço. O tranco não suspende o movimento, por isso o `SangueDoJogador` zera a velocidade enquanto ele dura.
 - O limite de 32 poças é o tamanho da lista do shader. Uma partida tem no máximo 16 faxineiros mortos (15 do reaparecimento e o chefe).
 
 ## Ímã

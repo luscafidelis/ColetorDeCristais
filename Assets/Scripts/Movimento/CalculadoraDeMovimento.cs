@@ -51,6 +51,38 @@ namespace ColetorDeCristais.Movimento
         }
 
         /// <summary>
+        /// Leva a velocidade atual em direção à desejada, mudando no máximo <paramref name="aceleracao"/> ×
+        /// <paramref name="deltaTempo"/> por quadro, sem passar da desejada (o andar num chão escorregadio).
+        /// </summary>
+        /// <param name="atual">Velocidade atual em m/s (só x e z contam).</param>
+        /// <param name="desejada">Velocidade pedida pela entrada em m/s (só x e z contam).</param>
+        /// <param name="aceleracao">Quanto a velocidade pode mudar por segundo, em m/s²; zero ou mais.</param>
+        /// <param name="deltaTempo">Duração do quadro em segundos; finita e maior ou igual a zero.</param>
+        /// <returns>A nova velocidade, sempre com <c>y = 0</c>.</returns>
+        /// <exception cref="ArgumentException">Se algum valor for NaN/infinito ou se a aceleração ou o tempo forem
+        /// negativos.</exception>
+        public static Vector3 Deslizar(Vector3 atual, Vector3 desejada, float aceleracao, float deltaTempo)
+        {
+            if (!EhFinito(atual.x) || !EhFinito(atual.z) || !EhFinito(desejada.x) || !EhFinito(desejada.z))
+            {
+                throw new ArgumentException("As velocidades precisam ter valores finitos.");
+            }
+
+            if (!EhFinito(aceleracao) || aceleracao < 0f)
+            {
+                throw new ArgumentException("A aceleração precisa ser finita e maior ou igual a zero.", nameof(aceleracao));
+            }
+
+            if (!EhFinito(deltaTempo) || deltaTempo < 0f)
+            {
+                throw new ArgumentException("O tempo do quadro precisa ser finito e maior ou igual a zero.", nameof(deltaTempo));
+            }
+
+            return Vector3.MoveTowards(new Vector3(atual.x, 0f, atual.z), new Vector3(desejada.x, 0f, desejada.z),
+                aceleracao * deltaTempo);
+        }
+
+        /// <summary>
         /// Calcula o ângulo (em graus, no eixo Y) para o qual o personagem deve olhar.
         /// 0° olha para +Z e 90° para +X, como no <c>Transform.eulerAngles.y</c> da Unity.
         /// </summary>

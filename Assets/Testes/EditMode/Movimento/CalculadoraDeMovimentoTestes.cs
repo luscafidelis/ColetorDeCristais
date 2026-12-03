@@ -7,7 +7,7 @@ namespace ColetorDeCristais.Testes.Movimento
 {
     /// <summary>
     /// Testes da <see cref="CalculadoraDeMovimento"/>: deslocamento a partir da entrada,
-    /// ângulo alvo e giro suave. Os números são arbitrários, não são valores de jogo.
+    /// ângulo alvo, giro suave e deslizar. Os números são arbitrários, não são valores de jogo, menos onde o teste diz.
     /// </summary>
     public class CalculadoraDeMovimentoTestes
     {
@@ -160,6 +160,81 @@ namespace ColetorDeCristais.Testes.Movimento
         {
             Assert.AreEqual(20f, CalculadoraDeMovimento.GirarEmDirecao(20f, 90f, -50f, 1f), Tolerancia);
             Assert.AreEqual(20f, CalculadoraDeMovimento.GirarEmDirecao(20f, 90f, 50f, 0f), Tolerancia);
+        }
+
+        // --- Deslizar ---
+
+        [Test]
+        public void Deslizar_DoRepouso_AceleraAosPoucos()
+        {
+            var velocidade = CalculadoraDeMovimento.Deslizar(Vector3.zero, new Vector3(0f, 0f, 3.5f), 6f, 0.1f);
+
+            AssertVetor(new Vector3(0f, 0f, 0.6f), velocidade);
+        }
+
+        [Test]
+        public void Deslizar_NaoPassaDaDesejada()
+        {
+            var velocidade = CalculadoraDeMovimento.Deslizar(new Vector3(0f, 0f, 3.3f), new Vector3(0f, 0f, 3.5f), 6f, 0.1f);
+
+            AssertVetor(new Vector3(0f, 0f, 3.5f), velocidade);
+        }
+
+        [Test]
+        public void Deslizar_ValoresDoJogo_ParaEmCercaDe0_6s_EViraEmCercaDe1_2s()
+        {
+            // 3,5 m/s com 6 m/s²: parar leva 3,5 / 6 s, e dar meia-volta, o dobro.
+            var velocidade = new Vector3(0f, 0f, 3.5f);
+            var tempo = 0f;
+            var distancia = 0f;
+            while (velocidade.sqrMagnitude > 0f && tempo < 5f)
+            {
+                velocidade = CalculadoraDeMovimento.Deslizar(velocidade, Vector3.zero, 6f, 0.01f);
+                distancia += velocidade.z * 0.01f;
+                tempo += 0.01f;
+            }
+
+            Assert.AreEqual(3.5f / 6f, tempo, 0.011f);
+            Assert.AreEqual(3.5f * 3.5f / 12f, distancia, 0.05f, "cerca de 1 m até parar");
+
+            velocidade = new Vector3(0f, 0f, 3.5f);
+            tempo = 0f;
+            while (velocidade.z > -3.5f + 1e-4f && tempo < 5f)
+            {
+                velocidade = CalculadoraDeMovimento.Deslizar(velocidade, new Vector3(0f, 0f, -3.5f), 6f, 0.01f);
+                tempo += 0.01f;
+            }
+
+            Assert.AreEqual(7f / 6f, tempo, 0.011f);
+        }
+
+        [Test]
+        public void Deslizar_MudaADirecaoAosPoucos()
+        {
+            var velocidade = CalculadoraDeMovimento.Deslizar(new Vector3(0f, 0f, 3f), new Vector3(3f, 0f, 0f), 6f, 0.1f);
+
+            Assert.Greater(velocidade.x, 0f);
+            Assert.Greater(velocidade.z, 0f, "ainda vai para a frente");
+            Assert.AreEqual(0.6f, (velocidade - new Vector3(0f, 0f, 3f)).magnitude, Tolerancia);
+        }
+
+        [Test]
+        public void Deslizar_IgnoraY_EComAceleracaoOuTempoZero_MantemAVelocidade()
+        {
+            AssertVetor(new Vector3(1f, 0f, 2f),
+                CalculadoraDeMovimento.Deslizar(new Vector3(1f, 5f, 2f), new Vector3(0f, -3f, 0f), 0f, 1f));
+            AssertVetor(new Vector3(1f, 0f, 2f),
+                CalculadoraDeMovimento.Deslizar(new Vector3(1f, 0f, 2f), Vector3.zero, 6f, 0f));
+        }
+
+        [Test]
+        public void Deslizar_ValoresInvalidos_LancamExcecao()
+        {
+            Assert.Throws<ArgumentException>(() => CalculadoraDeMovimento.Deslizar(new Vector3(float.NaN, 0f, 0f), Vector3.zero, 6f, 0.1f));
+            Assert.Throws<ArgumentException>(() => CalculadoraDeMovimento.Deslizar(Vector3.zero, new Vector3(0f, 0f, float.PositiveInfinity), 6f, 0.1f));
+            Assert.Throws<ArgumentException>(() => CalculadoraDeMovimento.Deslizar(Vector3.zero, Vector3.zero, -1f, 0.1f));
+            Assert.Throws<ArgumentException>(() => CalculadoraDeMovimento.Deslizar(Vector3.zero, Vector3.zero, float.NaN, 0.1f));
+            Assert.Throws<ArgumentException>(() => CalculadoraDeMovimento.Deslizar(Vector3.zero, Vector3.zero, 6f, -0.1f));
         }
 
         [Test]

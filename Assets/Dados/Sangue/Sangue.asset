@@ -17,3 +17,4 @@ MonoBehaviour:
   folgaDaUniao: 0.5
   tempoParaEspalhar: 0.5
   ritmoDaRecargaNaPoca: 4
+  aceleracaoNaPoca: 6
