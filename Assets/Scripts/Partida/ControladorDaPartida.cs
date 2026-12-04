@@ -62,6 +62,7 @@ namespace ColetorDeCristais.Partida
         private PausaDaPartida _pausa;
         private IDisposable _escutaDeTecla;
         private float _esperaRestante;
+        private bool _apresentando;
         private readonly List<Vector2> _itensQueFaltam = new List<Vector2>();
 
         /// <summary>Estado da partida (onda, tempo, fase). Nulo se o componente não tiver definição.</summary>
@@ -82,7 +83,7 @@ namespace ColetorDeCristais.Partida
         /// <summary>
         /// Indica se o jogo já aceita uma tecla para continuar (fora de uma onda e da luta com um chefe, e depois da espera).
         /// </summary>
-        public bool AguardandoTecla => Ciclo != null && !Ciclo.EmJogo && _esperaRestante <= 0f;
+        public bool AguardandoTecla => Ciclo != null && !Ciclo.EmJogo && !Ciclo.EmApresentacao && _esperaRestante <= 0f;
 
         private void Awake()
         {
@@ -144,6 +145,13 @@ namespace ColetorDeCristais.Partida
                     {
                         Debug.Log($"Partida: luta com o chefe da onda {Ciclo.Onda}.", this);
                     }
+                    else if (Ciclo.EmApresentacao)
+                    {
+                        PararDeEscutar();
+                        DefinirControleDoJogador(false);
+                        _apresentando = true;
+                        Debug.Log("Partida: apresentação do chefe da arena.", this);
+                    }
                     else
                     {
                         EntrarEmEspera();
@@ -151,6 +159,25 @@ namespace ColetorDeCristais.Partida
                 }
 
                 return;
+            }
+
+            // Na apresentação do chefe da arena, o jogador fica travado e a tecla não conta; quando ela acaba, a luta começa
+            // e os controles voltam.
+            if (_apresentando)
+            {
+                Ciclo.AvancarApresentacao(Time.deltaTime);
+                if (Ciclo.EmApresentacao)
+                {
+                    return;
+                }
+
+                _apresentando = false;
+                if (Ciclo.EmLuta)
+                {
+                    DefinirControleDoJogador(true);
+                    Debug.Log("Partida: luta com o chefe da arena.", this);
+                    return;
+                }
             }
 
             // Na luta, o jogo continua e o tempo não passa: ela acaba pelo VencerLuta.
@@ -171,13 +198,13 @@ namespace ColetorDeCristais.Partida
 
         /// <summary>
         /// O que "qualquer tecla" faz: na vez de um chefe que não luta, conta como derrotado e segue para a próxima onda
-        /// ou para a vitória; depois do fim, recomeça a partida. Sem efeito durante uma onda e na luta com um chefe.
-        /// Público para testes pela CLI.
+        /// ou para a vitória; depois do fim, recomeça a partida. Sem efeito durante uma onda, na apresentação do chefe da
+        /// arena e na luta com um chefe. Público para testes pela CLI.
         /// </summary>
         public void Continuar()
         {
             PararDeEscutar();
-            if (Ciclo == null || Ciclo.EmJogo)
+            if (Ciclo == null || Ciclo.EmJogo || Ciclo.EmApresentacao)
             {
                 return;
             }
@@ -201,15 +228,23 @@ namespace ColetorDeCristais.Partida
         }
 
         /// <summary>
-        /// Registra que o chefe da luta morreu: começa a próxima onda, com o tempo cheio e os itens novos dela. Os controles
-        /// do jogador continuam como estão (ligados na luta). Chamado por quem traz o chefe.
+        /// Registra que o chefe da luta morreu: começa a próxima onda, com o tempo cheio e os itens novos dela, e os controles
+        /// do jogador continuam ligados. Depois da luta com o chefe da arena, vem a vitória, como depois da tecla. Chamado
+        /// por quem traz o chefe.
         /// </summary>
-        /// <returns><c>true</c> se a próxima onda começou; <c>false</c> fora de uma luta (ex.: depois de uma derrota).</returns>
+        /// <returns><c>true</c> se a luta foi vencida (próxima onda ou vitória); <c>false</c> fora de uma luta (ex.: depois
+        /// de uma derrota).</returns>
         public bool VencerLuta()
         {
-            if (Ciclo == null || !Ciclo.EmLuta || !Ciclo.DerrotarChefe())
+            if (Ciclo == null || !Ciclo.EmLuta)
             {
                 return false;
+            }
+
+            if (!Ciclo.DerrotarChefe())
+            {
+                EntrarEmEspera(); // vitória
+                return true;
             }
 
             ColocarItensDaOnda(Ciclo.Onda);

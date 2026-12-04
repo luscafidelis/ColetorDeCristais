@@ -42,12 +42,12 @@ namespace ColetorDeCristais.Enquadramento
 
         private float Tamanho => _corpo != null ? _corpo.Tamanho.ValorFinal : 0f;
 
-        // Onde está o chefe, só enquanto ele aparece.
+        // Onde está o chefe, só na vez dele (na luta, a câmera segue o jogador).
         private Vector2? Chefe
         {
             get
             {
-                if (_apresentacao == null || _apresentacao.Chefe == null || !ApresentacaoDoChefe.DeveAparecer(partida.Ciclo))
+                if (_apresentacao == null || _apresentacao.Chefe == null || !ApresentacaoDoChefe.CameraVaiAteOChefe(partida.Ciclo))
                 {
                     return null;
                 }

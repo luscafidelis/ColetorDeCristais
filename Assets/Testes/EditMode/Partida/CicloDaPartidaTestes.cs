@@ -317,8 +317,130 @@ namespace ColetorDeCristais.Testes.Partida
         public void OndasComLuta_ForaDaFaixa_LancamExcecao()
         {
             Assert.Throws<ArgumentException>(() => new ParametrosDaPartida(120f, 3, new[] { 0 }));
-            Assert.Throws<ArgumentException>(() => new ParametrosDaPartida(120f, 3, new[] { 3 }), "o chefe da arena não luta");
-            Assert.Throws<ArgumentException>(() => new ParametrosDaPartida(120f, 1, new[] { 1 }));
+            Assert.Throws<ArgumentException>(() => new ParametrosDaPartida(120f, 3, new[] { 4 }));
+            Assert.DoesNotThrow(() => new ParametrosDaPartida(120f, 3, new[] { 3 }), "a última é a luta com o chefe da arena");
+            Assert.DoesNotThrow(() => new ParametrosDaPartida(120f, 1, new[] { 1 }));
+        }
+
+        [Test]
+        public void TempoDeApresentacao_ZeroPorPadrao_EInvalidoLancaExcecao()
+        {
+            Assert.AreEqual(0f, new ParametrosDaPartida(120f, 3).TempoDeApresentacao);
+            Assert.AreEqual(2.1f, new ParametrosDaPartida(120f, 3, null, 2.1f).TempoDeApresentacao);
+            Assert.Throws<ArgumentException>(() => new ParametrosDaPartida(120f, 3, null, -0.1f));
+            Assert.Throws<ArgumentException>(() => new ParametrosDaPartida(120f, 3, null, float.NaN));
+            Assert.Throws<ArgumentException>(() => new ParametrosDaPartida(120f, 3, null, float.PositiveInfinity));
+        }
+
+        // --- Luta com o chefe da arena ---
+
+        private static readonly ParametrosDaPartida ComLutaNaArena = new ParametrosDaPartida(120f, 3, new[] { 1, 3 }, 2.1f);
+
+        // Vence a luta da onda 1 e o chefe da onda 2: chega ao começo da onda 3.
+        private static CicloDaPartida NaOndaTres(ParametrosDaPartida parametros)
+        {
+            var ciclo = new CicloDaPartida(parametros);
+            ciclo.Atualizar(120f);
+            ciclo.DerrotarChefe();
+            ciclo.Atualizar(120f);
+            ciclo.DerrotarChefe();
+            Assert.AreEqual(3, ciclo.Onda);
+            Assert.IsTrue(ciclo.EmOnda);
+            return ciclo;
+        }
+
+        [Test]
+        public void LutaNaUltimaOnda_ApresentaOChefe_EALutaComecaSozinha()
+        {
+            var ciclo = NaOndaTres(ComLutaNaArena);
+
+            Assert.IsTrue(ciclo.Atualizar(120f));
+
+            Assert.AreEqual(EstadoDaPartida.ChefeDaArena, ciclo.Estado);
+            Assert.IsTrue(ciclo.EmApresentacao);
+            Assert.IsTrue(ciclo.EmChefe);
+            Assert.IsFalse(ciclo.EmJogo, "o jogo para na apresentação");
+            Assert.AreEqual(2.1f, ciclo.ApresentacaoRestante, 0.0001f);
+            Assert.IsFalse(ciclo.DerrotarChefe(), "a tecla não vence o chefe que vai lutar");
+            Assert.IsTrue(ciclo.EmApresentacao);
+
+            Assert.IsFalse(ciclo.AvancarApresentacao(2f));
+            Assert.AreEqual(0.1f, ciclo.ApresentacaoRestante, 0.0001f);
+            Assert.IsTrue(ciclo.AvancarApresentacao(0.5f));
+
+            Assert.AreEqual(EstadoDaPartida.LutaComChefe, ciclo.Estado);
+            Assert.AreEqual(0f, ciclo.ApresentacaoRestante);
+            Assert.IsTrue(ciclo.EmLutaDaArena);
+            Assert.IsTrue(ciclo.EmJogo);
+            Assert.IsFalse(ciclo.EmChefe);
+            Assert.AreEqual(0f, ciclo.TempoRestante);
+        }
+
+        [Test]
+        public void LutaDaArenaVencida_Vitoria()
+        {
+            var ciclo = NaOndaTres(ComLutaNaArena);
+            ciclo.Atualizar(120f);
+            ciclo.AvancarApresentacao(10f);
+
+            Assert.IsFalse(ciclo.DerrotarChefe());
+
+            Assert.AreEqual(EstadoDaPartida.Vitoria, ciclo.Estado);
+            Assert.IsTrue(ciclo.Encerrada);
+            Assert.AreEqual(3, ciclo.Onda);
+        }
+
+        [Test]
+        public void LutaNaUltimaOnda_SemTempoDeApresentacao_ComecaNaHora()
+        {
+            var ciclo = NaOndaTres(new ParametrosDaPartida(120f, 3, new[] { 1, 3 }));
+
+            Assert.IsTrue(ciclo.EncerrarOnda());
+
+            Assert.IsTrue(ciclo.EmLutaDaArena);
+            Assert.IsFalse(ciclo.EmApresentacao);
+        }
+
+        [Test]
+        public void LutaDeOutraOnda_NaoTemApresentacao_NemEhDaArena()
+        {
+            var ciclo = new CicloDaPartida(ComLutaNaArena);
+            ciclo.Atualizar(120f);
+
+            Assert.IsTrue(ciclo.EmLuta);
+            Assert.IsFalse(ciclo.EmLutaDaArena);
+            Assert.IsFalse(ciclo.EmApresentacao);
+            Assert.IsFalse(ciclo.AvancarApresentacao(10f));
+            Assert.IsTrue(ciclo.EmLuta);
+        }
+
+        [Test]
+        public void ChefeDaArenaSemLuta_ContinuaEsperandoATecla()
+        {
+            var ciclo = NaOndaTres(new ParametrosDaPartida(120f, 3, new[] { 1 }, 2.1f));
+            ciclo.Atualizar(120f);
+
+            Assert.AreEqual(EstadoDaPartida.ChefeDaArena, ciclo.Estado);
+            Assert.IsFalse(ciclo.EmApresentacao);
+            Assert.IsFalse(ciclo.AvancarApresentacao(10f));
+            Assert.IsFalse(ciclo.DerrotarChefe());
+            Assert.AreEqual(EstadoDaPartida.Vitoria, ciclo.Estado);
+        }
+
+        [Test]
+        public void Apresentacao_DerrotaEReinicio()
+        {
+            var ciclo = NaOndaTres(ComLutaNaArena);
+            ciclo.Atualizar(120f);
+            Assert.Throws<ArgumentException>(() => ciclo.AvancarApresentacao(-1f));
+            Assert.Throws<ArgumentException>(() => ciclo.AvancarApresentacao(float.NaN));
+
+            Assert.IsTrue(ciclo.DerrotarJogador(), "uma derrota no mesmo instante ainda vale");
+            Assert.IsFalse(ciclo.AvancarApresentacao(10f));
+
+            ciclo.Reiniciar();
+            Assert.AreEqual(0f, ciclo.ApresentacaoRestante);
+            Assert.IsTrue(ciclo.EmOnda);
         }
 
         // --- Validação ---

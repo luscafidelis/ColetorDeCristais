@@ -3,10 +3,10 @@ using UnityEngine;
 namespace ColetorDeCristais.Partida
 {
     /// <summary>
-    /// Mostra o visual do chefe na cena durante a vez dele (<see cref="CicloDaPartida.EmChefe"/>) e o esconde no
-    /// resto da partida. É só o visual: o chefe não anda, não tem colisão nem dano, e qualquer tecla continua
-    /// contando como chefe derrotado (pelo <see cref="ControladorDaPartida"/>). Na luta com um chefe em cena
-    /// (<see cref="CicloDaPartida.EmLuta"/>), ele não aparece.
+    /// Mostra o chefe da cena durante a vez dele (<see cref="CicloDaPartida.EmChefe"/>, inclusive a apresentação antes da
+    /// luta) e na luta com o chefe da arena (<see cref="CicloDaPartida.EmLutaDaArena"/>), e o esconde no resto da partida.
+    /// Na vez de um chefe que não luta, qualquer tecla conta como chefe derrotado (pelo <see cref="ControladorDaPartida"/>).
+    /// Na luta com o chefe de outra onda (trazido pelo nível), ele não aparece.
     /// </summary>
     /// <remarks>
     /// <list type="bullet">
@@ -27,9 +27,16 @@ namespace ColetorDeCristais.Partida
         /// <summary>O objeto do chefe na cena (nulo se faltar). Fica desligado fora da vez dele.</summary>
         public GameObject Chefe => chefe;
 
-        /// <summary>Indica se o chefe aparece: só na vez de um chefe que não luta (da onda ou da arena).</summary>
+        /// <summary>Indica se o chefe aparece: na vez de um chefe (da onda ou da arena) e na luta com o chefe da arena.</summary>
         /// <param name="ciclo">Estado da partida (nulo: a partida não funciona, e o chefe não aparece).</param>
-        public static bool DeveAparecer(CicloDaPartida ciclo) => ciclo != null && ciclo.EmChefe;
+        public static bool DeveAparecer(CicloDaPartida ciclo) => ciclo != null && (ciclo.EmChefe || ciclo.EmLutaDaArena);
+
+        /// <summary>
+        /// Indica se a câmera vai até o chefe: só na vez dele, com o jogo parado (inclusive a apresentação). Na luta, ela
+        /// segue o jogador.
+        /// </summary>
+        /// <param name="ciclo">Estado da partida (nulo: não vai).</param>
+        public static bool CameraVaiAteOChefe(CicloDaPartida ciclo) => ciclo != null && ciclo.EmChefe;
 
         private void Awake()
         {

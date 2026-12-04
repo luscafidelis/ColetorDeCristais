@@ -19,7 +19,8 @@ namespace ColetorDeCristais.Inimigos
     /// carrinhos, o Carniça e outros faxineiros). Sem lugar, tenta de novo no quadro seguinte.</item>
     /// <item>Os faxineiros novos ficam no <i>Grupo</i>, dentro do nível, virados para o leste. Contam como vivos só os
     /// criados aqui e ainda não mortos.</item>
-    /// <item>Chefe: na luta com um chefe (<see cref="Partida.CicloDaPartida.EmLuta"/>), o chefe faxineiro da definição
+    /// <item>Chefe: na luta com o chefe de uma onda que não é a última (<see cref="Partida.CicloDaPartida.EmLuta"/>, fora da
+    /// <see cref="Partida.CicloDaPartida.EmLutaDaArena"/>), o chefe faxineiro da definição
     /// entra do mesmo jeito, fora da tela e num lugar livre para a cápsula dele. Quando ele morre, chama
     /// <see cref="Partida.ControladorDaPartida.VencerLuta"/>, e a próxima onda começa. Ele não conta como vivo para o
     /// reaparecimento. Sem um prefab de chefe válido, registra um erro, e a luta acaba na hora, para o jogo não
@@ -105,7 +106,7 @@ namespace ColetorDeCristais.Inimigos
             {
                 Atualizar(Time.deltaTime, partida.Ciclo.Onda);
             }
-            else if (partida.Ciclo.EmLuta && Chefe == null)
+            else if (partida.Ciclo.EmLuta && !partida.Ciclo.EmLutaDaArena && Chefe == null)
             {
                 if (_capsulaDoChefe != null)
                 {

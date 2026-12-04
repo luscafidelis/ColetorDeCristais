@@ -13,6 +13,9 @@ namespace ColetorDeCristais.Partida
     /// ou o da arena na última onda.</item>
     /// <item>Numa onda com luta (<see cref="ParametrosDaPartida.OndasComLuta"/>), o chefe da onda luta em cena
     /// (<see cref="EstadoDaPartida.LutaComChefe"/>): o jogador continua jogando, e o tempo fica em zero.</item>
+    /// <item>Na última onda com luta, o chefe da arena primeiro se apresenta (<see cref="EmApresentacao"/>, no estado
+    /// <see cref="EstadoDaPartida.ChefeDaArena"/>) por <see cref="ParametrosDaPartida.TempoDeApresentacao"/>; depois,
+    /// <see cref="AvancarApresentacao"/> começa a luta sozinho. Vencê-lo leva à vitória.</item>
     /// <item><see cref="DerrotarChefe"/> passa para a próxima onda (tempo cheio) ou, depois do chefe da arena, para a vitória.</item>
     /// <item><see cref="DerrotarJogador"/> leva à derrota (ex.: vida zerada) a partir de qualquer fase em jogo.</item>
     /// <item>Vitória e derrota encerram a partida; <see cref="Reiniciar"/> volta ao começo.</item>
@@ -45,13 +48,26 @@ namespace ColetorDeCristais.Partida
         public bool EmOnda => Estado == EstadoDaPartida.EmOnda;
 
         /// <summary>
-        /// Indica se é a vez de um chefe que ainda não luta (da onda ou da arena): o jogo para e espera uma tecla. A luta
-        /// com um chefe em cena não conta (<see cref="EmLuta"/>).
+        /// Indica se é a vez de um chefe fora da luta (da onda ou da arena): o jogo para. Ele espera uma tecla, menos na
+        /// apresentação do chefe da arena que vai lutar (<see cref="EmApresentacao"/>). A luta com um chefe em cena não conta
+        /// (<see cref="EmLuta"/>).
         /// </summary>
         public bool EmChefe => Estado == EstadoDaPartida.ChefeDaOnda || Estado == EstadoDaPartida.ChefeDaArena;
 
-        /// <summary>Indica se o chefe da onda está lutando em cena (cronômetro parado em zero).</summary>
+        /// <summary>
+        /// Indica se o chefe da arena está se apresentando antes de lutar: o jogo para, a tecla não conta e a luta começa
+        /// sozinha (<see cref="AvancarApresentacao"/>).
+        /// </summary>
+        public bool EmApresentacao => Estado == EstadoDaPartida.ChefeDaArena && _parametros.TemLuta(Onda);
+
+        /// <summary>Segundos que faltam na apresentação do chefe da arena (zero fora dela).</summary>
+        public float ApresentacaoRestante { get; private set; }
+
+        /// <summary>Indica se um chefe está lutando em cena (cronômetro parado em zero).</summary>
         public bool EmLuta => Estado == EstadoDaPartida.LutaComChefe;
+
+        /// <summary>Indica se é a luta com o chefe da arena (a da última onda).</summary>
+        public bool EmLutaDaArena => EmLuta && Onda >= _parametros.QuantidadeDeOndas;
 
         /// <summary>Indica se o jogador está jogando: numa onda ou na luta com um chefe.</summary>
         public bool EmJogo => EmOnda || EmLuta;
@@ -104,33 +120,69 @@ namespace ColetorDeCristais.Partida
             return true;
         }
 
-        // O que vem no fim da onda atual: a luta com o chefe dela, o chefe da onda ou, na última, o chefe da arena.
+        // O que vem no fim da onda atual: a luta com o chefe dela, o chefe da onda ou, na última, o chefe da arena (que,
+        // se lutar, primeiro se apresenta).
         private EstadoDaPartida EstadoDoChefe()
         {
-            if (Onda >= _parametros.QuantidadeDeOndas)
+            if (!_parametros.TemLuta(Onda))
             {
+                return Onda >= _parametros.QuantidadeDeOndas ? EstadoDaPartida.ChefeDaArena : EstadoDaPartida.ChefeDaOnda;
+            }
+
+            if (Onda >= _parametros.QuantidadeDeOndas && _parametros.TempoDeApresentacao > 0f)
+            {
+                ApresentacaoRestante = _parametros.TempoDeApresentacao;
                 return EstadoDaPartida.ChefeDaArena;
             }
 
-            return _parametros.TemLuta(Onda) ? EstadoDaPartida.LutaComChefe : EstadoDaPartida.ChefeDaOnda;
+            return EstadoDaPartida.LutaComChefe;
+        }
+
+        /// <summary>Avança a apresentação do chefe da arena. Só tem efeito durante ela.</summary>
+        /// <param name="deltaTempo">Segundos desde o último quadro (zero ou mais).</param>
+        /// <returns><c>true</c> se a luta começou neste passo.</returns>
+        /// <exception cref="ArgumentException">Se o tempo for negativo ou não finito.</exception>
+        public bool AvancarApresentacao(float deltaTempo)
+        {
+            if (float.IsNaN(deltaTempo) || float.IsInfinity(deltaTempo) || deltaTempo < 0f)
+            {
+                throw new ArgumentException("O tempo do quadro precisa ser finito e não negativo.", nameof(deltaTempo));
+            }
+
+            if (!EmApresentacao)
+            {
+                return false;
+            }
+
+            ApresentacaoRestante = Math.Max(0f, ApresentacaoRestante - deltaTempo);
+            if (ApresentacaoRestante > 0f)
+            {
+                return false;
+            }
+
+            Estado = EstadoDaPartida.LutaComChefe;
+            return true;
         }
 
         /// <summary>
         /// Registra que o chefe atual foi derrotado (na vez dele ou na luta): começa a próxima onda, ou, depois do chefe da
-        /// arena, vem a vitória.
+        /// arena, vem a vitória. Na apresentação do chefe da arena, não tem efeito: ele precisa ser vencido na luta.
         /// </summary>
         /// <returns><c>true</c> se começou uma nova onda; <c>false</c> se foi a vitória ou se não havia chefe.</returns>
         public bool DerrotarChefe()
         {
             switch (Estado)
             {
+                case EstadoDaPartida.LutaComChefe when Onda >= _parametros.QuantidadeDeOndas:
+                    Estado = EstadoDaPartida.Vitoria;
+                    return false;
                 case EstadoDaPartida.ChefeDaOnda:
                 case EstadoDaPartida.LutaComChefe:
                     Onda++;
                     TempoRestante = _parametros.DuracaoDaOnda;
                     Estado = EstadoDaPartida.EmOnda;
                     return true;
-                case EstadoDaPartida.ChefeDaArena:
+                case EstadoDaPartida.ChefeDaArena when !EmApresentacao:
                     Estado = EstadoDaPartida.Vitoria;
                     return false;
                 default:
@@ -156,6 +208,7 @@ namespace ColetorDeCristais.Partida
         {
             Onda = 1;
             TempoRestante = _parametros.DuracaoDaOnda;
+            ApresentacaoRestante = 0f;
             Estado = EstadoDaPartida.EmOnda;
         }
 

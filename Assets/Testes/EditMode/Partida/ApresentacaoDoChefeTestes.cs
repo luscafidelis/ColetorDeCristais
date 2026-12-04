@@ -87,6 +87,28 @@ namespace ColetorDeCristais.Testes.Partida
 
             Assert.IsTrue(ciclo.EmLuta);
             Assert.IsFalse(ApresentacaoDoChefe.DeveAparecer(ciclo));
+            Assert.IsFalse(ApresentacaoDoChefe.CameraVaiAteOChefe(ciclo));
+        }
+
+        [Test]
+        public void ChefeDaArenaQueLuta_ApareceNaApresentacaoENaLuta_ACameraSoVaiNaApresentacao()
+        {
+            var ciclo = new CicloDaPartida(new ParametrosDaPartida(120f, 1, new[] { 1 }, 2.1f));
+            Assert.IsFalse(ApresentacaoDoChefe.CameraVaiAteOChefe(ciclo));
+            ciclo.Atualizar(120f);
+
+            Assert.IsTrue(ciclo.EmApresentacao);
+            Assert.IsTrue(ApresentacaoDoChefe.DeveAparecer(ciclo));
+            Assert.IsTrue(ApresentacaoDoChefe.CameraVaiAteOChefe(ciclo));
+
+            ciclo.AvancarApresentacao(10f);
+            Assert.IsTrue(ciclo.EmLutaDaArena);
+            Assert.IsTrue(ApresentacaoDoChefe.DeveAparecer(ciclo), "na luta, ele continua em cena");
+            Assert.IsFalse(ApresentacaoDoChefe.CameraVaiAteOChefe(ciclo), "na luta, a câmera segue o jogador");
+
+            ciclo.DerrotarChefe();
+            Assert.IsFalse(ApresentacaoDoChefe.DeveAparecer(ciclo), "vencido, some");
+            Assert.IsFalse(ApresentacaoDoChefe.CameraVaiAteOChefe(null));
         }
     }
 }

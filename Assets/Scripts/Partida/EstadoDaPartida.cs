@@ -9,7 +9,10 @@ namespace ColetorDeCristais.Partida
         /// <summary>O tempo da onda acabou e vem o chefe da onda (por enquanto, um marcador de lugar).</summary>
         ChefeDaOnda = 1,
 
-        /// <summary>O tempo da última onda acabou e vem o chefe da arena (por enquanto, um marcador de lugar).</summary>
+        /// <summary>
+        /// O tempo da última onda acabou e vem o chefe da arena: ele espera uma tecla ou, se for lutar, se apresenta antes
+        /// da luta (<see cref="CicloDaPartida.EmApresentacao"/>).
+        /// </summary>
         ChefeDaArena = 2,
 
         /// <summary>O chefe da arena foi derrotado: a arena foi concluída.</summary>
