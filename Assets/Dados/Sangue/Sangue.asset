@@ -19,3 +19,9 @@ MonoBehaviour:
   ritmoDaRecargaNaPoca: 4
   aceleracaoNaPoca: 6
   limpezaPorSegundo: 0.5
+  larguraDoRespingo: 0.6
+  alcanceDoRespingo: 1
+  tempoSujo: 3
+  larguraDaManchaDoCarnica: 0.8
+  espacoEntreManchas: 0.4
+  maximoDeManchas: 150

@@ -438,7 +438,7 @@ namespace ColetorDeCristais.Testes.Nivel
         }
 
         [Test]
-        public void Cena_SangueNoChao_NoNivel_CobreOsLimitesDaCamera_SemSombra_ELigadoAoJogador()
+        public void Cena_SangueNoChao_NoNivel_CobreOsLimitesDaCamera_SemSombra_ComManchas_ELigadoAoJogador()
         {
             var cena = EditorSceneManager.OpenPreviewScene(MontadorDoMercadinho.CaminhoDaCena);
             try
@@ -466,6 +466,19 @@ namespace ColetorDeCristais.Testes.Nivel
                 Assert.IsNotNull(doJogador, "o Carniça sente o sangue");
                 Assert.AreEqual(sangue, doJogador.Sangue);
                 Assert.AreEqual(1, raizes.Sum(raiz => raiz.GetComponentsInChildren<SangueDoJogador>(true).Length));
+
+                var manchas = nivel.transform.Find("Manchas");
+                Assert.IsNotNull(manchas, "as manchas das paredes");
+                var marcas = manchas.GetComponent<MarcasDeSangue>();
+                Assert.IsNotNull(marcas);
+                var serializadas = new SerializedObject(marcas);
+                Assert.AreEqual(MontagemDeTeste.Asset<DefinicaoSangue>(MontadorDoMercadinho.CaminhoDoSangue),
+                    serializadas.FindProperty("definicao").objectReferenceValue);
+                Assert.AreEqual(MontagemDeTeste.Asset<Material>(MontadorDoMercadinho.CaminhoDoMaterialDaMancha),
+                    serializadas.FindProperty("material").objectReferenceValue);
+                Assert.AreEqual(0, manchas.childCount, "sem manchas na cena");
+                Assert.AreEqual(marcas, doJogador.Marcas);
+                Assert.AreEqual(1, raizes.Sum(raiz => raiz.GetComponentsInChildren<MarcasDeSangue>(true).Length));
             }
             finally
             {

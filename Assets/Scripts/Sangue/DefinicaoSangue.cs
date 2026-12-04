@@ -3,8 +3,9 @@ using UnityEngine;
 namespace ColetorDeCristais.Sangue
 {
     /// <summary>
-    /// Valores do sangue (poças do chão), guardados como asset (ScriptableObject) e ajustáveis no Inspector. Crie pelo
-    /// menu <i>Assets &gt; Create &gt; Coletor de Cristais &gt; Definição de Sangue</i>.
+    /// Valores do sangue (poças do chão e manchas nas paredes e nos móveis), guardados como asset (ScriptableObject) e
+    /// ajustáveis no Inspector. Crie pelo menu <i>Assets &gt; Create &gt; Coletor de Cristais &gt; Definição de
+    /// Sangue</i>.
     /// </summary>
     [CreateAssetMenu(fileName = "Sangue", menuName = "Coletor de Cristais/Definição de Sangue")]
     public class DefinicaoSangue : ScriptableObject
@@ -37,6 +38,30 @@ namespace ColetorDeCristais.Sangue
         [Min(0f)]
         [SerializeField] private float limpezaPorSegundo = 0.5f;
 
+        [Tooltip("Largura da mancha que o respingo da morte deixa numa parede ou num móvel, para quem tem escala 1, em metros.")]
+        [Min(0.01f)]
+        [SerializeField] private float larguraDoRespingo = 0.6f;
+
+        [Tooltip("Até que distância do corpo de quem morre, em metros, a parede ou o móvel mais próximo ganha o respingo (zero: só encostado).")]
+        [Min(0f)]
+        [SerializeField] private float alcanceDoRespingo = 1f;
+
+        [Tooltip("Segundos que o Carniça continua sujo depois de sair do sangue (no sangue, está sempre sujo).")]
+        [Min(0f)]
+        [SerializeField] private float tempoSujo = 3f;
+
+        [Tooltip("Largura da mancha que o Carniça sujo deixa ao bater numa parede ou num móvel, em fração da largura dele.")]
+        [Min(0.01f)]
+        [SerializeField] private float larguraDaManchaDoCarnica = 0.8f;
+
+        [Tooltip("Menor distância, em metros, entre o centro de uma mancha nova do Carniça e o de outra na mesma superfície.")]
+        [Min(0f)]
+        [SerializeField] private float espacoEntreManchas = 0.4f;
+
+        [Tooltip("Quantas manchas cabem nas paredes e nos móveis; com a lista cheia, a mais antiga some.")]
+        [Min(1)]
+        [SerializeField] private int maximoDeManchas = 150;
+
         /// <summary>Largura de uma poça na escala 1, em metros.</summary>
         public float LarguraDaPoca => larguraDaPoca;
 
@@ -57,6 +82,24 @@ namespace ColetorDeCristais.Sangue
 
         /// <summary>Quanto de poça, em m² por segundo, um faxineiro vivo limpa.</summary>
         public float LimpezaPorSegundo => limpezaPorSegundo;
+
+        /// <summary>Largura da mancha do respingo da morte, na escala 1, em metros.</summary>
+        public float LarguraDoRespingo => larguraDoRespingo;
+
+        /// <summary>Até que distância do corpo de quem morre o respingo chega, em metros.</summary>
+        public float AlcanceDoRespingo => alcanceDoRespingo;
+
+        /// <summary>Segundos que o Carniça continua sujo depois de sair do sangue.</summary>
+        public float TempoSujo => tempoSujo;
+
+        /// <summary>Largura da mancha do Carniça sujo, em fração da largura dele.</summary>
+        public float LarguraDaManchaDoCarnica => larguraDaManchaDoCarnica;
+
+        /// <summary>Menor distância entre o centro de uma mancha nova do Carniça e o de outra na mesma superfície, em metros.</summary>
+        public float EspacoEntreManchas => espacoEntreManchas;
+
+        /// <summary>Quantas manchas cabem nas paredes e nos móveis.</summary>
+        public int MaximoDeManchas => maximoDeManchas;
 
         /// <summary>
         /// Os valores das poças, validados.

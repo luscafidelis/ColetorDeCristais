@@ -70,6 +70,9 @@ namespace ColetorDeCristais.Ferramentas
         /// <summary>Material do sangue do chão (shader <c>ColetorDeCristais/SangueNoChao</c>).</summary>
         public const string CaminhoDoMaterialDoSangue = "Assets/Materiais/SangueNoChao.mat";
 
+        /// <summary>Material das manchas de sangue nas paredes e nos móveis (shader <c>ColetorDeCristais/ManchaDeSangue</c>).</summary>
+        public const string CaminhoDoMaterialDaMancha = "Assets/Materiais/ManchaDeSangue.mat";
+
         /// <summary>Altura do plano do sangue: 1 cm acima do piso, que fica em y = 0.</summary>
         public const float AlturaDoSangue = 0.01f;
 
@@ -292,6 +295,11 @@ namespace ColetorDeCristais.Ferramentas
                 return $"Falta o material do sangue em {CaminhoDoMaterialDoSangue}; nada mudou.";
             }
 
+            if (AssetDatabase.LoadAssetAtPath<Material>(CaminhoDoMaterialDaMancha) == null)
+            {
+                return $"Falta o material das manchas de sangue em {CaminhoDoMaterialDaMancha}; nada mudou.";
+            }
+
             // Os assets são carregados depois de abrir a cena: trocar de cena pode descarregar os que não estão em uso.
             var cena = ativa.path == CaminhoDaCena ? ativa : EditorSceneManager.OpenScene(CaminhoDaCena, OpenSceneMode.Single);
             var definicao = AssetDatabase.LoadAssetAtPath<DefinicaoNivel>(CaminhoDoNivel);
@@ -340,8 +348,9 @@ namespace ColetorDeCristais.Ferramentas
 
         /// <summary>
         /// Liga o <see cref="SangueNoChao"/> no objeto <c>Nivel/Sangue</c>: a definição, o material e a área do chão, que é
-        /// a mesma dos limites da câmera. O desenho não faz sombra e só aparece quando há poças. O <c>Jogador</c> ganha o
-        /// <see cref="SangueDoJogador"/>, ligado a esse sangue.
+        /// a mesma dos limites da câmera. O desenho não faz sombra e só aparece quando há poças. O objeto
+        /// <c>Nivel/Manchas</c> ganha as <see cref="MarcasDeSangue"/> (a definição e o material das manchas). O
+        /// <c>Jogador</c> ganha o <see cref="SangueDoJogador"/>, ligado a esse sangue e a essas manchas.
         /// </summary>
         public static void ConfigurarSangue(PlantaDoMercadinho planta, GameObject nivel)
         {
@@ -358,7 +367,12 @@ namespace ColetorDeCristais.Ferramentas
             Gravar(serializado.FindProperty("area"), planta.LimitesDaCamera);
             serializado.FindProperty("altura").floatValue = AlturaDoSangue;
             serializado.ApplyModifiedPropertiesWithoutUndo();
-            Ligar(Componente<SangueDoJogador>(Achar("Jogador")), "sangue", sangue);
+            var marcas = Componente<MarcasDeSangue>(Filho(nivel, "Manchas").gameObject);
+            Ligar(marcas, "definicao", AssetDatabase.LoadAssetAtPath<DefinicaoSangue>(CaminhoDoSangue));
+            Ligar(marcas, "material", AssetDatabase.LoadAssetAtPath<Material>(CaminhoDoMaterialDaMancha));
+            var doJogador = Componente<SangueDoJogador>(Achar("Jogador"));
+            Ligar(doJogador, "sangue", sangue);
+            Ligar(doJogador, "marcas", marcas);
         }
 
         /// <summary>Sobe o cronômetro da <see cref="HudDaPartida"/> (no objeto <c>Partida</c>).</summary>

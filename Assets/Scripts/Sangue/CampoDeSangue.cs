@@ -96,9 +96,7 @@ namespace ColetorDeCristais.Sangue
                 _pocas.RemoveAt(0);
             }
 
-            var sorteio = new System.Random(semente);
-            var fases = new Vector3(Fase(sorteio), Fase(sorteio), Fase(sorteio));
-            var poca = new Poca(centro, Parametros.LarguraDaPoca * 0.5f * escala, fases);
+            var poca = new Poca(centro, Parametros.LarguraDaPoca * 0.5f * escala, SortearFases(semente));
             if (Parametros.TempoParaEspalhar <= 0f)
             {
                 poca.Raio = poca.RaioAlvo;
@@ -252,6 +250,17 @@ namespace ColetorDeCristais.Sangue
         public static float Ruido(float angulo, Vector3 fases) =>
             0.5f * Mathf.Sin(3f * angulo + fases.x) + 0.3f * Mathf.Sin(5f * angulo + fases.y) +
             0.2f * Mathf.Sin(7f * angulo + fases.z);
+
+        /// <summary>
+        /// As três fases da borda irregular (de 0 a 2π), sorteadas por uma semente: a mesma semente dá as mesmas fases.
+        /// As manchas das paredes usam o mesmo sorteio.
+        /// </summary>
+        /// <param name="semente">Semente do formato da borda.</param>
+        public static Vector3 SortearFases(int semente)
+        {
+            var sorteio = new System.Random(semente);
+            return new Vector3(Fase(sorteio), Fase(sorteio), Fase(sorteio));
+        }
 
         /// <summary>
         /// Quanto do raio alvo a poça tem, de 0 a 1, numa fração do tempo de espalhar: cresce rápido e freia no fim.

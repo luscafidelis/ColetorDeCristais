@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using ColetorDeCristais.Atributos;
 using ColetorDeCristais.Corpo;
 using ColetorDeCristais.Habilidades;
@@ -9,7 +10,7 @@ namespace ColetorDeCristais.Sangue
 {
     /// <summary>
     /// O sangue do chão no Carniça: enquanto o centro dele está sobre o sangue, a recarga do Bote passa mais rápido e o
-    /// chão fica escorregadio.
+    /// chão fica escorregadio. Sujo de sangue, ele mancha as paredes e os móveis em que bate.
     /// </summary>
     /// <remarks>
     /// <list type="bullet">
@@ -21,6 +22,14 @@ namespace ColetorDeCristais.Sangue
     /// ser imediato. Um tranco do <see cref="CorpoDoJogador"/> no sangue zera a velocidade do andar, que recomeça
     /// parado.</item>
     /// <item>O ritmo e a aceleração vêm da <see cref="DefinicaoSangue"/> do <see cref="SangueNoChao"/>.</item>
+    /// <item><b>Sujo:</b> no sangue e por <see cref="DefinicaoSangue.TempoSujo"/> depois de sair, no tempo do jogo
+    /// (<see cref="Sujo"/>). Sujo, cada batida do <see cref="CharacterController"/> numa parede ou num móvel (ver
+    /// <see cref="MarcasDeSangue.PodeManchar"/>), andando, no Bote ou empurrado, vira uma mancha no ponto batido, com a
+    /// <see cref="DefinicaoSangue.LarguraDaManchaDoCarnica"/> vezes a largura dele, se não houver outra da mesma superfície
+    /// a menos de <see cref="DefinicaoSangue.EspacoEntreManchas"/>. As batidas do quadro são guardadas
+    /// (<see cref="Tocar"/>) e só viram manchas no fim do quadro (<see cref="Manchar"/>, no <c>LateUpdate</c>): quem
+    /// trata uma batida no mesmo quadro vê a parede como estava antes dela. Sem <see cref="Marcas"/>, não mancha
+    /// nada.</item>
     /// <item>Desligado, tira os dois efeitos.</item>
     /// <item>Sem <see cref="SangueNoChao"/>, sem definição ou com valores inválidos, registra um erro e se desliga.</item>
     /// </list>
@@ -31,11 +40,18 @@ namespace ColetorDeCristais.Sangue
         [Tooltip("O sangue do chão do nível.")]
         [SerializeField] private SangueNoChao sangue;
 
+        [Tooltip("As manchas de sangue nas paredes e nos móveis do nível (sem elas, o Carniça sujo não mancha nada).")]
+        [SerializeField] private MarcasDeSangue marcas;
+
         private InvestidaDoJogador _investida;
         private MovimentoDoJogador _movimento;
         private CorpoDoJogador _corpo;
         private Modificador _modificador;
         private float _aceleracao;
+        private CharacterController _controlador;
+        private float _sujeira;
+        private readonly List<(Collider Colisor, Vector3 Ponto, Vector3 Normal)> _toques =
+            new List<(Collider, Vector3, Vector3)>();
 
         /// <summary>O sangue do chão do nível.</summary>
         public SangueNoChao Sangue => sangue;
@@ -43,11 +59,21 @@ namespace ColetorDeCristais.Sangue
         /// <summary>Indica se o centro do Carniça estava sobre o sangue na última conferência.</summary>
         public bool NoSangue { get; private set; }
 
+        /// <summary>As manchas de sangue nas paredes e nos móveis do nível (pode ser nulo).</summary>
+        public MarcasDeSangue Marcas => marcas;
+
+        /// <summary>Indica se o Carniça está sujo de sangue: no sangue ou há pouco tempo fora dele.</summary>
+        public bool Sujo => NoSangue || _sujeira > 0f;
+
+        /// <summary>Quantas batidas do quadro esperam para virar manchas.</summary>
+        public int ToquesGuardados => _toques.Count;
+
         private void Awake()
         {
             _investida = GetComponent<InvestidaDoJogador>();
             _movimento = GetComponent<MovimentoDoJogador>();
             _corpo = GetComponent<CorpoDoJogador>();
+            _controlador = GetComponent<CharacterController>();
             if (sangue == null || sangue.Definicao == null)
             {
                 Debug.LogError($"{name}: falta o sangue do chão ou a definição dele; o sangue não muda nada no Carniça.",
@@ -73,9 +99,95 @@ namespace ColetorDeCristais.Sangue
             }
         }
 
-        private void Update() => Conferir();
+        private void Update()
+        {
+            Conferir();
+            Secar(Time.deltaTime);
+        }
 
-        private void OnDisable() => Sair();
+        private void LateUpdate() => Manchar();
+
+        private void OnDisable()
+        {
+            Sair();
+            _toques.Clear();
+        }
+
+        private void OnControllerColliderHit(ControllerColliderHit batida) =>
+            Tocar(batida.collider, batida.point, batida.normal);
+
+        /// <summary>
+        /// Passa o tempo da sujeira: no sangue, ela volta ao <see cref="DefinicaoSangue.TempoSujo"/>; fora, diminui.
+        /// Público para testes pela CLI.
+        /// </summary>
+        /// <param name="segundos">Tempo do quadro, no tempo do jogo.</param>
+        public void Secar(float segundos)
+        {
+            if (NoSangue)
+            {
+                _sujeira = marcas != null && marcas.Manchas != null ? marcas.Definicao.TempoSujo : 0f;
+            }
+            else if (segundos > 0f)
+            {
+                _sujeira = Mathf.Max(0f, _sujeira - segundos);
+            }
+        }
+
+        /// <summary>
+        /// Guarda uma batida do Carniça para virar mancha no fim do quadro, se ele estiver sujo e a superfície puder ser
+        /// manchada. Chamado pelo <c>OnControllerColliderHit</c>; público para testes pela CLI.
+        /// </summary>
+        /// <param name="colisor">O colisor batido.</param>
+        /// <param name="ponto">O ponto da batida, no mundo.</param>
+        /// <param name="normal">Para onde a superfície aponta no ponto batido.</param>
+        /// <returns><c>true</c> se a batida foi guardada.</returns>
+        public bool Tocar(Collider colisor, Vector3 ponto, Vector3 normal)
+        {
+            if (_modificador == null || marcas == null || marcas.Manchas == null || !Sujo
+                || !MarcasDeSangue.PodeManchar(colisor, normal))
+            {
+                return false;
+            }
+
+            _toques.Add((colisor, ponto, normal));
+            return true;
+        }
+
+        /// <summary>
+        /// Transforma as batidas guardadas em manchas (chamado no fim de cada quadro; público para testes pela CLI).
+        /// </summary>
+        /// <returns>Quantas manchas novas apareceram.</returns>
+        public int Manchar()
+        {
+            if (_toques.Count == 0)
+            {
+                return 0;
+            }
+
+            var novas = 0;
+            if (marcas != null && marcas.Manchas != null)
+            {
+                var definicao = marcas.Definicao;
+                var largura = definicao.LarguraDaManchaDoCarnica * LarguraDoCarnica();
+                foreach (var (colisor, ponto, normal) in _toques)
+                {
+                    if (marcas.Manchar(colisor, ponto, normal, largura, definicao.EspacoEntreManchas) != null)
+                    {
+                        novas++;
+                    }
+                }
+            }
+
+            _toques.Clear();
+            return novas;
+        }
+
+        // A largura do Carniça: o diâmetro do CharacterController com a escala dele.
+        private float LarguraDoCarnica()
+        {
+            var escala = Mathf.Abs(transform.lossyScale.x);
+            return _controlador != null ? 2f * _controlador.radius * escala : escala;
+        }
 
         /// <summary>
         /// Confere se o centro do Carniça está sobre o sangue e liga ou desliga os efeitos. Público para testes pela CLI.

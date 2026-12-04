@@ -13,7 +13,8 @@ namespace ColetorDeCristais.Testes.Sangue
 {
     /// <summary>
     /// Testes do <see cref="SangueDoJogador"/>: a recarga 4× e o chão escorregadio com o centro do Carniça no sangue, um
-    /// efeito só com várias poças, a saída, o tranco, o componente desligado e os valores inválidos.
+    /// efeito só com várias poças, a saída, o tranco, o Carniça sujo manchando as paredes, o componente desligado e os
+    /// valores inválidos.
     /// </summary>
     public class SangueDoJogadorTestes
     {
@@ -70,12 +71,146 @@ namespace ColetorDeCristais.Testes.Sangue
             serializado.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        private SangueDoJogador CriarComponente(SangueNoChao sangue)
+        private SangueDoJogador CriarComponente(SangueNoChao sangue, MarcasDeSangue marcas = null)
         {
             var componente = _jogador.AddComponent<SangueDoJogador>();
             MontagemDeTeste.Ligar(componente, "sangue", sangue);
+            if (marcas != null)
+            {
+                MontagemDeTeste.Ligar(componente, "marcas", marcas);
+            }
+
             MontagemDeTeste.Chamar(componente, "Awake");
             return componente;
+        }
+
+        // As manchas das paredes, filhas do chão de teste (destruídas com ele).
+        private MarcasDeSangue CriarMarcas()
+        {
+            var objeto = new GameObject("Manchas");
+            objeto.transform.SetParent(_chao.transform, false);
+            var marcas = objeto.AddComponent<MarcasDeSangue>();
+            MontagemDeTeste.Ligar(marcas, "definicao", _definicao);
+            MontagemDeTeste.Ligar(marcas, "material", MontagemDeTeste.Asset<Material>("Assets/Materiais/ManchaDeSangue.mat"));
+            MontagemDeTeste.Chamar(marcas, "Awake");
+            return marcas;
+        }
+
+        // Uma parede a leste do Carniça, filha do chão de teste.
+        private BoxCollider CriarParede()
+        {
+            var parede = new GameObject("Parede").AddComponent<BoxCollider>();
+            parede.transform.SetParent(_chao.transform, false);
+            parede.transform.localPosition = new Vector3(2.1f, 1f, 0f);
+            parede.size = new Vector3(0.2f, 2f, 6f);
+            return parede;
+        }
+
+        private static Vector3 NaParede(float z) => MontagemDeTeste.Origem + new Vector3(2f, 0.4f, z);
+
+        // Um Carniça sujo: no centro de uma poça, conferido.
+        private SangueDoJogador CarnicaSujo(MarcasDeSangue marcas)
+        {
+            var componente = CriarComponente(_sangue, marcas);
+            _sangue.CriarPoca(MontagemDeTeste.Origem, 1f, 7);
+            Levar(Vector3.zero);
+            componente.Conferir();
+            componente.Secar(0.02f);
+            return componente;
+        }
+
+        [Test]
+        public void Sujo_NoSangue_EPorTresSegundosDepoisDeSair()
+        {
+            var componente = CarnicaSujo(CriarMarcas());
+            Assert.IsTrue(componente.Sujo);
+
+            Levar(new Vector3(3f, 0f, 0f));
+            componente.Conferir();
+            componente.Secar(2.9f);
+            Assert.IsFalse(componente.NoSangue);
+            Assert.IsTrue(componente.Sujo, "ainda sujo 2,9 s depois");
+
+            componente.Secar(0.11f);
+            Assert.IsFalse(componente.Sujo);
+
+            Levar(Vector3.zero);
+            componente.Conferir();
+            componente.Secar(10f);
+            Assert.IsTrue(componente.Sujo, "de volta ao sangue, suja de novo");
+        }
+
+        [Test]
+        public void Sujo_BateNaParede_ManchaSoNoFimDoQuadro_ComALarguraDele()
+        {
+            var marcas = CriarMarcas();
+            var componente = CarnicaSujo(marcas);
+            var parede = CriarParede();
+
+            Assert.IsTrue(componente.Tocar(parede, NaParede(0f), Vector3.left));
+
+            Assert.AreEqual(1, componente.ToquesGuardados);
+            Assert.IsEmpty(marcas.Manchas.Manchas, "a parede continua limpa até o fim do quadro");
+            Assert.AreEqual(1, componente.Manchar());
+            Assert.AreEqual(0, componente.ToquesGuardados);
+            var mancha = marcas.Manchas.Manchas[0];
+            Assert.AreSame(parede, mancha.Superficie);
+            Assert.AreEqual(NaParede(0f), mancha.Ponto);
+            var largura = 2f * _jogador.GetComponent<CharacterController>().radius * _jogador.transform.lossyScale.x;
+            Assert.AreEqual(0.8f * largura * 0.5f, mancha.Raio, Tolerancia, "0,8 × a largura do Carniça");
+        }
+
+        [Test]
+        public void Sujo_BatidasPerto_UmaManchaAteSeAfastar04m()
+        {
+            var marcas = CriarMarcas();
+            var componente = CarnicaSujo(marcas);
+            var parede = CriarParede();
+
+            componente.Tocar(parede, NaParede(0f), Vector3.left);
+            componente.Tocar(parede, NaParede(0.3f), Vector3.left);
+            componente.Tocar(parede, NaParede(0.5f), Vector3.left);
+
+            Assert.AreEqual(2, componente.Manchar());
+            Assert.AreEqual(2, marcas.Manchas.Manchas.Count);
+        }
+
+        [Test]
+        public void Limpo_NaoMancha()
+        {
+            var marcas = CriarMarcas();
+            var componente = CriarComponente(_sangue, marcas);
+            Levar(new Vector3(3f, 0f, 0f));
+            componente.Conferir();
+            componente.Secar(0.02f);
+
+            Assert.IsFalse(componente.Sujo);
+            Assert.IsFalse(componente.Tocar(CriarParede(), NaParede(0f), Vector3.left));
+            Assert.AreEqual(0, componente.Manchar());
+        }
+
+        [Test]
+        public void Sujo_ChaoOuInimigo_NaoMancha()
+        {
+            var componente = CarnicaSujo(CriarMarcas());
+            var parede = CriarParede();
+            var inimigo = new GameObject("Inimigo");
+            inimigo.transform.SetParent(_chao.transform, false);
+            inimigo.AddComponent<ColetorDeCristais.Combate.VidaDoInimigo>();
+            var corpo = inimigo.AddComponent<CapsuleCollider>();
+
+            Assert.IsFalse(componente.Tocar(parede, NaParede(0f), Vector3.up), "o chão");
+            Assert.IsFalse(componente.Tocar(corpo, NaParede(0f), Vector3.left), "um inimigo");
+            Assert.AreEqual(0, componente.ToquesGuardados);
+        }
+
+        [Test]
+        public void SemManchas_NaoGuardaNada()
+        {
+            var componente = CarnicaSujo(null);
+
+            Assert.IsTrue(componente.NoSangue);
+            Assert.IsFalse(componente.Tocar(CriarParede(), NaParede(0f), Vector3.left));
         }
 
         private void Levar(Vector3 deslocamento) =>

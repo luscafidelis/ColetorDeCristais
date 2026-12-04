@@ -10,7 +10,8 @@ namespace ColetorDeCristais.Testes.Inimigos
 {
     /// <summary>
     /// Testes do <see cref="SangueDoFaxineiro"/> num nível de teste com sangue no chão: a poça da morte, nos pés e com a
-    /// escala do faxineiro, e a limpeza das poças que tocam o corpo dele enquanto ele está vivo.
+    /// escala do faxineiro, o respingo da morte na parede ou no móvel mais próximo e a limpeza das poças que tocam o corpo
+    /// dele enquanto ele está vivo.
     /// </summary>
     public class SangueDoFaxineiroTestes
     {
@@ -100,11 +101,140 @@ namespace ColetorDeCristais.Testes.Inimigos
             Assert.IsEmpty(_sangue.Campo.Pocas, "cerca de 2,3 s para a poça comum");
         }
 
-        // Põe no faxineiro de teste o colisor do prefab (raio 0,22) e chama o Awake de novo para ele o achar.
+        // Põe no faxineiro de teste o colisor do prefab (raio 0,22, centro a 0,41 m do chão) e chama o Awake de novo para
+        // ele o achar.
         private void ComColisor()
         {
-            _objeto.AddComponent<CapsuleCollider>().radius = 0.22f;
+            var colisor = _objeto.AddComponent<CapsuleCollider>();
+            colisor.radius = 0.22f;
+            colisor.height = 0.72f;
+            colisor.center = new Vector3(0f, 0.41f, 0f);
             MontagemDeTeste.Chamar(_sangueDoFaxineiro, "Awake");
+        }
+
+        // Põe as manchas de sangue das paredes no nível de teste.
+        private MarcasDeSangue ComManchas()
+        {
+            var objeto = new GameObject("Manchas");
+            objeto.transform.SetParent(_raiz.transform, false);
+            var marcas = objeto.AddComponent<MarcasDeSangue>();
+            MontagemDeTeste.Ligar(marcas, "definicao", MontagemDeTeste.Asset<DefinicaoSangue>("Assets/Dados/Sangue/Sangue.asset"));
+            MontagemDeTeste.Ligar(marcas, "material", MontagemDeTeste.Asset<Material>("Assets/Materiais/ManchaDeSangue.mat"));
+            MontagemDeTeste.Chamar(marcas, "Awake");
+            return marcas;
+        }
+
+        // Uma parede com a face virada para o faxineiro, a uma distância dele no x (negativa: a oeste).
+        private BoxCollider Parede(float distancia, string nome = "Parede")
+        {
+            var parede = new GameObject(nome).AddComponent<BoxCollider>();
+            parede.transform.SetParent(_raiz.transform, false);
+            parede.size = new Vector3(0.2f, 2f, 3f);
+            parede.transform.localPosition = _objeto.transform.localPosition
+                                             + new Vector3(distancia + Mathf.Sign(distancia) * 0.1f, 1f, 0f);
+            Physics.SyncTransforms();
+            return parede;
+        }
+
+        [Test]
+        public void Respingo_ParedePerto_UmaManchaNaAlturaDoCorpo()
+        {
+            ComColisor();
+            ComManchas();
+            var parede = Parede(0.7f);
+
+            var mancha = _sangueDoFaxineiro.Respingar();
+
+            Assert.IsNotNull(mancha);
+            Assert.AreSame(parede, mancha.Superficie);
+            var pes = _objeto.transform.position;
+            Assert.AreEqual(pes.x + 0.7f, mancha.Ponto.x, 0.001f);
+            Assert.AreEqual(pes.y + 0.41f, mancha.Ponto.y, 0.001f, "na altura do centro do corpo");
+            Assert.AreEqual(Vector3.left, mancha.Normal);
+            Assert.AreEqual(0.3f, mancha.Raio, Tolerancia, "0,6 m de largura");
+        }
+
+        [Test]
+        public void Respingo_DuasParedes_ManchaAMaisPerto()
+        {
+            ComColisor();
+            var marcas = ComManchas();
+            Parede(0.9f, "Longe");
+            var perto = Parede(-0.5f, "Perto");
+
+            var mancha = _sangueDoFaxineiro.Respingar();
+
+            Assert.AreSame(perto, mancha.Superficie);
+            Assert.AreEqual(1, marcas.Manchas.Manchas.Count, "um respingo só");
+        }
+
+        [Test]
+        public void Respingo_ParedeAlemDoAlcance_NaoMancha()
+        {
+            ComColisor();
+            var marcas = ComManchas();
+            Parede(1.3f);
+
+            Assert.IsNull(_sangueDoFaxineiro.Respingar(), "1 m além do corpo de 0,22 m: até 1,22 m do centro");
+            Assert.IsEmpty(marcas.Manchas.Manchas);
+        }
+
+        [Test]
+        public void Respingo_Chefe_ManchaMaiorEAlcanceDoCorpoMaior()
+        {
+            _objeto.transform.localScale = Vector3.one * 2f;
+            ComColisor();
+            ComManchas();
+            Parede(1.4f);
+
+            var mancha = _sangueDoFaxineiro.Respingar();
+
+            Assert.IsNotNull(mancha, "1 m além do corpo de 0,44 m");
+            Assert.AreEqual(0.6f, mancha.Raio, Tolerancia, "1,2 m de largura");
+            Assert.AreEqual(_objeto.transform.position.y + 0.82f, mancha.Ponto.y, 0.001f);
+        }
+
+        [Test]
+        public void Respingo_InimigoNoCaminho_NaoContaEAParedeAtrasGanhaAMancha()
+        {
+            ComColisor();
+            ComManchas();
+            var parede = Parede(0.9f);
+            var outro = new GameObject("OutroFaxineiro");
+            outro.transform.SetParent(_raiz.transform, false);
+            outro.transform.localPosition = _objeto.transform.localPosition + new Vector3(0.5f, 0f, 0f);
+            outro.AddComponent<VidaDoInimigo>();
+            var corpo = outro.AddComponent<CapsuleCollider>();
+            corpo.radius = 0.22f;
+            corpo.height = 0.72f;
+            corpo.center = new Vector3(0f, 0.41f, 0f);
+            Physics.SyncTransforms();
+
+            var mancha = _sangueDoFaxineiro.Respingar();
+
+            Assert.AreSame(parede, mancha.Superficie);
+        }
+
+        [Test]
+        public void Respingo_SemManchasNoNivel_NaoFazNada()
+        {
+            ComColisor();
+            Parede(0.5f);
+
+            Assert.IsNull(_sangueDoFaxineiro.Respingar());
+        }
+
+        [Test]
+        public void Morte_DeixaAPocaEORespingo()
+        {
+            ComColisor();
+            var marcas = ComManchas();
+            Parede(0.5f);
+
+            _vida.ReceberDano(1f);
+
+            Assert.AreEqual(1, _sangue.Campo.Pocas.Count);
+            Assert.AreEqual(1, marcas.Manchas.Manchas.Count);
         }
 
         [Test]

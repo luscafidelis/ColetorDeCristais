@@ -247,6 +247,25 @@ namespace ColetorDeCristais.Testes.Sangue
             Assert.IsFalse(campo.Contem(Vector2.zero));
         }
 
+        [Test]
+        public void SortearFases_MesmaSementeMesmasFases_EntreZeroE2Pi()
+        {
+            Assert.AreEqual(CampoDeSangue.SortearFases(5), CampoDeSangue.SortearFases(5));
+            Assert.AreNotEqual(CampoDeSangue.SortearFases(5), CampoDeSangue.SortearFases(6));
+            for (var semente = 0; semente < 20; semente++)
+            {
+                var fases = CampoDeSangue.SortearFases(semente);
+                foreach (var fase in new[] { fases.x, fases.y, fases.z })
+                {
+                    Assert.GreaterOrEqual(fase, 0f);
+                    Assert.Less(fase, 2f * Mathf.PI + 0.0001f);
+                }
+            }
+
+            var campo = new CampoDeSangue(Pronta);
+            Assert.AreEqual(CampoDeSangue.SortearFases(9), campo.Criar(Vector2.zero, 1f, 9).Fases, "a poça usa o mesmo sorteio");
+        }
+
         // --- Limpeza ---
 
         [Test]
