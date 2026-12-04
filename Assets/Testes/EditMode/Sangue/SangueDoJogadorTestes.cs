@@ -417,5 +417,52 @@ namespace ColetorDeCristais.Testes.Sangue
             Assert.AreEqual(1f, _investida.RitmoDaRecarga.ValorFinal);
             Assert.IsFalse(_jogador.GetComponent<MovimentoDoJogador>().Escorregando);
         }
+
+        [Test]
+        public void ParedeManchada_DaRicocheteGratis_SoDepoisDoFimDoQuadro()
+        {
+            var marcas = CriarMarcas();
+            var componente = CarnicaSujo(marcas);
+            var parede = CriarParede();
+            Assert.IsFalse(_investida.RicocheteGratis(parede, NaParede(0f)));
+
+            componente.Tocar(parede, NaParede(0f), Vector3.left);
+            Assert.IsFalse(_investida.RicocheteGratis(parede, NaParede(0f)), "a batida que suja ainda é normal");
+            MontagemDeTeste.Chamar(componente, "LateUpdate");
+
+            Assert.IsTrue(componente.TemManchaEm(parede, NaParede(0f)));
+            Assert.IsTrue(_investida.RicocheteGratis(parede, NaParede(0f)));
+            Assert.IsFalse(_investida.RicocheteGratis(parede, NaParede(2f)), "longe da mancha");
+        }
+
+        [Test]
+        public void ManchaFeitaDuranteOBote_SoValeNoProximo()
+        {
+            var marcas = CriarMarcas();
+            var componente = CarnicaSujo(marcas);
+            var parede = CriarParede();
+            _investida.Liberar();
+            Assert.IsTrue(_investida.TentarIniciar());
+
+            componente.Tocar(parede, NaParede(0f), Vector3.left);
+            MontagemDeTeste.Chamar(componente, "LateUpdate");
+            Assert.IsTrue(componente.TemManchaEm(parede, NaParede(0f)));
+            Assert.IsFalse(componente.ManchadaAntesDoBote(parede, NaParede(0f)));
+            Assert.IsFalse(_investida.RicocheteGratis(parede, NaParede(0f)), "ainda empurrando a parede que acabou de sujar");
+
+            _investida.Investida.Cancelar();
+            MontagemDeTeste.Chamar(componente, "LateUpdate");
+            Assert.IsTrue(_investida.RicocheteGratis(parede, NaParede(0f)), "no próximo Bote");
+        }
+
+        [Test]
+        public void SemMarcas_NenhumaParedeDaRicocheteGratis()
+        {
+            var componente = CriarComponente(_sangue);
+            var parede = CriarParede();
+
+            Assert.IsFalse(componente.TemManchaEm(parede, NaParede(0f)));
+            Assert.IsFalse(_investida.RicocheteGratis(parede, NaParede(0f)));
+        }
     }
 }

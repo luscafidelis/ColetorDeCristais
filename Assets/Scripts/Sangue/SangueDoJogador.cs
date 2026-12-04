@@ -30,6 +30,11 @@ namespace ColetorDeCristais.Sangue
     /// (<see cref="Tocar"/>) e só viram manchas no fim do quadro (<see cref="Manchar"/>, no <c>LateUpdate</c>): quem
     /// trata uma batida no mesmo quadro vê a parede como estava antes dela. Sem <see cref="Marcas"/>, não mancha
     /// nada.</item>
+    /// <item><b>Ricochete grátis:</b> liga o <see cref="InvestidaDoJogador.ParedeEnsanguentada"/> ao
+    /// <see cref="ManchadaAntesDoBote"/>: o Bote que bate num ponto manchado ricocheteia de graça, mas só se a mancha já
+    /// existia quando ele começou. No fim de cada quadro fora de um Bote, guarda quantas manchas as <see cref="Marcas"/>
+    /// já criaram. Assim, o Bote sujo que mancha uma parede limpa não ganha ricochete grátis nela no quadro seguinte,
+    /// ainda empurrando; a mancha vale a partir do próximo Bote.</item>
     /// <item>Desligado, tira os dois efeitos.</item>
     /// <item>Sem <see cref="SangueNoChao"/>, sem definição ou com valores inválidos, registra um erro e se desliga.</item>
     /// </list>
@@ -50,6 +55,7 @@ namespace ColetorDeCristais.Sangue
         private float _aceleracao;
         private CharacterController _controlador;
         private float _sujeira;
+        private int _manchasAntesDoBote;
         private readonly List<(Collider Colisor, Vector3 Ponto, Vector3 Normal)> _toques =
             new List<(Collider, Vector3, Vector3)>();
 
@@ -65,12 +71,27 @@ namespace ColetorDeCristais.Sangue
         /// <summary>Indica se o Carniça está sujo de sangue: no sangue ou há pouco tempo fora dele.</summary>
         public bool Sujo => NoSangue || _sujeira > 0f;
 
+        /// <summary>Indica se um ponto de uma superfície tem mancha de sangue (falso sem <see cref="Marcas"/>).</summary>
+        /// <param name="colisor">A superfície.</param>
+        /// <param name="ponto">O ponto, no mundo.</param>
+        public bool TemManchaEm(Collider colisor, Vector3 ponto) => marcas != null && marcas.TemManchaEm(colisor, ponto);
+
+        /// <summary>
+        /// Indica se um ponto de uma superfície tem uma mancha que já existia quando o Bote em andamento começou (fora de
+        /// um Bote: no fim do último quadro). Falso sem <see cref="Marcas"/>.
+        /// </summary>
+        /// <param name="colisor">A superfície.</param>
+        /// <param name="ponto">O ponto, no mundo.</param>
+        public bool ManchadaAntesDoBote(Collider colisor, Vector3 ponto) =>
+            marcas != null && marcas.TemManchaEm(colisor, ponto, _manchasAntesDoBote);
+
         /// <summary>Quantas batidas do quadro esperam para virar manchas.</summary>
         public int ToquesGuardados => _toques.Count;
 
         private void Awake()
         {
             _investida = GetComponent<InvestidaDoJogador>();
+            _investida.ParedeEnsanguentada = ManchadaAntesDoBote;
             _movimento = GetComponent<MovimentoDoJogador>();
             _corpo = GetComponent<CorpoDoJogador>();
             _controlador = GetComponent<CharacterController>();
@@ -105,7 +126,14 @@ namespace ColetorDeCristais.Sangue
             Secar(Time.deltaTime);
         }
 
-        private void LateUpdate() => Manchar();
+        private void LateUpdate()
+        {
+            Manchar();
+            if (_investida != null && !_investida.EmInvestida)
+            {
+                _manchasAntesDoBote = marcas != null ? marcas.Criadas : 0;
+            }
+        }
 
         private void OnDisable()
         {

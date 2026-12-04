@@ -12,8 +12,9 @@ namespace ColetorDeCristais.Sangue
     /// </remarks>
     public class ManchaDeSangue
     {
-        internal ManchaDeSangue(object superficie, Vector3 ponto, Vector3 normal, float raio, Vector3 fases)
+        internal ManchaDeSangue(object superficie, Vector3 ponto, Vector3 normal, float raio, Vector3 fases, int ordem = 0)
         {
+            Ordem = ordem;
             Superficie = superficie;
             Ponto = ponto;
             Normal = normal;
@@ -23,6 +24,12 @@ namespace ColetorDeCristais.Sangue
             Tangente = tangente;
             Bitangente = bitangente;
         }
+
+        /// <summary>
+        /// Em que ordem a mancha foi criada, a partir de zero (ver <see cref="ManchasDeSangue.Criadas"/>). Não muda quando
+        /// as mais antigas saem.
+        /// </summary>
+        public int Ordem { get; }
 
         /// <summary>A superfície manchada (no jogo, o <see cref="Collider"/> da parede ou do móvel).</summary>
         public object Superficie { get; }

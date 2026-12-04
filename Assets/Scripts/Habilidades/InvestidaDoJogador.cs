@@ -41,7 +41,7 @@ namespace ColetorDeCristais.Habilidades
     [RequireComponent(typeof(CharacterController), typeof(MovimentoDoJogador))]
     public class InvestidaDoJogador : MonoBehaviour
     {
-        // Maior passo do avanço com ricochetes, em metros.
+        // Maior passo do avanço com ricochetes (ou com paredes que podem dar ricochete grátis), em metros.
         private const float PassoComRicochete = 0.1f;
 
         // Só evita um número que não caiba num inteiro; na prática, não limita os ricochetes.
@@ -56,15 +56,18 @@ namespace ColetorDeCristais.Habilidades
         // Uma batida do passo atual. Sem inimigo, é uma parede, uma peça, um carrinho ou o chão.
         private readonly struct Batida
         {
-            public Batida(Collider colisor, Vector3 normal, VidaDoInimigo inimigo)
+            public Batida(Collider colisor, Vector3 ponto, Vector3 normal, VidaDoInimigo inimigo)
             {
                 Colisor = colisor;
+                Ponto = ponto;
                 Normal = normal;
                 Inimigo = inimigo;
                 EmInimigo = inimigo != null;
             }
 
             public Collider Colisor { get; }
+
+            public Vector3 Ponto { get; }
 
             public Vector3 Normal { get; }
 
@@ -224,7 +227,7 @@ namespace ColetorDeCristais.Habilidades
             do
             {
                 var passo = deltaTempo;
-                if (Investida.RicochetesRestantes > 0 && Investida.EmAndamento)
+                if ((Investida.RicochetesRestantes > 0 || ParedeEnsanguentada != null) && Investida.EmAndamento)
                 {
                     passo = Mathf.Min(passo, PassoComRicochete / Investida.Velocidade.magnitude);
                 }
@@ -296,7 +299,7 @@ namespace ColetorDeCristais.Habilidades
                 _indiceDoObstaculo = _batidas.Count;
             }
 
-            _batidas.Add(new Batida(batida.collider, batida.normal, inimigo));
+            _batidas.Add(new Batida(batida.collider, batida.point, batida.normal, inimigo));
         }
 
         // Trata as batidas do passo na ordem em que aconteceram, até um ricochete: o que veio depois dele só aconteceu
@@ -307,7 +310,7 @@ namespace ColetorDeCristais.Habilidades
             {
                 if (!batida.EmInimigo)
                 {
-                    if (Ricochetear(batida.Normal, batida.Colisor))
+                    if (Ricochetear(batida.Normal, batida.Colisor, batida.Ponto))
                     {
                         return false;
                     }
@@ -427,14 +430,31 @@ namespace ColetorDeCristais.Habilidades
         /// <param name="colisor">Colisor do obstáculo.</param>
         /// <returns><c>true</c> se a investida ricocheteou.</returns>
         public bool TentarRicochetear(Vector3 normal, Collider colisor) =>
-            Investida.EmAndamento && Ricochetear(normal, colisor);
+            Investida.EmAndamento && Ricochetear(normal, colisor, null);
 
         /// <summary>Indica se a investida em andamento já ricocheteou neste colisor.</summary>
         public bool RicocheteouEm(Collider colisor) => Investida.EmAndamento && _ondeRicocheteou.Contains(colisor);
 
-        private bool Ricochetear(Vector3 normal, Collider colisor)
+        /// <summary>
+        /// Diz se o ponto batido de uma superfície tem sangue (quem liga é o <c>SangueDoJogador</c>). Nulo: nenhuma
+        /// parede está ensanguentada.
+        /// </summary>
+        public Func<Collider, Vector3, bool> ParedeEnsanguentada { get; set; }
+
+        /// <summary>
+        /// Indica se uma batida numa superfície dá ricochete grátis: o ponto batido já tinha sangue
+        /// (<see cref="ParedeEnsanguentada"/>). A batida que suja uma parede limpa ainda é um ricochete normal.
+        /// </summary>
+        /// <param name="colisor">A superfície batida.</param>
+        /// <param name="ponto">O ponto batido, no mundo.</param>
+        public bool RicocheteGratis(Collider colisor, Vector3 ponto) =>
+            colisor != null && ParedeEnsanguentada != null && ParedeEnsanguentada(colisor, ponto);
+
+        // Sem ponto (ex.: um carrinho que andou até o personagem), nunca é grátis.
+        private bool Ricochetear(Vector3 normal, Collider colisor, Vector3? ponto)
         {
-            if (!Investida.TentarRicochetear(normal))
+            var gratis = ponto.HasValue && RicocheteGratis(colisor, ponto.Value);
+            if (!Investida.TentarRicochetear(normal, gratis))
             {
                 return false;
             }

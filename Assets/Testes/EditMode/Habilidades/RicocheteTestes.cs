@@ -218,5 +218,65 @@ namespace ColetorDeCristais.Testes.Habilidades
             Assert.Throws<ArgumentException>(() => investida.TentarIniciar(Vector3.forward, 3.5f, DoJogo, -1));
             Assert.Throws<ArgumentException>(() => investida.TentarRicochetear(new Vector3(float.NaN, 0f, 0f)));
         }
+
+        [Test]
+        public void Gratis_SemRicochetes_RefleteSemGastarNemRecomecarADistancia()
+        {
+            var investida = Iniciada(Vector3.forward, 0);
+            var ida = investida.Atualizar(0.1f).magnitude;
+
+            Assert.IsTrue(investida.TentarRicochetear(Vector3.back, true));
+
+            Assert.AreEqual(0, investida.RicochetesRestantes);
+            Assert.AreEqual(0, investida.RicochetesUsados, "não conta para os acertos por inimigo");
+            AssertVetor(Vector3.back * (Trecho - ida), investida.Atualizar(1f));
+            Assert.IsFalse(investida.EmAndamento, "a distância total continua a de um trecho");
+        }
+
+        [Test]
+        public void Gratis_ComRicochetes_NaoGasta()
+        {
+            var investida = Iniciada(Vector3.forward, 1);
+
+            Assert.IsTrue(investida.TentarRicochetear(Vector3.back, true));
+            Assert.IsTrue(investida.TentarRicochetear(Vector3.forward, true));
+
+            Assert.AreEqual(1, investida.RicochetesRestantes);
+            Assert.AreEqual(0, investida.RicochetesUsados);
+            AssertVetor(Vector3.forward * 17.5f, investida.Velocidade);
+        }
+
+        [Test]
+        public void Gratis_EntreDuasParedes_TerminaNaDistanciaDeUmTrecho()
+        {
+            var investida = Iniciada(Vector3.forward, 0);
+            var percorrido = 0f;
+            var batidas = 0;
+            while (investida.EmAndamento && batidas < 100)
+            {
+                // Paredes a 1 m uma da outra: cada passo de 1 m acaba numa delas.
+                percorrido += investida.Atualizar(1f / 17.5f).magnitude;
+                investida.TentarRicochetear(batidas++ % 2 == 0 ? Vector3.back : Vector3.forward, true);
+            }
+
+            Assert.IsFalse(investida.EmAndamento);
+            Assert.AreEqual(Trecho, percorrido, 0.001f);
+        }
+
+        [Test]
+        public void Gratis_RaspandoNoChaoOuParada_NaoVale()
+        {
+            var investida = Iniciada(Vector3.forward, 0);
+            Assert.IsFalse(investida.TentarRicochetear(Vector3.left, true), "raspando");
+            Assert.IsFalse(investida.TentarRicochetear(Vector3.up, true), "no chão");
+            Assert.IsFalse(investida.TentarRicochetear(Vector3.forward, true), "se afastando");
+
+            investida.Atualizar(1f);
+            Assert.IsTrue(investida.TentarRicochetear(Vector3.back, true), "a batida do último trecho vale");
+            Assert.IsFalse(investida.EmAndamento, "mas não dá mais distância");
+            investida.Atualizar(0.02f);
+            Assert.IsFalse(investida.TentarRicochetear(Vector3.forward, true), "depois dela, não");
+            Assert.IsFalse(new Investida().TentarRicochetear(Vector3.back, true), "sem investida");
+        }
     }
 }

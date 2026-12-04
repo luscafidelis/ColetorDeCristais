@@ -18,6 +18,8 @@ namespace ColetorDeCristais.Habilidades
     /// usa só o tempo que faltava, então a distância total é exatamente velocidade × duração.</item>
     /// <item>Com ricochetes, uma batida (<see cref="TentarRicochetear"/>) reflete a direção como num espelho e recomeça
     /// a duração inteira, sem mexer na recarga. Uma batida no último trecho do avanço também vale.</item>
+    /// <item>Um ricochete grátis (ex.: numa parede ensanguentada) reflete do mesmo jeito, mesmo sem ricochetes sobrando,
+    /// mas não gasta ricochete, não conta como usado e não recomeça a duração: a investida sempre termina.</item>
     /// <item>Os contatos com inimigos seguem as regras da <see cref="AcertosDaInvestida"/>.</item>
     /// </list>
     /// Quem aplica o deslocamento (o <c>CharacterController</c>) decide as colisões: sem ricochetes, uma parede para o avanço.
@@ -131,13 +133,15 @@ namespace ColetorDeCristais.Habilidades
         /// duração inteira. Vale durante a investida e para a batida do último trecho dela.
         /// </summary>
         /// <param name="normal">Para onde a superfície aponta (para fora do obstáculo).</param>
-        /// <returns><c>true</c> se ricocheteou; <c>false</c> sem ricochetes, fora de uma investida, no chão, se afastando
-        /// da superfície ou só raspando nela.</returns>
+        /// <param name="gratis">Ricochete grátis: vale mesmo sem ricochetes sobrando, não gasta nem conta como usado e não
+        /// recomeça a duração (o resto do avanço segue na direção refletida).</param>
+        /// <returns><c>true</c> se ricocheteou; <c>false</c> sem ricochetes (e sem ser grátis), fora de uma investida, no
+        /// chão, se afastando da superfície ou só raspando nela.</returns>
         /// <exception cref="ArgumentException">Se a normal não for finita.</exception>
-        public bool TentarRicochetear(Vector3 normal)
+        public bool TentarRicochetear(Vector3 normal, bool gratis = false)
         {
             var vaiContra = VaiContra(normal, IncidenciaMinima, out var horizontal);
-            return vaiContra && Mathf.Abs(normal.y) <= NormalVerticalMaxima && Ricochetear(horizontal);
+            return vaiContra && Mathf.Abs(normal.y) <= NormalVerticalMaxima && Ricochetear(horizontal, gratis);
         }
 
         /// <summary>
@@ -148,7 +152,7 @@ namespace ColetorDeCristais.Habilidades
         /// <returns><c>true</c> se ricocheteou; <c>false</c> sem ricochetes ou se não for contra o inimigo.</returns>
         /// <exception cref="ArgumentException">Se a normal não for finita.</exception>
         public bool TentarRicochetearNoAcerto(Vector3 normal) =>
-            VaiContra(normal, IncidenciaMinimaNoAcerto, out var horizontal) && Ricochetear(horizontal);
+            VaiContra(normal, IncidenciaMinimaNoAcerto, out var horizontal) && Ricochetear(horizontal, false);
 
         /// <summary>
         /// Indica se a investida vai contra uma superfície, em qualquer ângulo. Só conta a parte horizontal da normal.
@@ -177,8 +181,14 @@ namespace ColetorDeCristais.Habilidades
         }
 
         // A direção (horizontal e normalizada) já foi conferida por VaiContra.
-        private bool Ricochetear(Vector3 horizontal)
+        private bool Ricochetear(Vector3 horizontal, bool gratis)
         {
+            if (gratis)
+            {
+                _velocidade = Vector3.Reflect(_velocidade, horizontal);
+                return true;
+            }
+
             if (RicochetesRestantes <= 0)
             {
                 return false;

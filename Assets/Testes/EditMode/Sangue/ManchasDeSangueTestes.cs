@@ -153,5 +153,24 @@ namespace ColetorDeCristais.Testes.Sangue
             Assert.Throws<ArgumentException>(() => manchas.Adicionar(_parede, Vector3.zero, Leste, 0.2f, 1, -0.1f, out _));
             Assert.IsEmpty(manchas.Manchas);
         }
+
+        [Test]
+        public void Ordem_ContaAsCriadas_EFiltraAsDeDepois()
+        {
+            var manchas = new ManchasDeSangue(2, 0.15f);
+            var primeira = manchas.Adicionar(_parede, new Vector3(2f, 0.4f, -1f), Leste, 0.2f, 1, 0.4f, out _);
+            manchas.Adicionar(_parede, new Vector3(2f, 0.4f, -0.9f), Leste, 0.2f, 2, 0.4f, out _);
+            var segunda = manchas.Adicionar(_parede, new Vector3(2f, 0.4f, 0f), Leste, 0.2f, 3, 0.4f, out _);
+            var terceira = manchas.Adicionar(_parede, new Vector3(2f, 0.4f, 1f), Leste, 0.2f, 4, 0.4f, out _);
+
+            Assert.AreEqual(0, primeira.Ordem);
+            Assert.AreEqual(1, segunda.Ordem, "a recusada por estar perto não conta");
+            Assert.AreEqual(2, terceira.Ordem, "a ordem segue depois que a mais antiga sai");
+            Assert.AreEqual(3, manchas.Criadas);
+            Assert.IsTrue(manchas.TemManchaEm(_parede, new Vector3(2f, 0.4f, 1f)));
+            Assert.IsFalse(manchas.TemManchaEm(_parede, new Vector3(2f, 0.4f, 1f), 2), "criada depois do limite");
+            Assert.IsTrue(manchas.TemManchaEm(_parede, new Vector3(2f, 0.4f, 0f), 2));
+            Assert.IsFalse(manchas.TemManchaEm(_parede, new Vector3(2f, 0.4f, 0f), 0));
+        }
     }
 }

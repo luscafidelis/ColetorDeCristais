@@ -27,6 +27,9 @@ namespace ColetorDeCristais.Sangue
 
         private readonly List<ManchaDeSangue> _manchas = new List<ManchaDeSangue>();
 
+        /// <summary>Quantas manchas já foram criadas, contando as que saíram (a <see cref="ManchaDeSangue.Ordem"/> da próxima).</summary>
+        public int Criadas { get; private set; }
+
         /// <summary>
         /// Cria a lista vazia.
         /// </summary>
@@ -120,7 +123,9 @@ namespace ColetorDeCristais.Sangue
                 _manchas.RemoveAt(0);
             }
 
-            var mancha = new ManchaDeSangue(superficie, ponto, normal.normalized, raio, CampoDeSangue.SortearFases(semente));
+            var mancha = new ManchaDeSangue(superficie, ponto, normal.normalized, raio, CampoDeSangue.SortearFases(semente),
+                Criadas);
+            Criadas++;
             _manchas.Add(mancha);
             return mancha;
         }
@@ -131,7 +136,9 @@ namespace ColetorDeCristais.Sangue
         /// </summary>
         /// <param name="superficie">A superfície (no jogo, o colisor).</param>
         /// <param name="ponto">O ponto, no mundo.</param>
-        public bool TemManchaEm(object superficie, Vector3 ponto)
+        /// <param name="criadasAntes">Só olha as manchas com <see cref="ManchaDeSangue.Ordem"/> menor que isto (as que já
+        /// existiam quando <see cref="Criadas"/> valia isto); por padrão, todas.</param>
+        public bool TemManchaEm(object superficie, Vector3 ponto, int criadasAntes = int.MaxValue)
         {
             if (superficie == null || !Finito(ponto))
             {
@@ -140,7 +147,7 @@ namespace ColetorDeCristais.Sangue
 
             foreach (var mancha in _manchas)
             {
-                if (Equals(mancha.Superficie, superficie) && Contem(mancha, ponto))
+                if (mancha.Ordem < criadasAntes && Equals(mancha.Superficie, superficie) && Contem(mancha, ponto))
                 {
                     return true;
                 }

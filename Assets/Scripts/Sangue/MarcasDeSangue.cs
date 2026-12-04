@@ -160,8 +160,13 @@ namespace ColetorDeCristais.Sangue
         /// <summary>Indica se um ponto de uma superfície está numa mancha dela (ver <see cref="ManchasDeSangue.TemManchaEm"/>).</summary>
         /// <param name="superficie">O colisor.</param>
         /// <param name="ponto">O ponto, no mundo.</param>
-        public bool TemManchaEm(Collider superficie, Vector3 ponto) =>
-            Manchas != null && superficie != null && Manchas.TemManchaEm(superficie, ponto);
+        /// <param name="criadasAntes">Só as manchas criadas antes desta contagem (ver <see cref="Criadas"/>); por padrão,
+        /// todas.</param>
+        public bool TemManchaEm(Collider superficie, Vector3 ponto, int criadasAntes = int.MaxValue) =>
+            Manchas != null && superficie != null && Manchas.TemManchaEm(superficie, ponto, criadasAntes);
+
+        /// <summary>Quantas manchas já foram criadas, contando as que saíram (zero desligado).</summary>
+        public int Criadas => Manchas != null ? Manchas.Criadas : 0;
 
         /// <summary>O desenho de uma mancha (nulo se ela já saiu). Público para testes pela CLI.</summary>
         /// <param name="mancha">A mancha.</param>
