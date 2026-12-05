@@ -215,6 +215,7 @@ namespace ColetorDeCristais.Testes.Enquadramento
             {
                 _partida.Ciclo.Atualizar(1000f);
                 Passar(1f);
+                _partida.Ciclo.AvancarApresentacao(1000f);
                 _partida.Ciclo.DerrotarChefe();
             }
 

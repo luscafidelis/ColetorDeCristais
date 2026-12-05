@@ -1,7 +1,9 @@
 using ColetorDeCristais.Atributos;
 using ColetorDeCristais.Corpo;
 using ColetorDeCristais.Cristais;
+using ColetorDeCristais.Combate;
 using ColetorDeCristais.Habilidades;
+using ColetorDeCristais.Inimigos;
 using ColetorDeCristais.Nivel;
 using ColetorDeCristais.Testes.Apoio;
 using NUnit.Framework;
@@ -300,6 +302,59 @@ namespace ColetorDeCristais.Testes.Nivel
             Assert.IsTrue(_investida.TentarIniciar());
             Bater();
             Assert.IsTrue(_corpo.Invulneravel);
+        }
+
+        // Um chefe da arena (cápsula de 0,9 m de raio) com o centro a z do carrinho; sem definição, só serve de obstáculo.
+        private ChefeDaArena PorChefe(float z)
+        {
+            _jogador.transform.position += new Vector3(30f, 0f, 0f);
+            var objeto = new GameObject("ChefeDeTeste");
+            objeto.transform.SetParent(_raiz.transform, false);
+            objeto.transform.localPosition = new Vector3(0f, 0f, z);
+            var capsula = objeto.AddComponent<CapsuleCollider>();
+            capsula.radius = 0.9f;
+            capsula.height = 3f;
+            capsula.center = new Vector3(0f, 1.55f, 0f);
+            var vida = objeto.AddComponent<VidaDoInimigo>();
+            MontagemDeTeste.Definir(vida, "vidaMaxima", 3f);
+            MontagemDeTeste.Chamar(vida, "Awake");
+            var chefe = objeto.AddComponent<ChefeDaArena>();
+            UnityEngine.TestTools.LogAssert.Expect(LogType.Error,
+                "ChefeDeTeste: o chefe da arena precisa da definição e do nível; ele não vai lutar.");
+            MontagemDeTeste.Chamar(chefe, "Awake");
+            Physics.SyncTransforms();
+            return chefe;
+        }
+
+        private bool EmpurrarFaxineiros()
+        {
+            var posicao = _carrinho.transform.position;
+            return (bool)MontagemDeTeste.Chamar(_carrinho, "EmpurrarFaxineiros", new Vector2(0f, 0.1f),
+                new Vector2(posicao.x, posicao.z + 0.1f));
+        }
+
+        [Test]
+        public void ChefeDaArenaAFrente_Vira()
+        {
+            PorChefe(1.6f);
+            Assert.IsTrue(EmpurrarFaxineiros());
+        }
+
+        [Test]
+        public void ChefeDaArenaAtras_NaoVira()
+        {
+            PorChefe(-1.6f);
+            Assert.IsFalse(EmpurrarFaxineiros());
+        }
+
+        [Test]
+        public void ChefeDaArenaMorto_NaoVira()
+        {
+            var chefe = PorChefe(1.6f);
+            chefe.Vida.ReceberDano(3f);
+            Physics.SyncTransforms();
+            Assert.IsTrue(chefe.Morto);
+            Assert.IsFalse(EmpurrarFaxineiros());
         }
     }
 }

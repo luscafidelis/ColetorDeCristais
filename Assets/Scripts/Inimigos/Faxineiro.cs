@@ -51,12 +51,6 @@ namespace ColetorDeCristais.Inimigos
         [Tooltip("Começa andando para o leste (+x). Desligado, começa para o oeste.")]
         [SerializeField] private bool comecaParaOLeste = true;
 
-        // A cápsula da medida é um pouco mais fina, para não contar o que só encosta de lado.
-        private const float FolgaDaMedida = 0.01f;
-
-        // Superfícies viradas para cima (o piso) não seguram a ronda.
-        private const float ChaoMinimo = 0.7f;
-
         // Quanto além do passo e da folga a medida olha.
         private const float AlcanceExtra = 0.5f;
 
@@ -65,9 +59,6 @@ namespace ColetorDeCristais.Inimigos
 
         private static readonly int ParametroAndando = Animator.StringToHash("Andando");
         private static readonly int ParametroMorrer = Animator.StringToHash("Morrer");
-
-        // Reaproveitado, para a medida não criar lixo na memória.
-        private static readonly RaycastHit[] Acertos = new RaycastHit[16];
 
         private ControladorDoNivel _nivel;
         private CapsuleCollider _colisor;
@@ -395,14 +386,7 @@ namespace ColetorDeCristais.Inimigos
             return barreira.FatorDeVelocidade(Mathf.Max(distancia, 0f));
         }
 
-        private float Raio
-        {
-            get
-            {
-                var escala = transform.lossyScale;
-                return _colisor.radius * Mathf.Max(Mathf.Abs(escala.x), Mathf.Abs(escala.z));
-            }
-        }
+        private float Raio => MedidaDaCapsula.Raio(_colisor);
 
         private static Vector2 NoChao(Vector3 ponto) => new Vector2(ponto.x, ponto.z);
 
@@ -419,37 +403,8 @@ namespace ColetorDeCristais.Inimigos
         /// <param name="direcao">Direção do movimento, de comprimento 1.</param>
         /// <param name="alcance">Até onde olhar, em metros.</param>
         /// <param name="ignorar">Um objeto que não segura (com os filhos), como o Carniça ao medir o caminho até ele.</param>
-        public float EspacoLivre(Vector3 direcao, float alcance, Transform ignorar = null)
-        {
-            var escala = transform.lossyScale;
-            var raio = _colisor.radius * Mathf.Max(Mathf.Abs(escala.x), Mathf.Abs(escala.z));
-            var altura = Mathf.Max(_colisor.height * Mathf.Abs(escala.y), 2f * raio);
-            var meia = altura * 0.5f - raio;
-            var centro = transform.TransformPoint(_colisor.center);
-            var quantos = Physics.CapsuleCastNonAlloc(centro + Vector3.down * meia, centro + Vector3.up * meia,
-                Mathf.Max(raio - FolgaDaMedida, 0.001f), direcao, Acertos, alcance + FolgaDaMedida, Physics.AllLayers,
-                QueryTriggerInteraction.Ignore);
-            if (quantos == Acertos.Length)
-            {
-                // Lista cheia: o mais perto pode ter ficado de fora.
-                return 0f;
-            }
-
-            var menor = float.PositiveInfinity;
-            for (var i = 0; i < quantos; i++)
-            {
-                var acerto = Acertos[i];
-                if (acerto.collider.transform.IsChildOf(transform) || acerto.normal.y > ChaoMinimo
-                    || (ignorar != null && acerto.collider.transform.IsChildOf(ignorar)))
-                {
-                    continue;
-                }
-
-                menor = Mathf.Min(menor, Mathf.Max(acerto.distance - FolgaDaMedida, 0f));
-            }
-
-            return menor;
-        }
+        public float EspacoLivre(Vector3 direcao, float alcance, Transform ignorar = null) =>
+            MedidaDaCapsula.EspacoLivre(_colisor, direcao, alcance, ignorar);
 
         private void Virar() => transform.rotation = Quaternion.LookRotation(new Vector3(Ronda.Sentido, 0f, 0f));
 

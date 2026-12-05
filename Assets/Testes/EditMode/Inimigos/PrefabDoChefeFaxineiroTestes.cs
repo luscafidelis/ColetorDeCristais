@@ -82,11 +82,12 @@ namespace ColetorDeCristais.Testes.Inimigos
         }
 
         [Test]
-        public void PartidaDoMercadinho_LutaSoNaOndaUm()
+        public void PartidaDoMercadinho_LutaNasOndasUmETres_ComApresentacaoDoChefeDaArena()
         {
             var parametros = MontagemDeTeste.Asset<DefinicaoPartida>("Assets/Dados/Partida/PartidaDoMercadinho.asset").Parametros;
 
-            CollectionAssert.AreEqual(new[] { 1 }, parametros.OndasComLuta);
+            CollectionAssert.AreEqual(new[] { 1, 3 }, parametros.OndasComLuta);
+            Assert.AreEqual(2.1f, parametros.TempoDeApresentacao, 1e-5f);
         }
 
         [TestCase("Partida")]

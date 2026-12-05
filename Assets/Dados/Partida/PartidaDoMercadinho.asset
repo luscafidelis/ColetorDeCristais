@@ -14,7 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: ColetorDeCristais::ColetorDeCristais.Partida.DefinicaoPartida
   duracaoDaOnda: 150
   quantidadeDeOndas: 3
-  ondasComLuta: 01000000
+  ondasComLuta: 0100000003000000
+  tempoDeApresentacao: 2.1
   esperaAntesDeContinuar: 0.5
   encerrarAoColetarTudo: 0
   cristaisDeExperienciaNaPrimeiraOnda: 4

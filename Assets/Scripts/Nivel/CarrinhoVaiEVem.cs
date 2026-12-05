@@ -25,6 +25,8 @@ namespace ColetorDeCristais.Nivel
     /// lento sem pular de posição.</item>
     /// <item>Depois do personagem, empurra os <see cref="Faxineiro"/>s que alcança (<see cref="Faxineiro.SerEmpurrado"/>),
     /// sem dano. Se algum fica sem espaço, ele também vira, sem batida.</item>
+    /// <item>O <see cref="ChefeDaArena"/> vivo não é empurrado: se ele está ao alcance, à frente do carrinho, o carrinho
+    /// vira, sem batida.</item>
     /// <item>A base é um retângulo alinhado aos eixos: o carrinho não gira.</item>
     /// </list>
     /// </remarks>
@@ -177,7 +179,8 @@ namespace ColetorDeCristais.Nivel
             return semSaida;
         }
 
-        // Empurra os faxineiros que o carrinho alcança, sem dano. Devolve true se algum ficar sem ter para onde ir.
+        // Empurra os faxineiros que o carrinho alcança, sem dano. Devolve true se algum ficar sem ter para onde ir ou se o
+        // chefe da arena estiver à frente.
         private bool EmpurrarFaxineiros(Vector2 movimento, Vector2 posicao)
         {
             if (movimento == Vector2.zero)
@@ -199,6 +202,16 @@ namespace ColetorDeCristais.Nivel
                 if (faxineiro != null && faxineiro.SerEmpurrado(baseDoCarrinho, movimento, transform))
                 {
                     semSaida = true;
+                }
+
+                var chefe = Vizinhos[i].GetComponentInParent<ChefeDaArena>();
+                if (chefe != null && !chefe.Morto)
+                {
+                    var ateOChefe = new Vector2(chefe.transform.position.x, chefe.transform.position.z) - baseDoCarrinho.Centro;
+                    if (Vector2.Dot(ateOChefe, movimento) > 0f)
+                    {
+                        semSaida = true;
+                    }
                 }
             }
 

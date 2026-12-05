@@ -90,7 +90,14 @@ namespace ColetorDeCristais.Testes.Nivel
                 Assert.IsTrue(ciclo.Atualizar(0.5f), $"onda {onda} aos 150 s");
                 var esperado = onda == 1 ? EstadoDaPartida.LutaComChefe
                     : onda < 3 ? EstadoDaPartida.ChefeDaOnda : EstadoDaPartida.ChefeDaArena;
-                Assert.AreEqual(esperado, ciclo.Estado, "luta só com o chefe da onda 1");
+                Assert.AreEqual(esperado, ciclo.Estado, "luta com o chefe da onda 1 e, depois da apresentação, com o da arena");
+                if (onda == 3)
+                {
+                    Assert.IsFalse(ciclo.AvancarApresentacao(2f), "a apresentação dura 2,1 s");
+                    Assert.IsTrue(ciclo.AvancarApresentacao(0.2f), "a apresentação dura 2,1 s");
+                    Assert.AreEqual(EstadoDaPartida.LutaComChefe, ciclo.Estado);
+                }
+
                 ciclo.DerrotarChefe();
             }
 

@@ -1104,6 +1104,40 @@ As imagens são da câmera do jogo; os faxineiros e o Carniça foram postos no s
 
 ---
 
+## 33. Chefe da arena
+
+![O monstro de carne no fim do corredor central do Mercadinho, com a mensagem "Chefe da arena!" no centro da tela e o cronômetro da onda 3 em 0:00](docs/atualizacoes/chefe-da-arena-apresentacao.png)
+
+**Para quem joga:** no Mercadinho, o chefe da onda 3, o monstro de carne, agora luta.
+- **Apresentação:** quando o tempo da onda 3 acaba, o jogo para, a câmera vai até ele, mostra "Chefe da arena!" e volta ao Carniça, em 2,1 s. A tecla não pula a apresentação, e o Carniça fica travado até a luta começar.
+- **Perseguição:** ele persegue o Carniça em linha reta, a 2 m/s, com a animação de andar, e para a 0,1 m dele ou do que estiver na frente.
+- **Batida forte:** quando encosta, o Carniça encolhe 1/4 e é jogado 3 m, em qualquer tamanho; ele nunca é comido. A barreira de gelo bloqueia a batida e, perto do Carniça, o deixa 50% mais lento.
+- **Vida 3:** cai com o Bote, com o dano normal: maior, mais rápido ou com ricochetes, o Carniça precisa de menos acertos. Quando ele morre, vem a vitória ("Arena concluída!").
+- **Carrinhos:** um carrinho que chega a ele pela frente volta, sem empurrá-lo.
+- **Onda 2:** o chefe continua só aparecendo, e qualquer tecla continua.
+
+![O monstro de carne andando pelo corredor central na direção do Carniça, que espera parado logo à frente dele](docs/atualizacoes/chefe-da-arena-perseguindo.png)
+
+**Por dentro:**
+- **Partida:** a última onda pode ter luta (*Ondas Com Luta*), e a `DefinicaoPartida` ganhou o *Tempo De Apresentacao*. No `CicloDaPartida`, a luta da última onda começa pela apresentação (`EmApresentacao`, avançada pelo `AvancarApresentacao`), e vencer a luta leva à vitória. O `PartidaDoMercadinho` tem luta nas ondas 1 e 3 e 2,1 s de apresentação.
+- **Chefe:** o componente novo `ChefeDaArena`, com o asset `ChefeDaArena` (`DefinicaoChefeDaArena`), fica no prefab novo `ChefeTutorial`, uma variante do visual do chefe com cápsula (0,9 m de raio e 3 m de altura) e `VidaDoInimigo` de vida 3. Ele reaproveita o toque e o passo da perseguição do faxineiro, e a medida da cápsula saiu do `Faxineiro` para a classe nova `MedidaDaCapsula`, comum aos dois. Só age na luta com o chefe da arena e, quando morre, chama o `ControladorDaPartida.VencerLuta`.
+- **Animação:** o controlador `ChefeTutorial` ganhou o bool `Andando` e as transições entre os estados `Parado` e `Andando`.
+- **Carrinhos:** o `CarrinhoVaiEVem` volta diante de um `ChefeDaArena` vivo à frente.
+
+**Validação:** 1847 testes EditMode passando (eram 1811). Os novos conferem os valores do chefe e os inválidos, o prefab, o asset, o controlador de animação e a cena do Mercadinho, a perseguição (velocidade, direção, parada na folga sem entrar no Carniça e sem o Carniça), a batida forte em qualquer tamanho, a barreira, o Bote contra ele, a morte, quando ele luta e a vitória, e o carrinho diante do chefe, atrás dele e morto.
+
+Em Play Mode, pela CLI, com os carrinhos desligados e o tempo das ondas adiantado por código:
+- **Apresentação:** no fim da onda 3, o estado passou a `ChefeDaArena`, com os controles do Carniça desligados, e a câmera foi até o chefe. A tecla (o `Continuar`) não mudou nada, e a luta começou sozinha depois de 2,1 s, com os controles de volta.
+- **Perseguição:** com o Carniça parado 5 m ao sul, o chefe andou 1 m a cada 0,5 s, no estado `Andando` do animador, e parou a 0,1 m dele.
+- **Batida forte:** o Carniça foi de 1,5 a 1,25 e parou a 2,84 m do lugar da batida, com tranco e invulnerabilidade.
+- **Barreira:** com o sorvete, o chefe andou 0,69 m em 0,5 s perto do Carniça, e a batida foi bloqueada, sem encolher.
+- **Bote:** com o Carniça em 1,5, o primeiro Bote tirou 2,76 de vida, e o segundo o matou. O colisor desligou, e a partida foi à vitória.
+- **Onda 2:** o chefe só apareceu, e a tecla continuou.
+
+As imagens são da câmera do jogo; o Carniça foi posto no lugar por código. Nos testes em Play Mode, nenhum erro ou aviso apareceu no Console. Os carrinhos diante do chefe foram conferidos só nos testes EditMode.
+
+---
+
 ## Como registrar uma nova atualização
 1. Acrescente uma seção no fim, com o próximo número, seguindo o mesmo formato: **Para quem joga**, **Por dentro** e **Validação**, com o número de testes passando.
 2. Não registre aqui planejamento, cronograma ou dados pessoais (veja a regra no `CLAUDE.md`).
