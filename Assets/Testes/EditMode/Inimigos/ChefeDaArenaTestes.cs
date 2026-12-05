@@ -7,17 +7,22 @@ using ColetorDeCristais.Inimigos;
 using ColetorDeCristais.Nivel;
 using ColetorDeCristais.Partida;
 using ColetorDeCristais.Testes.Apoio;
+using System.Linq;
+using System.Reflection;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.AI;
 using UnityEngine.TestTools;
 
 namespace ColetorDeCristais.Testes.Inimigos
 {
     /// <summary>
-    /// Testes do <see cref="ChefeDaArena"/> com o Carniça de verdade, num nível de teste: a perseguição em linha reta, a
-    /// batida forte (nunca é comido), a barreira de gelo, o Bote e a morte, que leva à vitória na luta da última onda. O
-    /// chefe fica no centro, e o Carniça, a leste dele.
+    /// Testes do <see cref="ChefeDaArena"/> com o Carniça de verdade, num nível de teste: a perseguição (em linha reta e
+    /// pela malha), a batida forte (nunca é comido), a barreira de gelo, o Bote, os membros que caem e a morte, que leva à
+    /// vitória na luta da última onda depois de ele tombar e sumir. O chefe fica no centro, olhando para o norte, com os
+    /// ossos dos membros do asset (braço esquerdo a oeste, braço direito a leste e cabeça no alto), e o Carniça, a leste
+    /// dele.
     /// </summary>
     public class ChefeDaArenaTestes
     {
@@ -35,10 +40,19 @@ namespace ColetorDeCristais.Testes.Inimigos
         private DefinicaoChefeDaArena _definicao;
         private GameObject _objetoDaPartida;
         private DefinicaoPartida _definicaoDaPartida;
+        private GameObject _obstaculos;
+        private NavMeshData _malha;
+        private NavMeshDataInstance _instanciaDaMalha;
+        private Transform _itens;
+        private readonly System.Collections.Generic.List<CristalColetavel> _carnesRegistradas =
+            new System.Collections.Generic.List<CristalColetavel>();
+        private Transform[] _ossos;
+        private MeshRenderer _desenho;
 
         [SetUp]
         public void Preparar()
         {
+            ZerarQuedas();
             _jogador = MontagemDeTeste.CriarJogador();
             _corpo = _jogador.GetComponent<CorpoDoJogador>();
             _investida = _jogador.GetComponent<InvestidaDoJogador>();
@@ -53,6 +67,9 @@ namespace ColetorDeCristais.Testes.Inimigos
             _raiz = new GameObject("NivelDeTeste");
             _raiz.transform.position = MontagemDeTeste.Origem;
             _nivel = _raiz.AddComponent<ControladorDoNivel>();
+            _itens = new GameObject("Itens").transform;
+            _itens.SetParent(_raiz.transform, false);
+            MontagemDeTeste.Ligar(_nivel, "grupoDeItens", _itens);
             MontagemDeTeste.Ligar(_nivel, "definicao", _definicaoDoNivel);
             MontagemDeTeste.Ligar(_nivel, "jogador", _jogador);
             MontagemDeTeste.Chamar(_nivel, "Awake");
@@ -64,6 +81,17 @@ namespace ColetorDeCristais.Testes.Inimigos
             capsula.radius = RaioDoChefe;
             capsula.height = 3f;
             capsula.center = new Vector3(0f, 1.55f, 0f);
+            var modelo = new GameObject("Modelo");
+            modelo.transform.SetParent(objeto.transform, false);
+            _desenho = modelo.AddComponent<MeshRenderer>();
+            var lugares = new[] { new Vector3(-1f, 2f, 0f), new Vector3(1f, 2f, 0f), new Vector3(0f, 2.8f, 0f) };
+            _ossos = _definicao.Membros.Select((membro, i) =>
+            {
+                var osso = new GameObject(membro.Osso).transform;
+                osso.SetParent(modelo.transform, false);
+                osso.localPosition = lugares[i];
+                return osso;
+            }).ToArray();
             var vida = objeto.AddComponent<VidaDoInimigo>();
             MontagemDeTeste.Definir(vida, "vidaMaxima", 3f);
             _chefe = objeto.AddComponent<ChefeDaArena>();
@@ -89,6 +117,69 @@ namespace ColetorDeCristais.Testes.Inimigos
             Object.DestroyImmediate(_definicao);
             Object.DestroyImmediate(_objetoDaPartida);
             Object.DestroyImmediate(_definicaoDaPartida);
+            if (_instanciaDaMalha.valid)
+            {
+                _instanciaDaMalha.Remove();
+            }
+
+            Object.DestroyImmediate(_malha);
+            Object.DestroyImmediate(_obstaculos);
+            ZerarQuedas();
+            // Fora do Play Mode, a Unity não chama o OnDisable do item, que o tiraria da lista dos ativos.
+            var ativos = (System.Collections.Generic.List<CristalColetavel>)typeof(CristalColetavel)
+                .GetField("_ativos", BindingFlags.Static | BindingFlags.NonPublic).GetValue(null);
+            ativos.RemoveAll(item => item == null || _carnesRegistradas.Contains(item));
+            _carnesRegistradas.Clear();
+        }
+
+        // Põe no chão um item do prefab dado, ao norte do chefe, e o registra entre os ativos, como no jogo.
+        private CristalColetavel PorItem(string prefab, float norte)
+        {
+            var item = (GameObject)PrefabUtility.InstantiatePrefab(MontagemDeTeste.Asset<GameObject>($"Assets/Prefabs/{prefab}.prefab"));
+            item.transform.SetParent(_itens, false);
+            item.transform.position = MontagemDeTeste.Origem + new Vector3(0f, 0.8f, norte);
+            var coletavel = item.GetComponent<CristalColetavel>();
+            MontagemDeTeste.Chamar(coletavel, "OnEnable");
+            _carnesRegistradas.Add(coletavel);
+            return coletavel;
+        }
+
+        // Fora do Play Mode, a Unity não chama o OnDestroy da queda, que a tiraria da lista.
+        private static void ZerarQuedas() =>
+            typeof(QuedaDoItem).GetMethod("ZerarContagem", BindingFlags.Static | BindingFlags.NonPublic).Invoke(null, null);
+
+        private GameObject[] Itens(string prefixo) =>
+            _itens.Cast<Transform>().Select(item => item.gameObject).Where(item => item.name.StartsWith(prefixo)).ToArray();
+
+        private static Vector2 NoChao(Vector3 ponto) => new Vector2(ponto.x, ponto.z);
+
+        // Um piso de 20 m e uma parede de 6 m de comprido a meio caminho, de norte a sul, com a malha do chefe deles.
+        private BoxCollider PorParedeComMalha(float xDaParede)
+        {
+            _obstaculos = new GameObject("ObstaculosDeTeste");
+            _obstaculos.transform.position = MontagemDeTeste.Origem;
+            var piso = new GameObject("Piso").AddComponent<BoxCollider>();
+            piso.transform.SetParent(_obstaculos.transform, false);
+            piso.size = new Vector3(20f, 0.2f, 20f);
+            piso.center = new Vector3(0f, -0.1f, 0f);
+            var parede = new GameObject("Parede").AddComponent<BoxCollider>();
+            parede.transform.SetParent(_obstaculos.transform, false);
+            parede.transform.localPosition = new Vector3(xDaParede, 1f, 0f);
+            parede.size = new Vector3(0.4f, 2f, 6f);
+            Physics.SyncTransforms();
+
+            var fontes = new System.Collections.Generic.List<NavMeshBuildSource>();
+            NavMeshBuilder.CollectSources(_obstaculos.transform, ~0, NavMeshCollectGeometry.PhysicsColliders, 0,
+                new System.Collections.Generic.List<NavMeshBuildMarkup>(), fontes);
+            var ajustes = NavMesh.GetSettingsByID(ColetorDeCristais.Nivel.MalhaDeNavegacao.TipoDoAgente);
+            ajustes.agentRadius = RaioDoChefe + ColetorDeCristais.Ferramentas.MontadorDoMercadinho.MargemDaNavegacao;
+            ajustes.agentHeight = 3f;
+            ajustes.overrideVoxelSize = true;
+            ajustes.voxelSize = ColetorDeCristais.Ferramentas.MontadorDoMercadinho.CelulaDaNavegacao;
+            _malha = NavMeshBuilder.BuildNavMeshData(ajustes, fontes,
+                new Bounds(MontagemDeTeste.Origem + Vector3.up, new Vector3(22f, 4f, 22f)), Vector3.zero, Quaternion.identity);
+            _instanciaDaMalha = NavMesh.AddNavMeshData(_malha);
+            return parede;
         }
 
         private float RaioDoJogador => 0.5f * _jogador.transform.lossyScale.x;
@@ -207,6 +298,54 @@ namespace ColetorDeCristais.Testes.Inimigos
         }
 
         [Test]
+        public void Mover_ComUmaParedeNoMeio_ContornaPelaMalhaEAlcancaOCarnica()
+        {
+            var parede = PorParedeComMalha(3f);
+            PorJogador(6f - RaioDoChefe - RaioDoJogador);
+            var capsula = _chefe.GetComponent<CapsuleCollider>();
+            var maiorDesvio = 0f;
+            var maisCantos = 0;
+            for (var i = 0; i < 60 * 8 && Espaco > _definicao.Parametros.AlcanceDoToque; i++)
+            {
+                _chefe.Mover(1f / 60f);
+                Physics.SyncTransforms();
+                maiorDesvio = Mathf.Max(maiorDesvio, Mathf.Abs(_chefe.transform.position.z - MontagemDeTeste.Origem.z));
+                maisCantos = Mathf.Max(maisCantos, _chefe.Cantos.Count);
+                Assert.IsFalse(Physics.ComputePenetration(capsula, capsula.transform.position, capsula.transform.rotation,
+                    parede, parede.transform.position, parede.transform.rotation, out _, out var dentro) && dentro > 0.001f,
+                    $"passo {i}: não entra na parede");
+            }
+
+            Assert.Greater(maisCantos, 2, "o caminho teve cantos");
+            Assert.Greater(maiorDesvio, 3f, "deu a volta pela ponta da parede");
+            Assert.LessOrEqual(Espaco, _definicao.Parametros.AlcanceDoToque, "alcançou o Carniça");
+        }
+
+        [Test]
+        public void Mover_ComOCarnicaGrandeEAlto_AindaAchaOCaminhoPelaMalha()
+        {
+            PorParedeComMalha(3f);
+            PorJogador(6f - RaioDoChefe - RaioDoJogador);
+            var posicao = _jogador.transform.position;
+            _jogador.transform.position = new Vector3(posicao.x, MontagemDeTeste.Origem.y + 3.2f, posicao.z);
+
+            _chefe.Mover(1f / 60f);
+
+            Assert.Greater(_chefe.Cantos.Count, 2, "o centro alto do Carniça é procurado na altura do chão");
+        }
+
+        [Test]
+        public void Mover_SemMalha_VaiEmLinhaReta()
+        {
+            PorJogador(5f);
+
+            _chefe.Mover(0.5f);
+
+            Assert.AreEqual(0, _chefe.Cantos.Count);
+            Assert.AreEqual(MontagemDeTeste.Origem.z, _chefe.transform.position.z, Tolerancia);
+        }
+
+        [Test]
         public void Mover_SemOCarnicaLigado_FicaParado()
         {
             PorJogador(5f);
@@ -294,14 +433,194 @@ namespace ColetorDeCristais.Testes.Inimigos
         }
 
         [Test]
-        public void Morrer_NaLutaDaArena_LevaAVitoria()
+        public void Morrer_NaLutaDaArena_TombaFicaNoChaoESome_EDepoisVemAVitoria()
         {
             var partida = CriarPartida();
             ChegarALutaDaArena(partida);
 
             _chefe.Vida.ReceberDano(3f);
+            Assert.IsTrue(partida.Ciclo.EmLutaDaArena, "ainda caindo");
 
+            _chefe.AvancarMorte(0.25f);
+            Assert.AreEqual(45f, Vector3.Angle(Vector3.up, _chefe.transform.up), 0.01f, "metade do tombo");
+            Assert.Less(_chefe.transform.up.z, 0f, "tomba para trás (o sul)");
+
+            _chefe.AvancarMorte(1.2f);
+            Assert.AreEqual(90f, Vector3.Angle(Vector3.up, _chefe.transform.up), 0.01f, "deitado");
+            Assert.IsFalse(_chefe.Sumiu);
+            Assert.IsTrue(_desenho.enabled);
+            Assert.IsTrue(partida.Ciclo.EmLutaDaArena, "ainda no chão");
+
+            _chefe.AvancarMorte(0.05f);
+            Assert.IsTrue(_chefe.Sumiu);
+            Assert.IsFalse(_desenho.enabled, "o desenho some");
             Assert.AreEqual(EstadoDaPartida.Vitoria, partida.Ciclo.Estado);
+        }
+
+        [Test]
+        public void CarnePerto_VaiAteElaAntesDoCarnica()
+        {
+            PorJogador(3f);
+            var carne = PorItem("Comida_Carne", 5f);
+
+            Assert.IsTrue(_chefe.Mover(0.5f));
+
+            Assert.AreEqual(carne, _chefe.CarneAlvo);
+            Assert.AreEqual(MontagemDeTeste.Origem.x, _chefe.transform.position.x, Tolerancia);
+            Assert.AreEqual(MontagemDeTeste.Origem.z + 1f, _chefe.transform.position.z, Tolerancia, "1 m para o norte");
+        }
+
+        [Test]
+        public void CarneAlemDoAlcance_PersegueOCarnica()
+        {
+            PorJogador(3f);
+            PorItem("Comida_Carne", RaioDoChefe + _definicao.AlcanceDaCarne + 0.1f);
+
+            _chefe.Mover(0.5f);
+
+            Assert.IsNull(_chefe.CarneAlvo);
+            Assert.Greater(_chefe.transform.position.x, MontagemDeTeste.Origem.x, "para o leste, até o Carniça");
+        }
+
+        [Test]
+        public void CarneEstragadaOuEmQueda_NaoConta()
+        {
+            PorJogador(3f);
+            PorItem("Comida_CarneEstragada", 2f);
+            var caindo = PorItem("Comida_Carne", 3f);
+            QuedaDoItem.Derrubar(caindo.gameObject, caindo.transform.position, caindo.transform.position, 1f, 0f);
+
+            _chefe.Mover(0.1f);
+
+            Assert.IsNull(_chefe.CarneAlvo);
+        }
+
+        [Test]
+        public void CarneColetadaNoCaminho_VoltaAoCarnicaNoMesmoPasso()
+        {
+            PorJogador(3f);
+            var carne = PorItem("Comida_Carne", 5f);
+            _chefe.Mover(0.1f);
+            Assert.AreEqual(carne, _chefe.CarneAlvo);
+
+            Object.DestroyImmediate(carne.gameObject);
+            _chefe.Mover(0.1f);
+
+            Assert.IsNull(_chefe.CarneAlvo);
+        }
+
+        [Test]
+        public void EncostandoNaCarne_ComeRecuperaVidaEOBracoVolta()
+        {
+            PorJogador(3f);
+            _chefe.Vida.ReceberDano(1f);
+            Assert.AreEqual(Vector3.zero, _ossos[0].localScale);
+            var carne = PorItem("Comida_Carne", RaioDoChefe + 0.4f);
+            _chefe.Mover(0.1f);
+            Assert.IsFalse(_chefe.Comer(), "ainda a 0,2 m");
+
+            _chefe.Mover(0.1f);
+            Assert.IsTrue(_chefe.Comer());
+
+            Assert.IsTrue(carne == null, "a carne some");
+            Assert.AreEqual(3f, _chefe.Vida.Atual);
+            Assert.AreEqual(0, _chefe.Membros.Faltando);
+            Assert.AreEqual(Vector3.one, _ossos[0].localScale, "o braço volta");
+            Assert.IsNull(_chefe.CarneAlvo);
+        }
+
+        [Test]
+        public void ComendoComDoisMembrosAMenos_VoltaSoOUltimoQueCaiu()
+        {
+            PorJogador(3f);
+            _chefe.Vida.ReceberDano(2f);
+            PorItem("Comida_Carne", RaioDoChefe);
+            _chefe.Mover(0.01f);
+
+            Assert.IsTrue(_chefe.Comer());
+
+            Assert.AreEqual(2f, _chefe.Vida.Atual);
+            Assert.AreEqual(Vector3.zero, _ossos[0].localScale);
+            Assert.AreEqual(Vector3.one, _ossos[1].localScale, "o braço direito, o último que caiu");
+        }
+
+        [Test]
+        public void Comer_SemCarneAlvo_NaoFazNada()
+        {
+            Assert.IsFalse(_chefe.Comer());
+        }
+
+        [Test]
+        public void AvancarMorte_Vivo_NaoFazNada()
+        {
+            _chefe.AvancarMorte(5f);
+
+            Assert.AreEqual(Quaternion.identity, _chefe.transform.rotation);
+            Assert.IsFalse(_chefe.Sumiu);
+        }
+
+        [Test]
+        public void DanoDeUmPonto_CaiOBracoEsquerdo_QueSomeDoDesenhoEVoaParaOOeste()
+        {
+            _chefe.Vida.ReceberDano(1f);
+
+            var pedacos = Itens("Membro_");
+            Assert.AreEqual(1, pedacos.Length);
+            Assert.AreEqual("Membro_BracoEsquerdo(Clone)", pedacos[0].name);
+            Assert.AreEqual(Vector3.zero, _ossos[0].localScale);
+            Assert.AreEqual(Vector3.one, _ossos[1].localScale);
+            var destino = NoChao(pedacos[0].GetComponent<QuedaDoItem>().Destino) - NoChao(_chefe.transform.position);
+            Assert.AreEqual(RaioDoChefe + _definicao.DistanciaDoPedaco, destino.magnitude, 0.001f, "além da borda");
+            Assert.Less(destino.x, -1f, "para o lado do braço esquerdo");
+            Assert.AreEqual(1, _chefe.Membros.Faltando);
+        }
+
+        [Test]
+        public void DanoMenorQueUmPonto_NaoDerrubaNada()
+        {
+            _chefe.Vida.ReceberDano(0.9f);
+
+            Assert.IsEmpty(Itens("Membro_"));
+            Assert.AreEqual(Vector3.one, _ossos[0].localScale);
+        }
+
+        [Test]
+        public void UmAcertoGrande_DerrubaOsDoisBracos()
+        {
+            _chefe.Vida.ReceberDano(2.76f);
+
+            Assert.AreEqual(2, Itens("Membro_").Length);
+            Assert.AreEqual(1, Itens("Membro_BracoDireito").Length);
+            Assert.AreEqual(Vector3.zero, _ossos[0].localScale);
+            Assert.AreEqual(Vector3.zero, _ossos[1].localScale);
+            Assert.AreEqual(Vector3.one, _ossos[2].localScale);
+        }
+
+        [Test]
+        public void AplicarMembros_DepoisDaAnimacao_OOssoContinuaSumido()
+        {
+            _chefe.Vida.ReceberDano(1f);
+            _ossos[0].localScale = Vector3.one;
+
+            _chefe.AplicarMembros();
+
+            Assert.AreEqual(Vector3.zero, _ossos[0].localScale);
+        }
+
+        [Test]
+        public void Morte_CaiACabecaEQuatroCarnesEmVolta()
+        {
+            _chefe.Vida.ReceberDano(3f);
+
+            Assert.AreEqual(3, Itens("Membro_").Length);
+            Assert.AreEqual(Vector3.zero, _ossos[2].localScale, "a cabeça é o golpe final");
+            var carnes = Itens("Comida_Carne");
+            Assert.AreEqual(4, carnes.Length);
+            foreach (var carne in carnes)
+            {
+                var destino = NoChao(carne.GetComponent<QuedaDoItem>().Destino) - NoChao(_chefe.transform.position);
+                Assert.AreEqual(_definicao.RaioDasCarnes, destino.magnitude, 0.001f);
+            }
         }
 
         [Test]

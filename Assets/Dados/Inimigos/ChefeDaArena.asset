@@ -17,3 +17,22 @@ MonoBehaviour:
   alcanceDoToque: 0.15
   danoDoToque: 0.25
   distanciaDoTranco: 3
+  membros:
+  - osso: l.arm.1
+    pedaco: {fileID: 5159922552400979118, guid: 1fba5b86d4ce2a440af8e136f940c99c, type: 3}
+  - osso: r.arm
+    pedaco: {fileID: 8835298703415339754, guid: 5e504a7a822f5e748bb84a8d182b9774, type: 3}
+  - osso: head
+    pedaco: {fileID: 5302342117708410574, guid: 21bb674ca367e9b45bbc37528189e92b, type: 3}
+  distanciaDoPedaco: 0.6
+  carne: {fileID: 11400000, guid: e835780c36c07a944a619438d333e7ab, type: 2}
+  alcanceDaCarne: 6
+  vidaPorCarne: 1
+  prefabDaCarne: {fileID: 4283690500632034485, guid: 6936ad3d04d7eb74f99467444e46c529, type: 3}
+  carnes: 4
+  raioDasCarnes: 1.2
+  tempoTombando: 0.5
+  tempoCaido: 1
+  alturaDosItens: 0.8
+  duracaoDaQuedaDosItens: 0.4
+  alturaDoArcoDosItens: 0.6

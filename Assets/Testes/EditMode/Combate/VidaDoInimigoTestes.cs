@@ -24,6 +24,7 @@ namespace ColetorDeCristais.Testes.Combate
             _inimigo = _objeto.AddComponent<VidaDoInimigo>();
             _inimigo.LevouDano += dano => _avisos.Add($"dano {dano}");
             _inimigo.Morreu += () => _avisos.Add("morreu");
+            _inimigo.Curou += valor => _avisos.Add($"curou {valor}");
         }
 
         [TearDown]
@@ -198,6 +199,35 @@ namespace ColetorDeCristais.Testes.Combate
             Assert.IsFalse(_inimigo.Morto);
             Assert.AreEqual(ResultadoDoDano.Ignorado, _inimigo.ReceberDano(1f));
             CollectionAssert.IsEmpty(_avisos);
+        }
+
+        [Test]
+        public void Curar_DevolveVidaEAvisaQuantoSubiu()
+        {
+            Iniciar(3f);
+            _inimigo.ReceberDano(2f);
+
+            Assert.AreEqual(1f, _inimigo.Curar(1f));
+            Assert.AreEqual(1f, _inimigo.Curar(5f), "só o que falta");
+            Assert.AreEqual(0f, _inimigo.Curar(1f));
+
+            Assert.AreEqual(3f, _inimigo.Atual);
+            CollectionAssert.AreEqual(new[] { "dano 2", "curou 1", "curou 1" }, _avisos);
+        }
+
+        [Test]
+        public void Curar_MortoOuDesligado_NaoCuraNemAvisa()
+        {
+            Iniciar(2f);
+            _inimigo.ReceberDano(1f);
+            _inimigo.enabled = false;
+            Assert.AreEqual(0f, _inimigo.Curar(1f));
+            _inimigo.enabled = true;
+            _inimigo.ReceberDano(1f);
+
+            Assert.AreEqual(0f, _inimigo.Curar(1f));
+            Assert.IsTrue(_inimigo.Morto);
+            CollectionAssert.DoesNotContain(_avisos, "curou 1");
         }
     }
 }

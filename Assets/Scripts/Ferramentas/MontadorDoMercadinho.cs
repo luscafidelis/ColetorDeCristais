@@ -13,6 +13,7 @@ using Unity.Collections;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.AI;
 using UnityEngine.InputSystem;
 
 namespace ColetorDeCristais.Ferramentas
@@ -27,6 +28,7 @@ namespace ColetorDeCristais.Ferramentas
     /// a <see cref="DefinicaoNivel"/> <c>Mercadinho</c> com as áreas e os limites da câmera. O nível não tem vãos. A partida
     /// (3 ondas), a câmera, a experiência, as ofertas, os avisos de itens, a pausa, a barreira de gelo, o reaparecimento
     /// dos faxineiros e o sangue do chão também são ligados aqui, sem duplicar os componentes nas próximas montagens.</para>
+    /// <para>No fim, gera a malha de navegação do chefe da arena (<see cref="ConfigurarNavegacao"/>).</para>
     /// <para>Os cartazes das paredes (<see cref="CartazDeParede"/>) vêm de <see cref="CartazesDasParedes"/>, que liga os
     /// lugares da planta às ofertas de cada parede. Eles só são desenhados em Play Mode.</para>
     /// <para>As fileiras que derrubam itens viram uma peça por modelo, cada uma com a colisão, a
@@ -72,6 +74,30 @@ namespace ColetorDeCristais.Ferramentas
 
         /// <summary>Material das manchas de sangue nas paredes e nos móveis (shader <c>ColetorDeCristais/ManchaDeSangue</c>).</summary>
         public const string CaminhoDoMaterialDaMancha = "Assets/Materiais/ManchaDeSangue.mat";
+
+        /// <summary>Prefab do chefe da arena: a cápsula dele dá o raio e a altura da malha de navegação.</summary>
+        public const string CaminhoDoChefeDaArena = "Assets/Prefabs/ChefeTutorial.prefab";
+
+        /// <summary>Asset com os dados da malha de navegação do chefe da arena.</summary>
+        public const string CaminhoDaNavegacao = "Assets/Dados/Nivel/NavegacaoDoMercadinho.asset";
+
+        /// <summary>Os objetos da cena que entram na malha de navegação: o que não se move.</summary>
+        public static readonly IReadOnlyList<string> GeometriaDaNavegacao = new[]
+        {
+            "Mercado", "Nivel/Prateleiras", "Nivel/Pecas", "Nivel/Moveis",
+        };
+
+        /// <summary>
+        /// Lado das células da malha de navegação, em metros: fino o bastante para a cápsula passar pelas portas do
+        /// banheiro e da limpeza com a <see cref="MargemDaNavegacao"/>.
+        /// </summary>
+        public const float CelulaDaNavegacao = 0.03f;
+
+        /// <summary>
+        /// Quanto a malha soma ao raio do chefe, em metros. A borda da malha chega até cerca de 10 cm mais perto das peças
+        /// que o raio do agente; a margem mantém a cápsula inteira fora delas.
+        /// </summary>
+        public const float MargemDaNavegacao = 0.1f;
 
         /// <summary>Altura do plano do sangue: 1 cm acima do piso, que fica em y = 0.</summary>
         public const float AlturaDoSangue = 0.01f;
@@ -300,6 +326,11 @@ namespace ColetorDeCristais.Ferramentas
                 return $"Falta o material das manchas de sangue em {CaminhoDoMaterialDaMancha}; nada mudou.";
             }
 
+            if (CapsulaDoChefe() == null)
+            {
+                return $"Falta o chefe da arena, com CapsuleCollider, em {CaminhoDoChefeDaArena}; nada mudou.";
+            }
+
             // Os assets são carregados depois de abrir a cena: trocar de cena pode descarregar os que não estão em uso.
             var cena = ativa.path == CaminhoDaCena ? ativa : EditorSceneManager.OpenScene(CaminhoDaCena, OpenSceneMode.Single);
             var definicao = AssetDatabase.LoadAssetAtPath<DefinicaoNivel>(CaminhoDoNivel);
@@ -326,6 +357,7 @@ namespace ColetorDeCristais.Ferramentas
             Ligar(partida, "nivel", definicao);
             Ligar(partida, "definicao", AssetDatabase.LoadAssetAtPath<DefinicaoPartida>(CaminhoDaPartida));
             ConfigurarHud();
+            ConfigurarNavegacao(planta, nivel);
 
             EditorSceneManager.MarkSceneDirty(cena);
             EditorSceneManager.SaveScene(cena);
@@ -373,6 +405,66 @@ namespace ColetorDeCristais.Ferramentas
             var doJogador = Componente<SangueDoJogador>(Achar("Jogador"));
             Ligar(doJogador, "sangue", sangue);
             Ligar(doJogador, "marcas", marcas);
+        }
+
+        /// <summary>
+        /// Gera a malha de navegação do chefe da arena e a liga ao <see cref="MalhaDeNavegacao"/> do objeto <c>Nivel</c>.
+        /// Entram só os colisores do que não se move (<see cref="GeometriaDaNavegacao"/>): o piso, as paredes, as peças, as
+        /// prateleiras e os móveis; os carrinhos, os itens, o Carniça e os inimigos ficam de fora. O agente tem o raio da
+        /// cápsula do chefe mais a <see cref="MargemDaNavegacao"/> e a altura dela, no tipo de agente
+        /// <see cref="MalhaDeNavegacao.TipoDoAgente"/>. Os dados vão para o
+        /// asset <see cref="CaminhoDaNavegacao"/>, atualizado no lugar (o GUID não muda).
+        /// </summary>
+        /// <returns>Quantos colisores entraram e quantos vértices a malha tem.</returns>
+        public static string ConfigurarNavegacao(PlantaDoMercadinho planta, GameObject nivel)
+        {
+            var capsula = CapsulaDoChefe();
+            if (capsula == null)
+            {
+                return $"Falta o chefe da arena, com CapsuleCollider, em {CaminhoDoChefeDaArena}; nada mudou.";
+            }
+
+            var fontes = new List<NavMeshBuildSource>();
+            foreach (var caminho in GeometriaDaNavegacao)
+            {
+                var parte = new List<NavMeshBuildSource>();
+                NavMeshBuilder.CollectSources(Achar(caminho).transform, ~0, NavMeshCollectGeometry.PhysicsColliders, 0,
+                    new List<NavMeshBuildMarkup>(), parte);
+                fontes.AddRange(parte);
+            }
+
+            var ajustes = NavMesh.GetSettingsByID(MalhaDeNavegacao.TipoDoAgente);
+            ajustes.agentRadius = capsula.radius + MargemDaNavegacao;
+            ajustes.agentHeight = capsula.height;
+            ajustes.agentClimb = 0.2f;
+            ajustes.agentSlope = 30f;
+            ajustes.overrideVoxelSize = true;
+            ajustes.voxelSize = CelulaDaNavegacao;
+            ajustes.minRegionArea = 1f;
+            var chao = planta.LimitesDaCamera;
+            var limites = new Bounds(new Vector3(chao.Centro.x, 1.5f, chao.Centro.y),
+                new Vector3(chao.Tamanho.x + 2f, 4f, chao.Tamanho.y + 2f));
+
+            var dados = AssetDatabase.LoadAssetAtPath<NavMeshData>(CaminhoDaNavegacao);
+            if (dados == null)
+            {
+                dados = new NavMeshData(MalhaDeNavegacao.TipoDoAgente) { name = "NavegacaoDoMercadinho" };
+                AssetDatabase.CreateAsset(dados, CaminhoDaNavegacao);
+            }
+
+            NavMeshBuilder.UpdateNavMeshData(dados, ajustes, fontes, limites);
+            EditorUtility.SetDirty(dados);
+            AssetDatabase.SaveAssetIfDirty(dados);
+
+            var malha = Componente<MalhaDeNavegacao>(nivel);
+            Ligar(malha, "dados", dados);
+            return $"navegação: {fontes.Count} colisores, limites {dados.sourceBounds}.";
+        }
+
+        private static CapsuleCollider CapsulaDoChefe()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(CaminhoDoChefeDaArena);
+            return prefab != null ? prefab.GetComponent<CapsuleCollider>() : null;
         }
 
         /// <summary>Sobe o cronômetro da <see cref="HudDaPartida"/> (no objeto <c>Partida</c>).</summary>

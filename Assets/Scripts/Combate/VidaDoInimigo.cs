@@ -30,6 +30,9 @@ namespace ColetorDeCristais.Combate
         /// <summary>Avisa uma única vez quando o inimigo morre, depois de <see cref="LevouDano"/>.</summary>
         public event Action Morreu;
 
+        /// <summary>Avisa a cada cura que fez a vida subir, com quanto ela subiu.</summary>
+        public event Action<float> Curou;
+
         /// <summary>Vida no começo (zero antes do <c>Awake</c> ou com um valor inválido).</summary>
         public float Maxima => _vida != null ? _vida.Maxima : 0f;
 
@@ -80,6 +83,28 @@ namespace ColetorDeCristais.Combate
             }
 
             return resultado;
+        }
+
+        /// <summary>Devolve vida ao inimigo, sem passar da máxima, e avisa se ela subiu.</summary>
+        /// <param name="valor">Quanto devolver (finito e não negativo; zero não faz nada).</param>
+        /// <returns>Quanto a vida subiu (zero quando <see cref="PodeReceberDano"/> é falso, morto ou com a vida
+        /// cheia).</returns>
+        /// <exception cref="ArgumentException">Se o valor for negativo ou não finito e <see cref="PodeReceberDano"/> for
+        /// verdadeiro.</exception>
+        public float Curar(float valor)
+        {
+            if (!PodeReceberDano)
+            {
+                return 0f;
+            }
+
+            var curado = _vida.Curar(valor);
+            if (curado > 0f)
+            {
+                Curou?.Invoke(curado);
+            }
+
+            return curado;
         }
     }
 }

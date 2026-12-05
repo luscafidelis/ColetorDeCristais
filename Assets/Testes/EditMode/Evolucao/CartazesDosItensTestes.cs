@@ -25,7 +25,7 @@ namespace ColetorDeCristais.Testes.Evolucao
         {
             { "Lata", "CartazLata" }, { "Garrafa", "CartazGarrafa" }, { "Biscoito", "CartazBiscoito" },
             { "Tomate", "CartazTomate" }, { "Picole", "CartazPicole" }, { "Experiencia", "CartazCristal" },
-            { "CarneEstragada", "CartazCarneEstragada" },
+            { "CarneEstragada", "CartazCarneEstragada" }, { "MembroDoChefe", "CartazMembroDoChefe" },
         };
 
         private GameObject _pai;
@@ -54,11 +54,11 @@ namespace ColetorDeCristais.Testes.Evolucao
         // --- Dados ---
 
         [Test]
-        public void ItensDoChao_14ComCartazProprioDicaEImagem()
+        public void ItensDoChao_15ComCartazProprioDicaEImagem()
         {
             var itens = ItensDoChao();
-            Assert.AreEqual(14, itens.Length);
-            Assert.AreEqual(14, itens.Select(item => item.Cartaz).Distinct().Count(), "um cartaz para cada item");
+            Assert.AreEqual(15, itens.Length);
+            Assert.AreEqual(15, itens.Select(item => item.Cartaz).Distinct().Count(), "um cartaz para cada item");
             foreach (var item in itens)
             {
                 Assert.IsNotNull(item.Cartaz, item.name);
@@ -132,9 +132,21 @@ namespace ColetorDeCristais.Testes.Evolucao
         }
 
         [Test]
+        public void MembroDoChefe_ValeDuasCarnes_OTextoTemOTamanhoDoEfeito()
+        {
+            var membro = Item("MembroDoChefe");
+            var carne = Item("Carne");
+            var efeito = (EfeitoDeTamanho)membro.Efeitos.Single();
+            Assert.AreEqual(2f * ((EfeitoDeTamanho)carne.Efeitos.Single()).Valor, efeito.Valor, 0.0001f);
+            Assert.AreEqual(2 * carne.Experiencia, membro.Experiencia);
+            Assert.AreEqual("Tamanho +1/3", membro.Cartaz.Explicacao);
+            Assert.AreEqual(carne.AtracaoDoIma, membro.AtracaoDoIma);
+        }
+
+        [Test]
         public void Grade_TodosOsItensDeUmaPartidaCabem()
         {
-            Assert.AreEqual(19, TodosOsCartazes().Length, "14 do chão e 5 só das ofertas");
+            Assert.AreEqual(20, TodosOsCartazes().Length, "15 do chão e 5 só das ofertas");
             Assert.LessOrEqual(TodosOsCartazes().Length, MedidasDaPausa.Capacidade);
         }
 
@@ -142,7 +154,7 @@ namespace ColetorDeCristais.Testes.Evolucao
         public void Imagens_ComMipmaps()
         {
             var imagens = AssetDatabase.FindAssets("t:Texture2D", new[] { "Assets/Icones" }).Select(AssetDatabase.GUIDToAssetPath).ToArray();
-            Assert.AreEqual(19, imagens.Length);
+            Assert.AreEqual(20, imagens.Length);
             foreach (var caminho in imagens)
             {
                 Assert.IsTrue(((TextureImporter)AssetImporter.GetAtPath(caminho)).mipmapEnabled, caminho);

@@ -63,12 +63,15 @@ namespace ColetorDeCristais.Testes.Evolucao
         // ---------- Experiência
 
         [Test]
-        public void Experiencia_CristalUm_OutrosItensDois_CarneEstragadaEDefinicaoPadraoZero()
+        public void Experiencia_CristalUm_MembroDoChefeQuatro_OutrosItensDois_CarneEstragadaEDefinicaoPadraoZero()
         {
-            var excecoes = new Dictionary<string, int> { { "Experiencia", 1 }, { "CarneEstragada", 0 }, { "CristalBase", 0 } };
+            var excecoes = new Dictionary<string, int>
+            {
+                { "Experiencia", 1 }, { "MembroDoChefe", 4 }, { "CarneEstragada", 0 }, { "CristalBase", 0 },
+            };
             var itens = AssetDatabase.FindAssets("t:DefinicaoCristal", new[] { "Assets/Dados/Cristais" })
                 .Select(AssetDatabase.GUIDToAssetPath).Select(AssetDatabase.LoadAssetAtPath<DefinicaoCristal>).ToArray();
-            Assert.AreEqual(15, itens.Length, "14 itens e a definição padrão");
+            Assert.AreEqual(16, itens.Length, "15 itens e a definição padrão");
             foreach (var item in itens)
             {
                 Assert.AreEqual(excecoes.TryGetValue(item.name, out var pontos) ? pontos : 2, item.Experiencia, item.name);

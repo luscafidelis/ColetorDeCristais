@@ -1110,21 +1110,34 @@ As imagens são da câmera do jogo; os faxineiros e o Carniça foram postos no s
 
 **Para quem joga:** no Mercadinho, o chefe da onda 3, o monstro de carne, agora luta.
 - **Apresentação:** quando o tempo da onda 3 acaba, o jogo para, a câmera vai até ele, mostra "Chefe da arena!" e volta ao Carniça, em 2,1 s. A tecla não pula a apresentação, e o Carniça fica travado até a luta começar.
-- **Perseguição:** ele persegue o Carniça em linha reta, a 2 m/s, com a animação de andar, e para a 0,1 m dele ou do que estiver na frente.
+- **Perseguição:** ele persegue o Carniça a 2 m/s, com a animação de andar, contornando as peças, as paredes e os móveis, e para a 0,1 m dele. Entra no fundo, na área dos funcionários, no banheiro e na limpeza: não há mais refúgio.
 - **Batida forte:** quando encosta, o Carniça encolhe 1/4 e é jogado 3 m, em qualquer tamanho; ele nunca é comido. A barreira de gelo bloqueia a batida e, perto do Carniça, o deixa 50% mais lento.
-- **Vida 3:** cai com o Bote, com o dano normal: maior, mais rápido ou com ricochetes, o Carniça precisa de menos acertos. Quando ele morre, vem a vitória ("Arena concluída!").
+- **Vida 3:** cai com o Bote, com o dano normal: maior, mais rápido ou com ricochetes, o Carniça precisa de menos acertos.
+- **Membros:** a cada ponto de vida perdido, cai um membro: o braço esquerdo, o braço direito e, no golpe final, a cabeça. O pedaço voa para o lado do membro e vira um item que vale por duas carnes: tamanho +1/3 e 4 pontos de experiência, com o cartaz novo "Membro do chefe".
+- **Carne:** com uma carne crua no chão a até 6 m, ele vai buscá-la antes do Carniça. Ao comer, recupera 1 de vida, e o último membro que caiu volta. A carne estragada não conta.
+- **Morte:** caem a cabeça e 4 carnes em volta. Ele tomba para trás, fica 1 s no chão e some, e só então vem a vitória ("Arena concluída!").
 - **Carrinhos:** um carrinho que chega a ele pela frente volta, sem empurrá-lo.
 - **Onda 2:** o chefe continua só aparecendo, e qualquer tecla continua.
 
 ![O monstro de carne andando pelo corredor central na direção do Carniça, que espera parado logo à frente dele](docs/atualizacoes/chefe-da-arena-perseguindo.png)
+
+![O monstro de carne, sem o braço esquerdo, indo até uma carne crua no chão, à frente dele; o pedaço do braço está caído ao lado. O Carniça está mais abaixo, à direita](docs/atualizacoes/chefe-da-arena-indo-a-carne.png)
+
+![O monstro de carne tombado para trás, sem os braços e a cabeça, com as quatro carnes da morte e os pedaços dos membros em volta](docs/atualizacoes/chefe-da-arena-tombado.png)
+
+![O cartaz "Membro do chefe" à direita da tela, com o pedaço do braço, o preço de 13,13 o quilo e a dica, logo depois da coleta](docs/atualizacoes/chefe-da-arena-cartaz-do-membro.png)
 
 **Por dentro:**
 - **Partida:** a última onda pode ter luta (*Ondas Com Luta*), e a `DefinicaoPartida` ganhou o *Tempo De Apresentacao*. No `CicloDaPartida`, a luta da última onda começa pela apresentação (`EmApresentacao`, avançada pelo `AvancarApresentacao`), e vencer a luta leva à vitória. O `PartidaDoMercadinho` tem luta nas ondas 1 e 3 e 2,1 s de apresentação.
 - **Chefe:** o componente novo `ChefeDaArena`, com o asset `ChefeDaArena` (`DefinicaoChefeDaArena`), fica no prefab novo `ChefeTutorial`, uma variante do visual do chefe com cápsula (0,9 m de raio e 3 m de altura) e `VidaDoInimigo` de vida 3. Ele reaproveita o toque e o passo da perseguição do faxineiro, e a medida da cápsula saiu do `Faxineiro` para a classe nova `MedidaDaCapsula`, comum aos dois. Só age na luta com o chefe da arena e, quando morre, chama o `ControladorDaPartida.VencerLuta`.
 - **Animação:** o controlador `ChefeTutorial` ganhou o bool `Andando` e as transições entre os estados `Parado` e `Andando`.
 - **Carrinhos:** o `CarrinhoVaiEVem` volta diante de um `ChefeDaArena` vivo à frente.
+- **Caminho:** o `MontadorDoMercadinho` gera uma malha de navegação da geometria fixa (com o `NavMeshBuilder`, para um agente de 1 m de raio) e a grava no asset novo `NavegacaoDoMercadinho`; o componente novo `MalhaDeNavegacao`, no objeto `Nivel`, a liga na cena. O chefe calcula o caminho a cada 0,25 s e anda até o próximo canto, escolhido pela classe nova `CaminhoDoChefe`. Sem malha, volta a andar em linha reta.
+- **Membros e morte:** a classe nova `MembrosDoChefe` diz quantos membros faltam pela vida e quais caem e voltam. O chefe deixa o osso de cada membro que falta com escala zero, depois da animação, e derruba o pedaço com a `QuedaDoItem`. A struct nova `MorteDoChefe` dá o tempo do tombo e do chão; ele some apagando os desenhos e só então chama o `VencerLuta`. A escolha do lugar livre dos itens saiu do `DropDoFaxineiro` para a classe nova `LugarDosItens`, comum aos dois.
+- **Pedaços:** a ferramenta nova da Editor `CortadorDeMembros`, com a classe pura `RecorteDaMalha`, recorta do modelo a malha de cada membro pelos ossos e cria as variantes `Membro_BracoEsquerdo`, `Membro_BracoDireito` e `Membro_Cabeca` do `Cristal`, com a definição nova `MembroDoChefe`, o efeito `EfeitoTamanhoMembro` e o cartaz só de aviso `CartazMembroDoChefe`. As malhas ficam junto do modelo, e o `CREDITOS.md` e a licença dele registram a modificação.
+- **Carne:** a classe nova `AlvoDoChefe` escolhe a carne mais perto ao alcance. A `Vida` e a `VidaDoInimigo` ganharam `Curar`, que não passa da máxima nem cura um morto, e o aviso `Curou`.
 
-**Validação:** 1847 testes EditMode passando (eram 1811). Os novos conferem os valores do chefe e os inválidos, o prefab, o asset, o controlador de animação e a cena do Mercadinho, a perseguição (velocidade, direção, parada na folga sem entrar no Carniça e sem o Carniça), a batida forte em qualquer tamanho, a barreira, o Bote contra ele, a morte, quando ele luta e a vitória, e o carrinho diante do chefe, atrás dele e morto.
+**Validação:** 1918 testes EditMode passando (eram 1811). Os novos conferem os valores do chefe e os inválidos, o prefab, o asset, o controlador de animação e a cena do Mercadinho, a perseguição (velocidade, direção, parada na folga sem entrar no Carniça e sem o Carniça), a batida forte em qualquer tamanho, a barreira, o Bote contra ele, quando ele luta, e o carrinho diante do chefe, atrás dele e morto. Também conferem a malha de navegação (caminho até o fundo, as três áreas menores e os 6 corredores, e a distância das peças e paredes), o contorno de uma parede sem entrar nela, o Carniça grande, os membros pela vida (inclusive com dano fracionado), o recorte da malha, os pedaços e o item novo, a morte com o tombo, o tempo no chão e a vitória depois de sumir, a escolha da carne (perto, longe, estragada, caindo e coletada antes), comer e o membro voltando, e a cura.
 
 Em Play Mode, pela CLI, com os carrinhos desligados e o tempo das ondas adiantado por código:
 - **Apresentação:** no fim da onda 3, o estado passou a `ChefeDaArena`, com os controles do Carniça desligados, e a câmera foi até o chefe. A tecla (o `Continuar`) não mudou nada, e a luta começou sozinha depois de 2,1 s, com os controles de volta.
@@ -1133,8 +1146,12 @@ Em Play Mode, pela CLI, com os carrinhos desligados e o tempo das ondas adiantad
 - **Barreira:** com o sorvete, o chefe andou 0,69 m em 0,5 s perto do Carniça, e a batida foi bloqueada, sem encolher.
 - **Bote:** com o Carniça em 1,5, o primeiro Bote tirou 2,76 de vida, e o segundo o matou. O colisor desligou, e a partida foi à vitória.
 - **Onda 2:** o chefe só apareceu, e a tecla continuou.
+- **Caminho:** com o Carniça parado atrás das peças, no corredor da direita, no hortifrúti, no fundo, no banheiro, na área dos funcionários e na limpeza, o chefe contornou as peças e chegou a ele nos 6 lugares, em 6 a 23 s, sem ficar parado.
+- **Membros:** um ponto de dano por código derrubou o braço esquerdo: o osso ficou com escala zero, e o pedaço caiu a 1,5 m do centro dele. Com o pedaço posto no Carniça, ele foi coletado: o tamanho foi de 1,5 a 1,833, e o cartaz "Membro do chefe" apareceu.
+- **Carne:** com o braço esquerdo caído e uma carne posta 3 m à frente, ele foi até ela e a comeu em 1,1 s: a vida voltou a 3, e o braço voltou.
+- **Morte:** caíram os pedaços que faltavam e 4 carnes em volta; ele tombou (54° em 0,3 s, 90° em 0,5 s), e a vitória veio 1,5 s depois da morte.
 
-As imagens são da câmera do jogo; o Carniça foi posto no lugar por código. Nos testes em Play Mode, nenhum erro ou aviso apareceu no Console. Os carrinhos diante do chefe foram conferidos só nos testes EditMode.
+As imagens são da câmera do jogo; o Carniça, o chefe e a carne foram postos no lugar por código, e o dano no chefe foi dado por código. Nos testes em Play Mode, nenhum erro ou aviso apareceu no Console. Os carrinhos diante do chefe foram conferidos só nos testes EditMode. A luta ainda não foi jogada com teclado nem com controle.
 
 ---
 

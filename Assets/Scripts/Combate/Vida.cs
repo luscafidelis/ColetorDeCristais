@@ -3,7 +3,8 @@ using System;
 namespace ColetorDeCristais.Combate
 {
     /// <summary>
-    /// Vida de um inimigo, em C# puro: começa cheia, perde o dano recebido e acaba uma única vez.
+    /// Vida de um inimigo, em C# puro: começa cheia, perde o dano recebido, pode ser curada até a máxima e acaba uma única
+    /// vez.
     /// </summary>
     /// <remarks>
     /// Um resto de até 0,01% da vida máxima conta como zero. Sem isso, o arredondamento dos números poderia exigir um
@@ -62,6 +63,27 @@ namespace ColetorDeCristais.Combate
 
             _atual = 0d;
             return ResultadoDoDano.Morte;
+        }
+
+        /// <summary>Devolve vida, sem passar da máxima. Uma cura zero ou depois que a vida acabou é ignorada.</summary>
+        /// <param name="valor">Quanto devolver (finito e não negativo).</param>
+        /// <returns>Quanto a vida subiu de fato (zero se já estava cheia ou acabou).</returns>
+        /// <exception cref="ArgumentException">Se o valor for negativo ou não finito.</exception>
+        public float Curar(float valor)
+        {
+            if (!Finito(valor) || valor < 0f)
+            {
+                throw new ArgumentException("A cura precisa ser finita e não negativa.", nameof(valor));
+            }
+
+            if (Acabou || valor == 0f)
+            {
+                return 0f;
+            }
+
+            var antes = _atual;
+            _atual = Math.Min(Maxima, _atual + valor);
+            return (float)(_atual - antes);
         }
 
         private static bool Finito(float valor) => !float.IsNaN(valor) && !float.IsInfinity(valor);

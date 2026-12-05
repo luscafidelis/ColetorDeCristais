@@ -13,3 +13,4 @@ Isso vale para o repositório e para a tela de créditos do jogo.
 Modificações feitas neste projeto:
 - Materiais recriados para o URP Lit (Materiais/Chefe_Carne1 e Chefe_Carne2).
 - Modelo escalado e reposicionado no jogo.
+- Pedaços dos membros (Membros/): malhas recortadas do modelo, pelos ossos dos braços e da cabeça.

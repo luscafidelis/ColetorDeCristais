@@ -7526,6 +7526,7 @@ GameObject:
   - component: {fileID: 245483180}
   - component: {fileID: 245483179}
   - component: {fileID: 245483181}
+  - component: {fileID: 245483182}
   m_Layer: 0
   m_Name: Nivel
   m_TagString: Untagged
@@ -7587,6 +7588,19 @@ MonoBehaviour:
   definicao: {fileID: 11400000, guid: adaa04b032ea7cd478b7f59bac44b6b3, type: 2}
   cameraDoJogo: {fileID: 330585545}
   grupo: {fileID: 747253700}
+--- !u!114 &245483182
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 245483178}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7df1ae09f5f1aa6479437f7e6a875980, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ColetorDeCristais::ColetorDeCristais.Nivel.MalhaDeNavegacao
+  dados: {fileID: 23800000, guid: 1a9b3e49303ac8048a952239ab0d9459, type: 2}
 --- !u!1 &248972923
 GameObject:
   m_ObjectHideFlags: 0
@@ -41866,18 +41880,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 4269861282949427023, guid: 4c0ecce638d28104e8289e460d3ab6de, type: 3}
-      propertyPath: nivel
-      value: 
-      objectReference: {fileID: 245483179}
-    - target: {fileID: 5622442954510304744, guid: 4c0ecce638d28104e8289e460d3ab6de, type: 3}
-      propertyPath: m_Name
-      value: ChefeTutorial
-      objectReference: {fileID: 0}
-    - target: {fileID: 5622442954510304744, guid: 4c0ecce638d28104e8289e460d3ab6de, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 4244682354259937990, guid: 4c0ecce638d28104e8289e460d3ab6de, type: 3}
       propertyPath: m_LocalPosition.x
       value: -0.52999973
@@ -41916,6 +41918,18 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4244682354259937990, guid: 4c0ecce638d28104e8289e460d3ab6de, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4269861282949427023, guid: 4c0ecce638d28104e8289e460d3ab6de, type: 3}
+      propertyPath: nivel
+      value: 
+      objectReference: {fileID: 245483179}
+    - target: {fileID: 5622442954510304744, guid: 4c0ecce638d28104e8289e460d3ab6de, type: 3}
+      propertyPath: m_Name
+      value: ChefeTutorial
+      objectReference: {fileID: 0}
+    - target: {fileID: 5622442954510304744, guid: 4c0ecce638d28104e8289e460d3ab6de, type: 3}
+      propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []

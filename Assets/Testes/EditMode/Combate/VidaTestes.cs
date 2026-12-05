@@ -129,5 +129,52 @@ namespace ColetorDeCristais.Testes.Combate
 
             Assert.AreEqual(2f, vida.Atual);
         }
+
+        [Test]
+        public void Curar_DevolveVida_SemPassarDaMaxima()
+        {
+            var vida = new Vida(3f);
+            vida.ReceberDano(2f);
+
+            Assert.AreEqual(1f, vida.Curar(1f));
+            Assert.AreEqual(2f, vida.Atual);
+            Assert.AreEqual(1f, vida.Curar(5f), "só o que falta");
+            Assert.AreEqual(3f, vida.Atual);
+            Assert.AreEqual(0f, vida.Curar(1f), "cheia");
+        }
+
+        [Test]
+        public void Curar_DepoisDeAcabar_NaoCura()
+        {
+            var vida = new Vida(1f);
+            vida.ReceberDano(1f);
+
+            Assert.AreEqual(0f, vida.Curar(1f));
+            Assert.IsTrue(vida.Acabou);
+            Assert.AreEqual(0f, vida.Atual);
+        }
+
+        [Test]
+        public void Curar_Zero_NaoMudaNada()
+        {
+            var vida = new Vida(2f);
+            vida.ReceberDano(1f);
+
+            Assert.AreEqual(0f, vida.Curar(0f));
+            Assert.AreEqual(1f, vida.Atual);
+        }
+
+        [TestCase(-0.01f)]
+        [TestCase(float.NaN)]
+        [TestCase(float.PositiveInfinity)]
+        public void CuraInvalida_GeraErroENaoMudaAVida(float valor)
+        {
+            var vida = new Vida(2f);
+            vida.ReceberDano(1f);
+
+            Assert.Throws<ArgumentException>(() => vida.Curar(valor));
+
+            Assert.AreEqual(1f, vida.Atual);
+        }
     }
 }

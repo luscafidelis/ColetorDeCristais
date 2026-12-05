@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f9937a4ed6c05e64795d1ed5053e8917, type: 3}
+  m_Name: MembroDoChefe
+  m_EditorClassIdentifier: ColetorDeCristais::ColetorDeCristais.Cristais.DefinicaoCristal
+  identificador: membro-do-chefe
+  nomeExibicao: Membro do chefe
+  efeitos:
+  - {fileID: 11400000, guid: e13415f0ab5f2f24a9d07c6ff4ac9597, type: 2}
+  atracaoDoIma: 1
+  experiencia: 4
+  cartaz: {fileID: 11400000, guid: 50681d0fc2be7c44cab42bb35d6fbb47, type: 2}
